@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { locales, localeTitle, type Locale } from '@/lib/content';
 import { siteOrigin } from '@/lib/site';
+import { MatrixIntro } from '@/components/MatrixIntro';
+import { ScrollReveal } from '@/components/ScrollReveal';
 const origin = siteOrigin;
 export const dynamicParams = false;
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
@@ -21,5 +23,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 export default async function LocaleLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
   const { locale } = await params;
-  return <html lang={locale}><body>{children}</body></html>;
+  return <html lang={locale}><body><MatrixIntro/><ScrollReveal/>{children}</body></html>;
 }
