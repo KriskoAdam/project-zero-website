@@ -74,11 +74,14 @@ export function MatrixIntro() {
       <div className="matrix-scanline" />
       <div className="matrix-hud matrix-hud-top"><span>SYS://PZ-01</span><span>SECURE CHANNEL · ACTIVE</span></div>
       <div className="matrix-hud matrix-hud-bottom"><span>MEMORY MAP // 0x7E000000</span><span>RESEARCH MODE <i /></span></div>
+      <div className="matrix-logs matrix-log-left"><span>&gt; mounting research node</span><span>&gt; mapping firmware sectors</span><span>&gt; initializing analysis core</span><span>&gt; access channel stable</span></div>
+      <div className="matrix-logs matrix-log-right"><span>FW_SCAN <b>OK</b></span><span>CORE_SYNC <b>OK</b></span><span>TRACE_LINK <b>LIVE</b></span><span>HASH <b>7E.A1.09.C4</b></span></div>
+      <div className="matrix-glitch-strip matrix-glitch-strip-a" /><div className="matrix-glitch-strip matrix-glitch-strip-b" />
       <div className="matrix-corner matrix-corner-a" /><div className="matrix-corner matrix-corner-b" />
       <div className="matrix-brand">
         <span className="matrix-brand-mark">PZ<span>/</span>01</span>
         <span className="matrix-brand-name">PROJECT ZERO</span>
-        <span className="matrix-brand-status">DECRYPTING RESEARCH ENVIRONMENT<span className="matrix-dots">...</span></span>
+        <span className="matrix-brand-status matrix-status-stack"><span>ESTABLISHING SECURE SHELL</span><span>DECODING MEMORY MAP</span><span>SYNCING RESEARCH NODE</span><span>DECRYPTING ENVIRONMENT</span></span>
         <span className="matrix-progress"><i /></span>
         <span className="matrix-progress-value">LOADING SYSTEM MODULES <b>03</b> / <b>07</b></span>
       </div>

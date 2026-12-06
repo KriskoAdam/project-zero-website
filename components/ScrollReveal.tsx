@@ -9,6 +9,10 @@ export function ScrollReveal() {
 
     const sections = [...document.querySelectorAll<HTMLElement>('main > .section')];
     const items = [...document.querySelectorAll<HTMLElement>('.method-card, .goal, .profile-card, .info-card, .faq-item')];
+    document.querySelectorAll<HTMLElement>('main > .section h2').forEach((heading) => {
+      heading.dataset.glitch = heading.textContent?.trim() ?? '';
+      heading.classList.add('glitch-subheading');
+    });
     sections.forEach((section) => section.setAttribute('data-reveal', 'section'));
     items.forEach((item, index) => {
       item.setAttribute('data-reveal-item', '');
