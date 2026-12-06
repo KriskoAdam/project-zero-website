@@ -1,0 +1,24 @@
+import type { Metadata } from 'next';
+import { locales, localeTitle, type Locale } from '@/lib/content';
+const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+export const dynamicParams = false;
+export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: value } = await params;
+  const locale = locales.includes(value as Locale) ? value as Locale : 'en';
+  const descriptions: Record<Locale,string> = {
+    en:'Independent, community-driven Nintendo Switch Mariko security research. Explore our mission, research methods, and ways to contribute.',
+    sk:'Nezávislý komunitný výskum bezpečnosti Nintendo Switch Mariko. Spoznajte naše poslanie, metódy a možnosti zapojenia.',
+    es:'Investigación independiente y comunitaria sobre la seguridad de Nintendo Switch Mariko. Conoce la misión, los métodos y cómo participar.',
+    de:'Unabhängige, gemeinschaftsgetragene Sicherheitsforschung zu Nintendo Switch Mariko. Entdecken Sie Auftrag, Methoden und Mitwirkungsmöglichkeiten.',
+    fr:'Recherche indépendante et communautaire sur la sécurité de Nintendo Switch Mariko. Découvrez la mission, les méthodes et comment contribuer.',
+    pt:'Pesquisa independente e comunitária sobre a segurança do Nintendo Switch Mariko. Conheça a missão, os métodos e como contribuir.',
+    ja:'Nintendo Switch Marikoのセキュリティに関する独立したコミュニティ主導の研究。使命、手法、参加方法をご覧ください。'
+  };
+  const languages = Object.fromEntries(locales.map((item) => [item, `${origin}/${item}`]));
+  return { title: localeTitle[locale], description: descriptions[locale], alternates: { canonical: `${origin}/${locale}`, languages: { ...languages, 'x-default': `${origin}/en` } }, openGraph: { type:'website', url:`${origin}/${locale}`, siteName:'PROJECT ZERO', title:localeTitle[locale], description:descriptions[locale], locale }, twitter: { card:'summary_large_image', title:localeTitle[locale], description:descriptions[locale] } };
+}
+export default async function LocaleLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
+  const { locale } = await params;
+  return <html lang={locale}><body>{children}</body></html>;
+}

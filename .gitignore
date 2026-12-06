@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+coverage/
+.env*
+!.env.example
+work/npm-cache/
+work/
+outputs/
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
