@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { locales, localeTitle, type Locale } from '@/lib/content';
-const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+import { siteOrigin } from '@/lib/site';
+const origin = siteOrigin;
 export const dynamicParams = false;
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

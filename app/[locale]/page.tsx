@@ -2,6 +2,7 @@ import { ArrowUpRight, Binary, BookOpenCheck, BrainCircuit, GitBranch, Github, U
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getContent, locales, type Locale } from '@/lib/content';
+import { siteOrigin } from '@/lib/site';
 
 const icons = [Binary, GitBranch, BrainCircuit, Users, BookOpenCheck];
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,8 +14,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const titleStart = c.title.indexOf(highlightedTitle);
   const discord = 'https://discord.gg/VW7K2w3Dk';
   const github = 'https://github.com/KriskoAdam/project-zero-switch-mariko';
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const schema = { '@context':'https://schema.org', '@type':'Organization', name:'PROJECT ZERO', url:`${origin}/${locale}`, description:c.footer, sameAs:[github,discord], founder:{ '@type':'Person', name:'Adam Kriško' } };
+  const organizationId = `${siteOrigin}/#organization`;
+  const founderId = `${siteOrigin}/#adam-krisko`;
+  const researcherId = `${siteOrigin}/#valtranx`;
+  const schema = { '@context':'https://schema.org', '@graph':[
+    { '@type':'Organization', '@id':organizationId, name:'PROJECT ZERO', url:`${siteOrigin}/${locale}`, description:c.about, sameAs:[github,discord], founder:{ '@id':founderId }, member:{ '@id':researcherId } },
+    { '@type':'Person', '@id':founderId, name:'Adam Kriško', jobTitle:c.founder, description:c.founderBio, url:`${siteOrigin}/${locale}#adam-krisko`, memberOf:{ '@id':organizationId }, knowsAbout:['Nintendo Switch Mariko security research','independent security research','community-led research'] },
+    { '@type':'Person', '@id':researcherId, name:'Valtranx', jobTitle:c.coreRole, description:c.independentSecurityResearcher, url:`${siteOrigin}/${locale}#valtranx`, memberOf:{ '@id':organizationId }, knowsAbout:['Nintendo Switch Mariko security research','reverse engineering','independent security research'] }
+  ] };
   return <>
     <SiteHeader locale={locale}/>
     <main id="content" tabIndex={-1}>
@@ -24,7 +31,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="section" id="about"><div className="about-layout"><div><div className="section-kicker">01 / {c.aboutNav}</div><h2>{c.aboutTitle}</h2></div><p className="about-copy">{c.about}</p></div></section>
       <section className="section mission-section" id="mission"><div className="mission-layout"><div><div className="section-kicker">02 / {c.missionNav}</div><h2>{c.missionTitle}</h2><p className="section-lead">{c.mission}</p></div><div className="goal-list">{c.goals.map((goal,i)=><div className="goal" key={goal}><span>0{i+1}</span>{goal}</div>)}</div></div></section>
       <section className="section" id="research"><div className="section-kicker">03 / {c.researchNav}</div><h2>{c.researchTitle}</h2><p className="section-lead">{c.researchIntro}</p><div className="research-grid">{c.methods.map(([title,description],i)=>{const Icon=icons[i];return <article className="method-card" key={title}><span className="method-icon"><Icon size={16}/></span><h3>{title}</h3><p>{description}</p></article>})}</div></section>
-      <section className="section" id="people"><div className="section-kicker">04 / {c.peopleTitle}</div><h2>{c.peopleTitle}</h2><div className="people-layout"><div className="profile-stack"><article className="profile-card"><span className="profile-monogram" aria-hidden="true">AK</span><h3>Adam Kriško</h3><p>{c.founder}</p></article><article className="profile-card"><span className="profile-monogram" aria-hidden="true">V</span><h3>Valtranx</h3><p>{c.coreRole}</p><p className="profile-detail">{c.independentSecurityResearcher}</p></article></div><div className="people-copy"><p>{c.founderBio}</p><div className="community-band"><h3>{c.communityTitle}</h3><p>{c.community}</p></div></div></div></section>
+      <section className="section" id="people"><div className="section-kicker">04 / {c.peopleTitle}</div><h2>{c.peopleTitle}</h2><div className="people-layout"><div className="profile-stack"><article className="profile-card" id="adam-krisko"><span className="profile-monogram" aria-hidden="true">AK</span><h3>Adam Kriško</h3><p>{c.founder}</p></article><article className="profile-card" id="valtranx"><span className="profile-monogram" aria-hidden="true">V</span><h3>Valtranx</h3><p>{c.coreRole}</p><p className="profile-detail">{c.independentSecurityResearcher}</p></article></div><div className="people-copy"><p>{c.founderBio}</p><div className="community-band"><h3>{c.communityTitle}</h3><p>{c.community}</p></div></div></div></section>
       <section className="section" id="ai"><div className="ai-layout"><div className="ai-visual" role="img" aria-label="Abstract illustration of human-led research supported by analytical tools"><div className="ai-tags"><span>ANALYSIS</span><span>COMPARISON</span><span>DOCUMENTATION</span><span>VALIDATION</span></div><div className="ai-orb"><BrainCircuit/></div></div><div className="ai-copy"><div className="section-kicker">05 / AI · HUMAN-LED</div><h2>{c.aiTitle}</h2><p>{c.ai}</p><div className="ai-callout">{c.methods[2][1]}</div></div></div></section>
       <section className="section join-section" id="join"><div className="section-kicker">06 / {c.joinNav}</div><div className="join-top"><div><h2>{c.joinTitle}</h2><p className="section-lead">{c.joinBody}</p><div className="skill-list">{c.skills.map((skill)=><span className="skill" key={skill}>{skill}</span>)}</div></div><aside className="join-panel"><span className="status-label">{c.status}</span><div className="status-value"><i className="status-dot"/>{c.statusText}</div><a className="button button-primary" href={discord} target="_blank" rel="noreferrer">{c.openDiscord}<ArrowUpRight size={14}/></a><a className="button button-secondary" href={github} target="_blank" rel="noreferrer">{c.openGithub}<ArrowUpRight size={14}/></a></aside></div></section>
       <section className="section" id="community"><div className="section-kicker">07 / {c.communityTitle}</div><div className="split-cards"><article className="info-card"><Users className="info-card-icon" size={19}/><h3>{c.discordTitle}</h3><p>{c.discordBody}</p><a className="text-link" href={discord} target="_blank" rel="noreferrer">{c.openDiscord}<ArrowUpRight size={14}/></a></article><article className="info-card"><Github className="info-card-icon" size={19}/><h3>{c.githubTitle}</h3><p>{c.githubBody}</p><a className="text-link" href={github} target="_blank" rel="noreferrer">{c.openGithub}<ArrowUpRight size={14}/></a></article></div></section>
