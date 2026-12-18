@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
+import Link from 'next/link';
 import { siteOrigin } from '@/lib/site';
 
 type Section = { heading: string; paragraphs: string[]; bullets?: string[] };
@@ -12,7 +13,7 @@ export function ResearchArticle({ title, description, path, updated, sections, r
     { '@type':'BreadcrumbList', itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:`${siteOrigin}/en`},{'@type':'ListItem',position:2,name:title,item:url}] }
   ] };
   return <><SiteHeader locale="en"/><main id="content"><article className="section" style={{maxWidth:1000,margin:'0 auto'}}>
-    <nav aria-label="Breadcrumb" style={{fontSize:12,color:'#9aa7b8',marginBottom:35}}><a href="/en">Home</a> / <span>{title}</span></nav>
+    <nav aria-label="Breadcrumb" style={{fontSize:12,color:'#9aa7b8',marginBottom:35}}><Link href="/en">Home</Link> / <span>{title}</span></nav>
     <div className="section-kicker">PROJECT ZERO / RESEARCH NOTES</div>
     <h1 style={{fontSize:'clamp(38px,5vw,62px)',lineHeight:1.08,letterSpacing:'-.045em',maxWidth:850,margin:'18px 0 24px'}}>{title}</h1>
     <p className="section-lead">{description}</p>
@@ -25,7 +26,7 @@ export function ResearchArticle({ title, description, path, updated, sections, r
         {section.bullets && <ul style={{color:'#a8b4c4',lineHeight:2,paddingLeft:22}}>{section.bullets.map(item=><li key={item}>{item}</li>)}</ul>}
       </section>)}
     </div>
-    {related?.length ? <section style={{borderTop:'1px solid #273243',paddingTop:35,marginTop:55}}><div className="section-kicker">CONTINUE READING</div><div className="split-cards" style={{marginTop:22}}>{related.map(item=><article className="info-card" key={item.href}><h3>{item.title}</h3><p>{item.description}</p><a className="text-link" href={item.href}>Read research note <ArrowUpRight size={14}/></a></article>)}</div></section> : null}
-    <p style={{marginTop:50}}><a className="text-link" href="/en"><ArrowLeft size={14}/> Back to PROJECT ZERO</a></p>
+    {related?.length ? <section style={{borderTop:'1px solid #273243',paddingTop:35,marginTop:55}}><div className="section-kicker">CONTINUE READING</div><div className="split-cards" style={{marginTop:22}}>{related.map(item=><article className="info-card" key={item.href}><h3>{item.title}</h3><p>{item.description}</p><Link className="text-link" href={item.href}>Read research note <ArrowUpRight size={14}/></Link></article>)}</div></section> : null}
+    <p style={{marginTop:50}}><Link className="text-link" href="/en"><ArrowLeft size={14}/> Back to PROJECT ZERO</Link></p>
   </article></main><footer className="site-footer"><p className="disclaimer">PROJECT ZERO is an independent research initiative and is not affiliated with, endorsed by, or sponsored by Nintendo. No software-only jailbreak or reproducible vulnerability has been demonstrated by this project.</p><div className="copyright"><span>© {new Date().getFullYear()} PROJECT ZERO</span><span>Independent security research</span></div></footer><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/></>;
 }
