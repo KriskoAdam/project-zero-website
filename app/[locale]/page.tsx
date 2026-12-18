@@ -1,7 +1,6 @@
 import { ArrowUpRight, Binary, BookOpenCheck, BrainCircuit, GitBranch, Github, Users, HeartHandshake, CreditCard } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import Script from 'next/script';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getContent, locales, type Locale } from '@/lib/content';
 import { supportCopy } from '@/lib/support';
@@ -28,39 +27,24 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     ,{ '@type':'FAQPage', mainEntity:c.faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) }
   ] };
   return <>
-    <Script src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js" type="module" strategy="afterInteractive"/>
     <SiteHeader locale={locale}/>
     <main id="content" tabIndex={-1}>
       <section className="hero" id="home"><div className="hero-copy"><div className="eyebrow">{c.eyebrow}</div><h1 className="glitch-heading" data-text={c.title}>{titleStart < 0 ? c.title : <>{c.title.slice(0, titleStart)}<em>{highlightedTitle}</em>{c.title.slice(titleStart + highlightedTitle.length)}</>}</h1><p>{c.intro}</p><div className="hero-ctas"><a className="button button-primary" href={discord} target="_blank" rel="noreferrer">{c.join}<ArrowUpRight size={15}/></a><a className="button button-secondary" href={github} target="_blank" rel="noreferrer">{c.github}<ArrowUpRight size={15}/></a></div><p className="hero-note">{c.note}</p></div>
         <div className="visual switch-visual">
           <div className="model-glow model-glow-blue"/><div className="model-glow model-glow-red"/>
-          <div className="model-stage">
-            <div className="model-stage-top"><span><i/> LIVE 3D MODEL</span><span>MARIKO PLATFORM / 01</span></div>
-            <model-viewer
-              className="switch-model"
-              src="https://raw.githubusercontent.com/nikurou/Space_Product_Configurator/master/public/nintendo_switch/switch.gltf"
-              alt="Interactive 3D model of the original Nintendo Switch with blue and red Joy-Con controllers"
-              camera-controls
-              auto-rotate
-              auto-rotate-delay="900"
-              rotation-per-second="12deg"
-              shadow-intensity="1.25"
-              shadow-softness="0.9"
-              exposure="1.15"
-              environment-image="neutral"
-              interaction-prompt="none"
-              camera-orbit="35deg 72deg 3.2m"
-              min-camera-orbit="auto 25deg 2.2m"
-              max-camera-orbit="auto 105deg 4.8m"
-              ar
+          <div className="model-stage model-stage-clean">
+            <div className="model-stage-top"><span><i/> INTERACTIVE 3D</span><span>NINTENDO SWITCH / RED + BLUE</span></div>
+            <iframe
+              className="switch-3d-embed"
+              title="Interactive 3D Nintendo Switch model with red and blue Joy-Con controllers"
+              src="https://sketchfab.com/models/433f1c9eb2a14c9da8c5835e4f35714e/embed?autostart=1&camera=0&preload=1&ui_theme=dark&ui_infos=0&ui_inspector=0&ui_watermark=1&transparent=1"
+              allow="autoplay; fullscreen; xr-spatial-tracking"
+              allowFullScreen
               loading="eager"
-              reveal="auto">
-              <div slot="poster" className="model-loading"><span className="model-loading-ring"/><span>LOADING 3D MODEL</span></div>
-            </model-viewer>
-            <div className="model-stage-bottom"><span>DRAG TO ROTATE</span><span>SCROLL TO ZOOM</span><span>REAL-TIME 3D</span></div>
+            />
+            <div className="model-stage-bottom"><span>DRAG TO ROTATE</span><span>SCROLL TO ZOOM</span><span>3D VIEWER</span></div>
           </div>
-          <div className="model-credit">3D model <a href="https://sketchfab.com/3d-models/nintendo-switch-19d52d793b8a47ef949c44e7879827e2" target="_blank" rel="noreferrer">Nintendo Switch</a> by SalvaVelarte · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>
-          <div className="model-side-label">PROJECT ZERO <span>×</span> NINTENDO SWITCH</div>
+          <div className="model-credit">3D model <a href="https://sketchfab.com/3d-models/nintendo-switch-console-433f1c9eb2a14c9da8c5835e4f35714e" target="_blank" rel="noreferrer">Nintendo Switch Console</a> by eltayerkebulan · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>
         </div>
       </section>
       <section className="section" id="about"><div className="about-layout"><div><div className="section-kicker">01 / {c.aboutNav}</div><h2>{c.aboutTitle}</h2></div><p className="about-copy">{c.about}</p></div></section>
