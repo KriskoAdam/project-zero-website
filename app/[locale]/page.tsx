@@ -23,7 +23,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     { '@type':'Organization', '@id':organizationId, name:'PROJECT ZERO', url:`${siteOrigin}/${locale}`, description:c.about, sameAs:[github,discord], founder:{ '@id':founderId }, member:{ '@id':researcherId } },
     { '@type':'Person', '@id':founderId, name:'Adam Kriško', jobTitle:c.founder, description:c.founderBio, url:`${siteOrigin}/${locale}#adam-krisko`, memberOf:{ '@id':organizationId }, knowsAbout:['Nintendo Switch Mariko security research','independent security research','community-led research'] },
     { '@type':'Person', '@id':researcherId, name:'Valtranx', jobTitle:c.coreRole, description:c.independentSecurityResearcher, url:`${siteOrigin}/${locale}#valtranx`, memberOf:{ '@id':organizationId }, knowsAbout:['Nintendo Switch Mariko security research','reverse engineering','independent security research'] }
-    ,{ '@type':'FAQPage', mainEntity:c.faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) }\n  ] };
+    ,{ '@type':'FAQPage', mainEntity:c.faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) }
+  ] };
   return <>
     <SiteHeader locale={locale}/>
     <main id="content" tabIndex={-1}>
