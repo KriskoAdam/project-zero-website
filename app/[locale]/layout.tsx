@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     ja:'Nintendo Switch Marikoのセキュリティに関する独立したコミュニティ主導の研究。使命、手法、参加方法をご覧ください。'
   };
   const languages = Object.fromEntries(locales.map((item) => [item, `${origin}/${item}`]));
-  return { title: localeTitle[locale], description: descriptions[locale], alternates: { canonical: `${origin}/${locale}`, languages: { ...languages, 'x-default': `${origin}/en` } }, openGraph: { type:'website', url:`${origin}/${locale}`, siteName:'PROJECT ZERO', title:localeTitle[locale], description:descriptions[locale], locale }, twitter: { card:'summary_large_image', title:localeTitle[locale], description:descriptions[locale] } };
+  return { title: localeTitle[locale], description: descriptions[locale], keywords: ['Nintendo Switch Mariko security research','Mariko security architecture','Nintendo Switch firmware analysis','BrowserDll analysis','openWeb security research','Switch reverse engineering','software-only jailbreak research'], alternates: { canonical: `${origin}/${locale}`, languages: { ...languages, 'x-default': `${origin}/en` } }, openGraph: { type:'website', url:`${origin}/${locale}`, siteName:'PROJECT ZERO', title:localeTitle[locale], description:descriptions[locale], locale }, twitter: { card:'summary_large_image', title:localeTitle[locale], description:descriptions[locale] } };
 }
 export default async function LocaleLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
   const { locale } = await params;
