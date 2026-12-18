@@ -37,7 +37,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="model-stage">
             <div className="model-stage-top"><span><i/> LIVE 3D MODEL</span><span>MARIKO PLATFORM / 01</span></div>
             <model-viewer
-              class="switch-model"
+              className="switch-model"
               src="https://raw.githubusercontent.com/nikurou/Space_Product_Configurator/master/public/nintendo_switch/switch.gltf"
               alt="Interactive 3D model of the original Nintendo Switch with blue and red Joy-Con controllers"
               camera-controls
