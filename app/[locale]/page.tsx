@@ -1,7 +1,8 @@
-import { ArrowUpRight, Binary, BookOpenCheck, BrainCircuit, GitBranch, Github, Users } from 'lucide-react';
+import { ArrowUpRight, Binary, BookOpenCheck, BrainCircuit, GitBranch, Github, Users, HeartHandshake, CreditCard } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getContent, locales, type Locale } from '@/lib/content';
+import { supportCopy } from '@/lib/support';
 import { siteOrigin } from '@/lib/site';
 
 const icons = [Binary, GitBranch, BrainCircuit, Users, BookOpenCheck];
@@ -10,6 +11,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!locales.includes(value as Locale)) notFound();
   const locale = value as Locale;
   const c = getContent(locale);
+  const support = supportCopy[locale];
   const highlightedTitle = 'Nintendo Switch Mariko';
   const titleStart = c.title.indexOf(highlightedTitle);
   const discord = 'https://discord.gg/VW7K2w3Dk';
@@ -35,7 +37,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="section" id="ai"><div className="ai-layout"><div className="ai-visual" role="img" aria-label="Abstract illustration of human-led research supported by analytical tools"><div className="ai-tags"><span>ANALYSIS</span><span>COMPARISON</span><span>DOCUMENTATION</span><span>VALIDATION</span></div><div className="ai-orb"><BrainCircuit/></div></div><div className="ai-copy"><div className="section-kicker">05 / AI · HUMAN-LED</div><h2>{c.aiTitle}</h2><p>{c.ai}</p><div className="ai-callout">{c.methods[2][1]}</div></div></div></section>
       <section className="section join-section" id="join"><div className="section-kicker">06 / {c.joinNav}</div><div className="join-top"><div><h2>{c.joinTitle}</h2><p className="section-lead">{c.joinBody}</p><div className="skill-list">{c.skills.map((skill)=><span className="skill" key={skill}>{skill}</span>)}</div></div><aside className="join-panel"><span className="status-label">{c.status}</span><div className="status-value"><i className="status-dot"/>{c.statusText}</div><a className="button button-primary" href={discord} target="_blank" rel="noreferrer">{c.openDiscord}<ArrowUpRight size={14}/></a><a className="button button-secondary" href={github} target="_blank" rel="noreferrer">{c.openGithub}<ArrowUpRight size={14}/></a></aside></div></section>
       <section className="section" id="community"><div className="section-kicker">07 / {c.communityTitle}</div><div className="split-cards"><article className="info-card"><Users className="info-card-icon" size={19}/><h3>{c.discordTitle}</h3><p>{c.discordBody}</p><a className="text-link" href={discord} target="_blank" rel="noreferrer">{c.openDiscord}<ArrowUpRight size={14}/></a></article><article className="info-card"><Github className="info-card-icon" size={19}/><h3>{c.githubTitle}</h3><p>{c.githubBody}</p><a className="text-link" href={github} target="_blank" rel="noreferrer">{c.openGithub}<ArrowUpRight size={14}/></a></article></div></section>
-      <section className="section" id="faq"><div className="section-kicker">08 / FAQ</div><h2>{c.faqTitle}</h2><div className="faq-list">{c.faqs.map(([q,a])=><details className="faq-item" key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+      <section className="section" id="support"><div className="section-kicker">08 / {support.kicker}</div><div className="about-layout"><div><h2>{support.title}</h2><p className="section-lead">{support.intro}</p></div><p className="about-copy">{support.details}</p></div><div className="split-cards"><article className="info-card"><CreditCard className="info-card-icon" size={19}/><h3>PayPal</h3><p>{support.paypal}</p><a className="button button-primary" href="https://www.paypal.me/AdamKr1sko" target="_blank" rel="noreferrer">{support.paypalButton}<ArrowUpRight size={14}/></a></article><article className="info-card"><HeartHandshake className="info-card-icon" size={19}/><h3>Revolut</h3><p>{support.revolut}</p><a className="button button-secondary" href="https://revolut.me/adamdereck" target="_blank" rel="noreferrer">{support.revolutButton}<ArrowUpRight size={14}/></a></article></div><p className="section-lead">{support.note}</p></section>
+      <section className="section" id="faq"><div className="section-kicker">09 / FAQ</div><h2>{c.faqTitle}</h2><div className="faq-list">{c.faqs.map(([q,a])=><details className="faq-item" key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
     </main>
     <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><a className="brand" href={`/${locale}#home`}><span className="brand-mark"><span/></span><span>PROJECT<span className="brand-light"> ZERO</span><small>SECURITY RESEARCH</small></span></a><p>{c.footer}</p></div><nav className="footer-links" aria-label="Footer navigation"><a href="#about">{c.aboutNav}</a><a href="#mission">{c.missionNav}</a><a href="#research">{c.researchNav}</a><a href="#community">{c.communityNav}</a><a href="#join">{c.joinNav}</a><a href={github} target="_blank" rel="noreferrer">GitHub ↗</a><a href={discord} target="_blank" rel="noreferrer">Discord ↗</a></nav></div><p className="disclaimer">{c.disclaimer}</p><div className="copyright"><span>© {new Date().getFullYear()} PROJECT ZERO</span><span>{c.statusText}</span></div></footer>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
