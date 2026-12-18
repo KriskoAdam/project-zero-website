@@ -8,7 +8,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   const c = getContent(locale);
   const pathname = usePathname();
-  const homePrefix = pathname === `/${locale}` ? '' : `/${locale}`;\n  const links = [['#home', homeLabels[locale]], ['#about', c.aboutNav], ['#mission', c.missionNav], ['#research', c.researchNav], ['#community', c.communityNav], ['#join', c.joinNav], ['#support', ({en:'Support',sk:'Podporiť projekt',es:'Apoyar',de:'Unterstützen',fr:'Soutenir',pt:'Apoiar',ja:'支援する'} as const)[locale]]].map(([href,label]) => [homePrefix + href, label]);
+  const homePrefix = pathname === `/${locale}` ? '' : `/${locale}`;
+  const links = [['#home', homeLabels[locale]], ['#about', c.aboutNav], ['#mission', c.missionNav], ['#research', c.researchNav], ['#community', c.communityNav], ['#join', c.joinNav], ['#support', ({en:'Support',sk:'Podporiť projekt',es:'Apoyar',de:'Unterstützen',fr:'Soutenir',pt:'Apoiar',ja:'支援する'} as const)[locale]]].map(([href,label]) => [homePrefix + href, label]);
   function changeLanguage(next: string) {
     document.cookie = `pzero-locale=${next}; path=/; max-age=31536000; samesite=lax`;
     const tail = pathname.replace(/^\/(en|sk|es|de|fr|pt|ja)(?=\/|$)/, '');
