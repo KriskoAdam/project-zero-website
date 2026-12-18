@@ -1,6 +1,7 @@
 import { ArrowUpRight, Binary, BookOpenCheck, BrainCircuit, GitBranch, Github, Users, HeartHandshake, CreditCard } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Script from 'next/script';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getContent, locales, type Locale } from '@/lib/content';
 import { supportCopy } from '@/lib/support';
@@ -27,18 +28,40 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     ,{ '@type':'FAQPage', mainEntity:c.faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) }
   ] };
   return <>
+    <Script src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js" type="module" strategy="afterInteractive"/>
     <SiteHeader locale={locale}/>
     <main id="content" tabIndex={-1}>
       <section className="hero" id="home"><div className="hero-copy"><div className="eyebrow">{c.eyebrow}</div><h1 className="glitch-heading" data-text={c.title}>{titleStart < 0 ? c.title : <>{c.title.slice(0, titleStart)}<em>{highlightedTitle}</em>{c.title.slice(titleStart + highlightedTitle.length)}</>}</h1><p>{c.intro}</p><div className="hero-ctas"><a className="button button-primary" href={discord} target="_blank" rel="noreferrer">{c.join}<ArrowUpRight size={15}/></a><a className="button button-secondary" href={github} target="_blank" rel="noreferrer">{c.github}<ArrowUpRight size={15}/></a></div><p className="hero-note">{c.note}</p></div>
-        <div className="visual switch-visual" role="img" aria-label="Nintendo Switch-inspired console illustration representing Mariko security research">
-        <div className="switch-orbit switch-orbit-one"/><div className="switch-orbit switch-orbit-two"/>
-        <div className="switch-console" aria-hidden="true">
-          <div className="joycon joycon-left"><span className="joycon-stick"/><i className="joycon-plus"/><i className="joycon-button joycon-button-a"/><i className="joycon-button joycon-button-b"/><i className="joycon-button joycon-button-c"/><i className="joycon-button joycon-button-d"/></div>
-          <div className="switch-screen"><div className="screen-topline"><span>PROJECT ZERO</span><span>MARIKO / 01</span></div><div className="screen-emblem"><span>PZ</span><i/></div><div className="screen-title">SECURITY RESEARCH</div><div className="screen-subtitle">HARDWARE · FIRMWARE · WEBKIT</div><div className="screen-progress"><i/></div><div className="screen-footer"><span>INDEPENDENT RESEARCH</span><span>STATUS: ONGOING</span></div></div>
-          <div className="joycon joycon-right"><span className="joycon-stick"/><i className="joycon-plus"/><i className="joycon-button joycon-button-a"/><i className="joycon-button joycon-button-b"/><i className="joycon-button joycon-button-c"/><i className="joycon-button joycon-button-d"/></div>
+        <div className="visual switch-visual">
+          <div className="model-glow model-glow-blue"/><div className="model-glow model-glow-red"/>
+          <div className="model-stage">
+            <div className="model-stage-top"><span><i/> LIVE 3D MODEL</span><span>MARIKO PLATFORM / 01</span></div>
+            <model-viewer
+              class="switch-model"
+              src="https://raw.githubusercontent.com/nikurou/Space_Product_Configurator/master/public/nintendo_switch/switch.gltf"
+              alt="Interactive 3D model of the original Nintendo Switch with blue and red Joy-Con controllers"
+              camera-controls
+              auto-rotate
+              auto-rotate-delay="900"
+              rotation-per-second="12deg"
+              shadow-intensity="1.25"
+              shadow-softness="0.9"
+              exposure="1.15"
+              environment-image="neutral"
+              interaction-prompt="none"
+              camera-orbit="35deg 72deg 3.2m"
+              min-camera-orbit="auto 25deg 2.2m"
+              max-camera-orbit="auto 105deg 4.8m"
+              ar
+              loading="eager"
+              reveal="auto">
+              <div slot="poster" className="model-loading"><span className="model-loading-ring"/><span>LOADING 3D MODEL</span></div>
+            </model-viewer>
+            <div className="model-stage-bottom"><span>DRAG TO ROTATE</span><span>SCROLL TO ZOOM</span><span>REAL-TIME 3D</span></div>
+          </div>
+          <div className="model-credit">3D asset by SalvaVelarte · CC BY 4.0</div>
+          <div className="model-side-label">PROJECT ZERO <span>×</span> NINTENDO SWITCH</div>
         </div>
-        <span className="switch-caption switch-caption-left">NINTENDO SWITCH / MARIKO</span><span className="switch-caption switch-caption-right">PLATFORM SECURITY LAB</span>
-      </div>
       </section>
       <section className="section" id="about"><div className="about-layout"><div><div className="section-kicker">01 / {c.aboutNav}</div><h2>{c.aboutTitle}</h2></div><p className="about-copy">{c.about}</p></div></section>
       <section className="section mission-section" id="mission"><div className="mission-layout"><div><div className="section-kicker">02 / {c.missionNav}</div><h2>{c.missionTitle}</h2><p className="section-lead">{c.mission}</p></div><div className="goal-list">{c.goals.map((goal,i)=><div className="goal" key={goal}><span>0{i+1}</span>{goal}</div>)}</div></div></section>
