@@ -59,7 +59,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </model-viewer>
             <div className="model-stage-bottom"><span>DRAG TO ROTATE</span><span>SCROLL TO ZOOM</span><span>REAL-TIME 3D</span></div>
           </div>
-          <div className="model-credit">3D asset by SalvaVelarte · CC BY 4.0</div>
+          <div className="model-credit">3D model <a href="https://sketchfab.com/3d-models/nintendo-switch-19d52d793b8a47ef949c44e7879827e2" target="_blank" rel="noreferrer">Nintendo Switch</a> by SalvaVelarte · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>
           <div className="model-side-label">PROJECT ZERO <span>×</span> NINTENDO SWITCH</div>
         </div>
       </section>
