@@ -255,3 +255,21 @@ body{background:linear-gradient(180deg,#f8faff 0%,#f2f5fa 100%)!important;color:
 .switch-model-error{color:#c13a53;letter-spacing:0}
 @media(max-width:700px){.hero{background:transparent!important}.switch-visual{height:360px!important}.model-stage-clean{height:320px!important}.switch-3d-wrap{inset:0}.hero h1{color:#17243a!important}}
 @media(prefers-reduced-motion:reduce){.matrix-loader-orbit,.matrix-progress i,.switch-loading-mark i{animation:none!important}}
+
+
+/* Refined neutral light theme — avoid pure white glare */
+:root{color-scheme:light;--bg:#e9edf3;--panel:#f2f4f7;--line:#cbd4df;--muted:#526176;--white:#182437;--blue:#d83c54;--cyan:#168db5}
+html,body{background:#e9edf3!important;color:#182437!important}
+body{background:linear-gradient(180deg,#edf1f6 0%,#e5eaf1 100%)!important;color:#182437!important}
+.site-header{background:rgba(239,243,248,.96)!important;border-bottom:1px solid #cbd4df!important;box-shadow:0 4px 22px rgba(26,42,66,.055)}
+.hero{background:transparent!important}.hero:before{background-image:linear-gradient(rgba(46,75,116,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(46,75,116,.065) 1px,transparent 1px)!important}.hero:after{background:radial-gradient(circle,rgba(32,151,195,.13),transparent 68%)!important}
+.hero h1,.section h2{color:#17243a!important}.hero-copy>p,.section-lead,.about-copy,.people-copy p{color:#4d5c70!important}
+.model-stage-clean{background:radial-gradient(ellipse at 50% 48%,rgba(83,139,184,.17),transparent 66%)!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.switch-3d-wrap{position:absolute;inset:0;width:100%;height:100%;min-height:280px;background:transparent}
+.switch-3d-canvas{position:absolute;inset:0;width:100%;height:100%;min-height:280px;background:transparent!important;touch-action:pan-y;cursor:grab}
+.switch-model-loading{color:#596a80!important}.switch-model-error{color:#a82d48!important;font-size:11px!important;letter-spacing:.04em!important}
+.model-credit{color:#53647a!important}.model-credit a{color:#ad304a!important}
+.method-card,.profile-card,.info-card{background:linear-gradient(145deg,#f6f8fa,#e9eef4)!important;border-color:#cbd5e1!important;box-shadow:0 10px 28px rgba(28,48,76,.055)}
+.mission-section,.community-band{background:#e1e7ef!important}.footer{background:#e1e7ef!important;border-top:1px solid #cbd4df!important}
+.matrix-intro-light{background:rgba(235,240,246,.985)!important}
+@media(max-width:700px){.switch-visual{height:400px!important}.model-stage-clean{height:360px!important;min-height:360px!important}.switch-3d-wrap,.switch-3d-canvas{min-height:360px!important}.model-credit{font-size:7px;line-height:1.6}}
