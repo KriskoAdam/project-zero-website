@@ -11,7 +11,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Make a one-time contribution securely through PayPal.',
     paypalButton: 'Support via PayPal', revolut: 'Send a contribution directly through Revolut.',
     revolutButton: 'Support via Revolut',
-    note: 'Contributions are voluntary and do not purchase access, research results, or a guaranteed outcome. PROJECT ZERO is independent and is not affiliated with or sponsored by Nintendo.'
+    note: 'Contributions directly fund the research: AI subscriptions, tokens and tools that power the work toward a software-only jailbreak for Mariko.'
   },
   sk: {
     kicker: 'Podpora projektu', title: 'Pomôžte nám pokračovať vo výskume.',
@@ -29,7 +29,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Haz una contribución única mediante PayPal.',
     paypalButton: 'Apoyar con PayPal', revolut: 'Envía una contribución directamente mediante Revolut.',
     revolutButton: 'Apoyar con Revolut',
-    note: 'Las contribuciones son voluntarias y no compran acceso, resultados de investigación ni garantizan ningún resultado. PROJECT ZERO es independiente y no está afiliado ni patrocinado por Nintendo.'
+    note: 'Las contribuciones son voluntarias. PROJECT ZERO es independiente y no está afiliado ni patrocinado por Nintendo.'
   },
   de: {
     kicker: 'Projekt unterstützen', title: 'Hilf uns, die Forschung fortzusetzen.',
@@ -38,7 +38,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Sende einen einmaligen Beitrag über PayPal.',
     paypalButton: 'Mit PayPal unterstützen', revolut: 'Sende einen Beitrag direkt über Revolut.',
     revolutButton: 'Mit Revolut unterstützen',
-    note: 'Beiträge sind freiwillig und erwerben weder Zugang noch Forschungsergebnisse oder ein garantiertes Resultat. PROJECT ZERO ist unabhängig und weder mit Nintendo verbunden noch von Nintendo gesponsert.'
+    note: 'Beiträge sind freiwillig. PROJECT ZERO ist unabhängig und weder mit Nintendo verbunden noch von Nintendo gesponsert.'
   },
   fr: {
     kicker: 'Soutenir le projet', title: 'Aidez-nous à poursuivre la recherche.',
@@ -47,7 +47,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Effectuez une contribution ponctuelle via PayPal.',
     paypalButton: 'Soutenir avec PayPal', revolut: 'Envoyez une contribution directement via Revolut.',
     revolutButton: 'Soutenir avec Revolut',
-    note: 'Les contributions sont volontaires et ne donnent droit ni à un accès, ni à des résultats de recherche, ni à un résultat garanti. PROJECT ZERO est indépendant et n’est ni affilié à Nintendo ni sponsorisé par Nintendo.'
+    note: 'Les contributions sont volontaires. PROJECT ZERO est indépendant et n’est ni affilié à Nintendo ni sponsorisé par Nintendo.'
   },
   pt: {
     kicker: 'Apoie o projeto', title: 'Ajude-nos a continuar a pesquisa.',
@@ -56,7 +56,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Faça uma contribuição única através do PayPal.',
     paypalButton: 'Apoiar com PayPal', revolut: 'Envie uma contribuição diretamente pelo Revolut.',
     revolutButton: 'Apoiar com Revolut',
-    note: 'As contribuições são voluntárias e não dão direito a acesso, resultados de pesquisa ou qualquer resultado garantido. O PROJECT ZERO é independente e não é afiliado nem patrocinado pela Nintendo.'
+    note: 'As contribuições são voluntárias. O PROJECT ZERO é independente e não é afiliado nem patrocinado pela Nintendo.'
   },
   ja: {
     kicker: 'プロジェクトを支援', title: '研究の継続にご協力ください。',

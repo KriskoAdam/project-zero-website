@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { homeLabels, languageNames, locales, skipLabels, type Locale, getContent } from '@/lib/content';
+import { guideNavLabel, guidePages } from '@/lib/guide';
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
@@ -11,15 +12,16 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const homePrefix = pathname === `/${locale}` ? '' : `/${locale}`;
   const supportLabel = ({ en: 'Support', sk: 'Podporiť projekt', es: 'Apoyar', de: 'Unterstützen', fr: 'Soutenir', pt: 'Apoiar', ja: '支援する' } as const)[locale];
+  const guideLinks = guidePages
+    .filter((page) => ['hardware', 'system', 'security', 'firmware', 'jailbreak-history', 'gallery'].includes(page.slug))
+    .map((page) => [`/${locale}/${page.slug}`, guideNavLabel(page, locale)]);
   const links = [
-    ['#home', homeLabels[locale]],
-    ['#about', c.aboutNav],
-    ['#mission', c.missionNav],
-    ['#research', c.researchNav],
-    ['#community', c.communityNav],
-    ['#join', c.joinNav],
-    ['#support', supportLabel],
-  ].map(([href, label]) => [homePrefix + href, label]);
+    [homePrefix + '#home', homeLabels[locale]],
+    [homePrefix + '#about', c.aboutNav],
+    ...guideLinks,
+    [homePrefix + '#join', c.joinNav],
+    [homePrefix + '#support', supportLabel],
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -39,7 +41,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
   function changeLanguage(next: string) {
     document.cookie = `pzero-locale=${next}; path=/; max-age=31536000; samesite=lax`;
-    window.location.href = `/${next}${window.location.search}${window.location.hash}`;
+    const rest = window.location.pathname.replace(/^\/[a-z]{2}/, '');
+    window.location.href = `/${next}${rest}${window.location.search}${window.location.hash}`;
   }
 
   return (

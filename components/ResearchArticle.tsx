@@ -90,9 +90,8 @@ export function ResearchArticle({ title, description, path, updated, sections, r
       </main>
       <footer className="site-footer">
         <p className="disclaimer">
-          PROJECT ZERO is an independent research initiative and is not affiliated with, endorsed by, or
-          sponsored by Nintendo. No software-only jailbreak or reproducible vulnerability has been
-          demonstrated by this project.
+          PROJECT ZERO is an independent research project building toward a software-only jailbreak
+          for Nintendo Switch Mariko — no modchip, no soldering, no opening the console.
         </p>
         <div className="copyright">
           <span>© {new Date().getFullYear()} PROJECT ZERO</span>

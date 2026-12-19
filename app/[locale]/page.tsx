@@ -17,6 +17,7 @@ import { getContent, locales, type Locale } from '@/lib/content';
 import { supportCopy } from '@/lib/support';
 import { siteOrigin } from '@/lib/site';
 import { Switch3D } from '@/components/Switch3D';
+import { guideContent, guideNavLabel, guidePages } from '@/lib/guide';
 
 const icons = [Binary, GitBranch, BrainCircuit, Users, BookOpenCheck];
 const marqueeItems = [
@@ -36,8 +37,25 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const locale = value as Locale;
   const c = getContent(locale);
   const support = supportCopy[locale];
-  const highlightedTitle = 'Nintendo Switch Mariko';
-  const titleStart = c.title.indexOf(highlightedTitle);
+  const heroTitles: Record<string, [string, string, string]> = {
+    en: ['Building a ', 'software-only jailbreak', ' for Nintendo Switch Mariko — no modchip.'],
+    sk: ['Vyvíjame ', 'čisto softvérový jailbreak', ' pre Nintendo Switch Mariko — bez modchipu.'],
+    es: ['Desarrollando un ', 'jailbreak solo por software', ' para Nintendo Switch Mariko — sin modchip.'],
+    de: ['Wir entwickeln einen ', 'reinen Software-Jailbreak', ' für Nintendo Switch Mariko — ohne Modchip.'],
+    fr: ['Nous développons un ', 'jailbreak 100 % logiciel', ' pour Nintendo Switch Mariko — sans modchip.'],
+    pt: ['A desenvolver um ', 'jailbreak só por software', ' para a Nintendo Switch Mariko — sem modchip.'],
+    ja: ['Nintendo Switch Mariko 向け', 'ソフトウェアのみのジェイルブレイク', 'を開発中 — modchip 不要。'],
+  };
+  const heroTitle = heroTitles[locale] ?? heroTitles.en;
+  const heroMission: Record<string, string[]> = {
+    en: ['Software-only', 'No modchip', 'No soldering', 'Console stays closed'],
+    sk: ['Čisto softvérovo', 'Bez modchipu', 'Bez spájkovania', 'Konzola zostáva zatvorená'],
+    es: ['Solo software', 'Sin modchip', 'Sin soldar', 'La consola no se abre'],
+    de: ['Nur Software', 'Ohne Modchip', 'Ohne Löten', 'Konsole bleibt geschlossen'],
+    fr: ['100 % logiciel', 'Sans modchip', 'Sans soudure', 'Console fermée'],
+    pt: ['Só software', 'Sem modchip', 'Sem soldar', 'Consola fechada'],
+    ja: ['ソフトウェアのみ', 'modchip 不要', 'はんだ付け不要', '本体は開けない'],
+  };
   const discord = 'https://discord.gg/VW7K2w3Dk';
   const github = 'https://github.com/KriskoAdam/project-zero-switch-mariko';
   const organizationId = `${siteOrigin}/#organization`;
@@ -111,15 +129,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="hero-copy">
             <div className="eyebrow">{c.eyebrow}</div>
             <h1>
-              {titleStart < 0 ? (
-                c.title
-              ) : (
-                <>
-                  {c.title.slice(0, titleStart)}
-                  <em>{highlightedTitle}</em>
-                  {c.title.slice(titleStart + highlightedTitle.length)}
-                </>
-              )}
+              {heroTitle[0]}
+              <em>{heroTitle[1]}</em>
+              {heroTitle[2]}
             </h1>
             <p>{c.intro}</p>
             <div className="hero-ctas">
@@ -133,6 +145,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </a>
             </div>
             <p className="hero-note">{c.note}</p>
+            <div className="hero-mission">
+              {(heroMission[locale] ?? heroMission.en).map((item) => (
+                <span key={item}><b>◆</b> {item}</span>
+              ))}
+            </div>
           </div>
           <div className="hero-stage">
             <div className="visual switch-visual">
@@ -493,6 +510,35 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
 
+        {/* ---------- Guide: understand the whole system ---------- */}
+        <section className="section" id="guide">
+          <div className="section-head center">
+            <span className="ghost-num" aria-hidden="true">GZ</span>
+            <div className="section-kicker">GUIDE / {locale === 'sk' ? 'CELÝ SYSTÉM' : 'THE WHOLE SYSTEM'}</div>
+            <h2>{locale === 'sk' ? 'Pochopte celý Switch: hardvér, systém, bezpečnosť' : 'Understand the whole Switch: hardware, system, security'}</h2>
+            <p className="section-lead">
+              {locale === 'sk'
+                ? 'Kompletný sprievodca tým, ako konzola funguje — od kremíkového čipu a boot chain cez Horizon OS a služby až po históriu jailbreaku a dôvod, prečo Mariko dodnes čaká na čisto softvérovú cestu bez modchipu.'
+                : 'A complete guide to how the console works — from the silicon and boot chain through Horizon OS and its services to the history of the jailbreak and why Mariko still waits for a software-only path with no modchip.'}
+            </p>
+          </div>
+          <div className="guide-cards">
+            {guidePages.map((page) => {
+              const guide = guideContent(page, locale);
+              return (
+                <article className="info-card" key={page.slug}>
+                  <span className="gallery-tag">{guide.kicker}</span>
+                  <h3>{guide.title}</h3>
+                  <p>{guide.intro}</p>
+                  <Link className="text-link" href={`/${locale}/${page.slug}`}>
+                    {guideNavLabel(page, locale)} <ArrowUpRight size={14} />
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
         {/* ---------- FAQ ---------- */}
         <section className="section" id="faq">
           <div className="faq-grid">
@@ -531,6 +577,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <a href="#research">{c.researchNav}</a>
             <a href="#community">{c.communityNav}</a>
             <a href="#join">{c.joinNav}</a>
+            {guidePages.map((page) => (
+              <a key={page.slug} href={`/${locale}/${page.slug}`}>{guideNavLabel(page, locale)}</a>
+            ))}
             <a href={github} target="_blank" rel="noreferrer">GitHub ↗</a>
             <a href={discord} target="_blank" rel="noreferrer">Discord ↗</a>
           </nav>

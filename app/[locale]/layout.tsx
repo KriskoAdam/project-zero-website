@@ -31,8 +31,8 @@ export async function generateMetadata({
   const { locale: value } = await params;
   const locale = locales.includes(value as Locale) ? (value as Locale) : 'en';
   const descriptions: Record<Locale, string> = {
-    en: 'Independent, community-driven Nintendo Switch Mariko security research. Explore our mission, research methods, and ways to contribute.',
-    sk: 'Nezávislý komunitný výskum bezpečnosti Nintendo Switch Mariko. Spoznajte naše poslanie, metódy a možnosti zapojenia.',
+    en: 'PROJECT ZERO is building toward a software-only jailbreak for Nintendo Switch Mariko — no modchip, no soldering. Explore the hardware, Horizon OS, boot chain, firmware and research methods.',
+    sk: 'PROJECT ZERO smeruje k čisto softvérovému jailbreaku pre Nintendo Switch Mariko — bez modchipu a bez spájkovania. Preskúmajte hardvér, Horizon OS, boot chain, firmvér a výskumné metódy.',
     es: 'Investigación independiente y comunitaria sobre la seguridad de Nintendo Switch Mariko. Conoce la misión, los métodos y cómo participar.',
     de: 'Unabhängige, gemeinschaftsgetragene Sicherheitsforschung zu Nintendo Switch Mariko. Entdecken Sie Auftrag, Methoden und Mitwirkungsmöglichkeiten.',
     fr: 'Recherche indépendante et communautaire sur la sécurité de Nintendo Switch Mariko. Découvrez la mission, les méthodes et comment contribuer.',
@@ -51,6 +51,10 @@ export async function generateMetadata({
       'openWeb security research',
       'Switch reverse engineering',
       'software-only jailbreak research',
+      'jailbreak without modchip',
+      'Mariko jailbreak',
+      'Horizon OS',
+      'Switch boot chain',
     ],
     alternates: {
       canonical: `${origin}/${locale}`,
