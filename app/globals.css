@@ -273,3 +273,55 @@ body{background:linear-gradient(180deg,#edf1f6 0%,#e5eaf1 100%)!important;color:
 .mission-section,.community-band{background:#e1e7ef!important}.footer{background:#e1e7ef!important;border-top:1px solid #cbd4df!important}
 .matrix-intro-light{background:rgba(235,240,246,.985)!important}
 @media(max-width:700px){.switch-visual{height:400px!important}.model-stage-clean{height:360px!important;min-height:360px!important}.switch-3d-wrap,.switch-3d-canvas{min-height:360px!important}.model-credit{font-size:7px;line-height:1.6}}
+
+
+/* Cohesive light UI: soften the AI diagram and remove leftover dark panels */
+.ai-visual{
+  background:linear-gradient(145deg,#f7f9fc,#e8eef5)!important;
+  border:1px solid #d2dce8!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 30px rgba(37,59,86,.045)!important;
+}
+.ai-visual:before{
+  background-image:linear-gradient(rgba(67,99,137,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(67,99,137,.075) 1px,transparent 1px)!important;
+}
+.ai-orb{
+  background:linear-gradient(145deg,#e1f3fa,#d2e8f2)!important;
+  border:1px solid #8fc6d9!important;
+  color:#176783!important;
+  box-shadow:0 10px 28px rgba(39,125,158,.12),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+.ai-orb svg{color:#176783!important}
+.ai-tags span{
+  background:#f7f9fc!important;
+  color:#435a73!important;
+  border:1px solid #d1dce8!important;
+  box-shadow:0 3px 10px rgba(33,55,82,.045)!important;
+}
+.ai-copy p{color:#4b5c72!important}
+.ai-callout{
+  background:#e8f1f7!important;
+  border:1px solid #c8dce9!important;
+  color:#3e5872!important;
+}
+.join-section{
+  background:linear-gradient(120deg,#e7edf4,#f0f3f7)!important;
+}
+.join-panel{
+  background:#f8fafc!important;
+  border:1px solid #d2dce7!important;
+  box-shadow:0 12px 30px rgba(32,52,78,.05)!important;
+}
+.join-panel .status-label{color:#60738a!important}
+.status-value{color:#25364c!important}
+.skill{background:#f7f9fc!important;color:#42566e!important;border-color:#d1dce7!important}
+.info-card,.method-card,.profile-card{
+  color:#23334a!important;
+}
+.info-card .text-link{color:#a52e49!important}
+@media(max-width:700px){
+  .ai-visual{min-height:270px!important}
+  .ai-tags{padding:12px!important;gap:8px!important}
+  .ai-tags span{font-size:8px!important;background:rgba(248,250,252,.96)!important}
+  .ai-orb{width:88px!important;height:88px!important}
+  .ai-callout{font-size:12px!important}
+}
