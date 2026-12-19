@@ -20,7 +20,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Pošlite jednorazový príspevok bezpečne cez PayPal.',
     paypalButton: 'Podporiť cez PayPal', revolut: 'Pošlite príspevok priamo cez Revolut.',
     revolutButton: 'Podporiť cez Revolut',
-    note: 'Príspevky sú dobrovoľné a nezakladajú nárok na prístup, výsledky výskumu ani zaručený výsledok. PROJECT ZERO je nezávislý projekt a nie je prepojený so spoločnosťou Nintendo ani ňou sponzorovaný.'
+    note: 'Príspevky priamo financujú výskum: AI predplatné, tokeny a nástroje, ktoré poháňajú prácu na čisto softvérovom jailbreaku pre Mariko.'
   },
   es: {
     kicker: 'Apoya el proyecto', title: 'Ayúdanos a continuar la investigación.',
@@ -65,6 +65,6 @@ export const supportCopy: Record<Locale, {
     paypal: 'PayPalで一度限りの寄付を送ることができます。',
     paypalButton: 'PayPalで支援', revolut: 'Revolutから直接支援を送ることができます。',
     revolutButton: 'Revolutで支援',
-    note: '支援は任意であり、アクセス権、研究成果、または成果を保証するものではありません。PROJECT ZEROは独立した活動であり、Nintendoとの提携・承認・後援はありません。'
+    note: '支援は研究を直接支えます。Mariko向けソフトウェアのみのジェイルブレイクに向けた作業を支えるAIサブスクリプション、トークン、ツールに使われます。'
   }
 };
