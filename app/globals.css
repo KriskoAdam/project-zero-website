@@ -935,3 +935,18 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   .method-card:hover, .info-card:hover, .profile-card:hover,
   .button:hover, .skill:hover, .goal-row:hover { transform: none; }
 }
+
+/* ---------- Hardware gallery ---------- */
+.hero-console-img { border-radius: 22px; box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08), -40px 30px 90px rgba(255,59,87,.16), 40px 30px 90px rgba(56,200,240,.16); }
+.gallery-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.gallery-card { grid-column: span 2; margin: 0; overflow: hidden; border-radius: 20px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); transition: transform .35s ease, border-color .35s ease; }
+.gallery-card:hover { transform: translateY(-5px); border-color: rgba(56,200,240,.45); }
+.gallery-card.wide { grid-column: span 3; }
+.gallery-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.gallery-card.wide img { aspect-ratio: 16/9; }
+.gallery-card figcaption { padding: 16px 18px 18px; }
+.gallery-card figcaption b { display: block; font-size: 14px; letter-spacing: .02em; margin-bottom: 5px; }
+.gallery-card figcaption span { color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+.gallery-tag { display: inline-block; font-family: var(--font-mono, monospace); font-size: 10px; letter-spacing: .18em; color: #38c8f0; margin-bottom: 8px; }
+@media (max-width: 900px) { .gallery-card, .gallery-card.wide { grid-column: span 3; } }
+@media (max-width: 560px) { .gallery-card, .gallery-card.wide { grid-column: span 6; } }

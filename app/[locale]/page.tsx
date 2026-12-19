@@ -218,6 +218,86 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
 
+
+        {/* ---------- Hardware gallery ---------- */}
+        <section className="section" id="hardware">
+          <div className="section-head center">
+            <span className="ghost-num" aria-hidden="true">HW</span>
+            <div className="section-kicker">HARDWARE / INSIDE MARIKO</div>
+            <h2>{locale === 'sk' ? 'Vnútri konzoly: čip, doska, vrstvy' : 'Inside the console: chip, board, layers'}</h2>
+            <p className="section-lead">
+              {locale === 'sk'
+                ? 'Originálne vizualizácie hardvéru, ktorý skúmame — od NVIDIA Tegra čipu cez jeho kremíkové vnútro až po rozloženú konzolu.'
+                : 'Original visualizations of the hardware we study — from the NVIDIA Tegra chip and its silicon interior to the console taken apart layer by layer.'}
+            </p>
+          </div>
+          <div className="gallery-grid">
+            <figure className="gallery-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/tegra-chip.svg" alt="NVIDIA Tegra X1 processor chip on a circuit board" width={900} height={900} loading="lazy" />
+              <figcaption>
+                <span className="gallery-tag">SOC · T210B01</span>
+                <b>NVIDIA Tegra X1</b>
+                <span>{locale === 'sk' ? 'Srdce Mariko konzoly — revízia T210B01, na ktorú sa výskum zameriava.' : 'The heart of the Mariko console — the T210B01 revision this research focuses on.'}</span>
+              </figcaption>
+            </figure>
+            <figure className="gallery-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/chip-die.svg" alt="Silicon die interior of a processor chip showing CPU and GPU blocks" width={900} height={900} loading="lazy" />
+              <figcaption>
+                <span className="gallery-tag">SILICON DIE</span>
+                <b>{locale === 'sk' ? 'Rez čipom' : 'Inside the silicon'}</b>
+                <span>{locale === 'sk' ? 'Kremíkové vnútro procesora: jadrá CPU, GPU klastre, cache a zbernice.' : 'The processor interior: CPU cores, GPU clusters, cache arrays and interconnect buses.'}</span>
+              </figcaption>
+            </figure>
+            <figure className="gallery-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/joycon-dock.svg" alt="Illustration of red and blue Joy-Con controllers beside a docked console" width={1200} height={675} loading="lazy" />
+              <figcaption>
+                <span className="gallery-tag">JOY-CON · DOCK</span>
+                <b>{locale === 'sk' ? 'Tri režimy hrania' : 'Three ways to play'}</b>
+                <span>{locale === 'sk' ? 'Handheld, tabletop aj dock — každý režim mení správanie systému.' : 'Handheld, tabletop and docked — each mode changes how the system behaves.'}</span>
+              </figcaption>
+            </figure>
+            <figure className="gallery-card wide">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/exploded-view.svg" alt="Exploded view of a handheld console separated into screen, motherboard, battery and shell layers" width={1280} height={720} loading="lazy" />
+              <figcaption>
+                <span className="gallery-tag">EXPLODED VIEW</span>
+                <b>{locale === 'sk' ? 'Konzola rozložená na vrstvy' : 'The console, layer by layer'}</b>
+                <span>{locale === 'sk' ? 'Displej, základná doska, batéria a kryt — každá vrstva je samostatný výskumný povrch.' : 'Display, motherboard, battery and shell — every layer is its own research surface.'}</span>
+              </figcaption>
+            </figure>
+            <figure className="gallery-card wide">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/motherboard.svg" alt="Schematic illustration of the console motherboard with processor, memory and storage chips" width={1200} height={675} loading="lazy" />
+              <figcaption>
+                <span className="gallery-tag">MOTHERBOARD MAP</span>
+                <b>{locale === 'sk' ? 'Mapa základnej dosky' : 'Motherboard map'}</b>
+                <span>{locale === 'sk' ? 'Procesor, LPDDR4 pamäť, eMMC úložisko a bezdrôtové moduly na jednej doske.' : 'Processor, LPDDR4 memory, eMMC storage and wireless modules on a single board.'}</span>
+              </figcaption>
+            </figure>
+            <figure className="gallery-card wide">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/firmware-timeline.svg" alt="Timeline of Horizon OS firmware versions from 1.0.0 to 23.6.0" width={1200} height={675} loading="lazy" />
+              <figcaption>
+                <span className="gallery-tag">HORIZON OS</span>
+                <b>{locale === 'sk' ? 'Časová os firmvéru' : 'Firmware timeline'}</b>
+                <span>{locale === 'sk' ? 'Od 1.0.0 po 23.6.0 — porovnávanie verzií ukazuje, čo sa skutočne zmenilo.' : 'From 1.0.0 to 23.6.0 — comparing versions shows what actually changed.'}</span>
+              </figcaption>
+            </figure>
+            <figure className="gallery-card wide">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/switch-hero.svg" alt="Nintendo Switch console with neon red and blue Joy-Con controllers" width={1280} height={720} loading="lazy" />
+              <figcaption>
+                <span className="gallery-tag">MARIKO · HAC-001(-01)</span>
+                <b>Nintendo Switch</b>
+                <span>{locale === 'sk' ? 'Cieľová platforma výskumu PROJECT ZERO.' : 'The target platform of PROJECT ZERO research.'}</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
         {/* ---------- People ---------- */}
         <section className="section" id="people">
           <div className="section-head">
