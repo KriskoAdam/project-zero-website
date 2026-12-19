@@ -36,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="model-stage model-stage-clean">
             <Switch3D />
           </div>
-          <div className="model-credit">INTERACTIVE 3D · DRAG TO ROTATE</div>
+          <div className="model-credit">DRAG TO ROTATE · MODEL: <a href="https://sketchfab.com/3d-models/nintendo-switch-19d52d793b8a47ef949c44e7879827e2" target="_blank" rel="noreferrer">NINTENDO SWITCH BY SALVAVELARTE</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>
         </div>
       </section>
       <section className="section" id="about"><div className="about-layout"><div><div className="section-kicker">01 / {c.aboutNav}</div><h2>{c.aboutTitle}</h2></div><p className="about-copy">{c.about}</p></div></section>
