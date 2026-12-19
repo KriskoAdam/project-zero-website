@@ -24,7 +24,7 @@ export function Switch3D() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-    camera.position.set(0, 0.12, 7.2);
+    camera.position.set(0, 0.12, 8.2);
 
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -109,7 +109,7 @@ export function Switch3D() {
         model.rotation.set(-0.06, -0.22, 0);
         root.add(model);
         const scaled = size.clone().multiplyScalar(4.65 / largest);
-        camera.position.set(0, scaled.y * 0.12, Math.max(scaled.z * 2.35, 6.6));
+        camera.position.set(0, scaled.y * 0.12, Math.max(scaled.x * 1.78, 8.2));
         camera.lookAt(0, 0, 0);
         setLoaded(true);
       },
