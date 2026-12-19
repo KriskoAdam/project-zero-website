@@ -54,6 +54,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const organizationId = `${siteOrigin}/#organization`;
   const founderId = `${siteOrigin}/#adam-krisko`;
   const researcherId = `${siteOrigin}/#valtranx`;
+  const researcher2Id = `${siteOrigin}/#ciberd3lincu3nt3`;
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -74,7 +75,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         description: c.about,
         sameAs: [github, discord],
         founder: { '@id': founderId },
-        member: { '@id': researcherId },
+        member: [{ '@id': researcherId }, { '@id': researcher2Id }],
       },
       {
         '@type': 'Person',
@@ -97,6 +98,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         jobTitle: c.coreRole,
         description: c.independentSecurityResearcher,
         url: `${siteOrigin}/${locale}#valtranx`,
+        memberOf: { '@id': organizationId },
+        knowsAbout: [
+          'Nintendo Switch Mariko security research',
+          'reverse engineering',
+          'independent security research',
+        ],
+      },
+      {
+        '@type': 'Person',
+        '@id': researcher2Id,
+        name: 'ciberd3lincu3nt3',
+        jobTitle: c.coreRole,
+        description: c.independentSecurityResearcher,
+        url: `${siteOrigin}/${locale}#ciberd3lincu3nt3`,
         memberOf: { '@id': organizationId },
         knowsAbout: [
           'Nintendo Switch Mariko security research',
@@ -333,6 +348,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <article className="profile-card" id="valtranx">
                 <span className="profile-monogram" aria-hidden="true">V</span>
                 <h3>Valtranx</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">{c.independentSecurityResearcher}</p>
+              </article>
+              <article className="profile-card" id="ciberd3lincu3nt3">
+                <span className="profile-monogram" aria-hidden="true">C</span>
+                <h3>ciberd3lincu3nt3</h3>
                 <p>{c.coreRole}</p>
                 <p className="profile-detail">{c.independentSecurityResearcher}</p>
               </article>

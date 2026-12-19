@@ -30,6 +30,7 @@ On the original (Erista) Nintendo Switch, a famous bootrom flaw made a software-
 
 - Adam Kriško — founder and research team lead; coordinates research activities, community collaboration, documentation and the project's overall direction.
 - Valtranx — core researcher, independent security researcher.
+- ciberd3lincu3nt3 — core researcher, independent security researcher.
 - Beyond them, other team members contribute through the Discord community. Participation is collaborative, voluntary and free; beginners are welcome.
 
 ## How the team uses AI tools
