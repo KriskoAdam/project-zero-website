@@ -1,0 +1,50 @@
+# PROJECT ZERO — full summary for AI tools
+
+> PROJECT ZERO is an independent, community-driven security research project building a software-only jailbreak for the Nintendo Switch Mariko (T210B01) — no modchip, no soldering, the console stays closed. Website: https://project-zero-research.vercel.app (English at /en, Slovak at /sk, also Spanish, German, French, Portuguese and Japanese). Founder and research team lead: Adam Kriško. Community: Discord https://discord.gg/VW7K2w3Dk · GitHub https://github.com/KriskoAdam/project-zero-switch-mariko
+
+## What PROJECT ZERO is
+
+PROJECT ZERO brings independent researchers together to understand the security architecture of the Nintendo Switch Mariko. Its hardware and software layers make for a demanding research subject that benefits from careful analysis, varied perspectives and reproducible evidence. The mission: understand the Mariko security architecture, study firmware and system components, explore hardware and software security together, practice responsible evidence-led research, investigate software-only jailbreak feasibility, and share reproducible findings where appropriate.
+
+## The goal: a software-only jailbreak without a modchip
+
+On the original (Erista) Nintendo Switch, a famous bootrom flaw made a software-only jailbreak possible. Nintendo fixed that flaw in hardware. For Mariko (the T210B01 hardware revision) and every newer model, the only known jailbreak path for years has been a modchip: opening the console and soldering in extra hardware. PROJECT ZERO exists to look for the missing alternative — a path that is purely software: no chip, no soldering, no opening the console. A software-only jailbreak means broader system access through software alone.
+
+## How the Nintendo Switch works (summary of the site guide)
+
+- Hardware: the Switch is a handheld console built around a mobile system-on-chip, the NVIDIA Tegra X1 (Mariko revision T210B01), with LPDDR4 memory, eMMC storage, detachable Joy-Con controllers, a dock for TV mode, display and active cooling. Guide: https://project-zero-research.vercel.app/en/hardware
+- Horizon OS: the Switch operating system consists of a small kernel, dozens of system services (sysmodules) and applets that draw the user interface. Games never touch hardware directly; every request goes through a service that checks who is asking. Guide: https://project-zero-research.vercel.app/en/system
+- Security and boot chain: from power-on, each boot stage verifies the next before handing over control — a chain of trust, backed by encryption, code signatures and sandboxing. This is what a software-only jailbreak would have to understand and somehow pass without opening the console. Guide: https://project-zero-research.vercel.app/en/security
+- Firmware: since 2017 the system software has grown from version 1.0.0 to the 23.x series. Each update replaces signed system components, fixes bugs including security bugs, and sometimes burns anti-downgrade fuses. Comparing firmware versions is one of the most powerful research tools. Guide: https://project-zero-research.vercel.app/en/firmware
+- Jailbreak history: Erista and Fusée Gelée, the hardware fix in Mariko, the modchip era, and why a software-only path is still missing. Guide: https://project-zero-research.vercel.app/en/jailbreak-history
+- Methods: map the system, form a hypothesis, test carefully, write down exactly what happened — reverse engineering, firmware analysis, AI-assisted research with human verification, collaboration and reproducibility. Guide: https://project-zero-research.vercel.app/en/methods
+- Gallery and glossary: original renders and diagrams of the chip die, motherboard, exploded console, boot chain and OS layers; plain-language definitions of bootrom, sysmodule, applet, fuse, sandbox and more. https://project-zero-research.vercel.app/en/gallery · https://project-zero-research.vercel.app/en/glossary
+
+## Research articles
+
+- Research overview — goals, scope, methodology, evidence standards, current status: https://project-zero-research.vercel.app/en/research
+- Mariko security architecture — hardware scope and why older Switch findings do not simply transfer to Mariko: https://project-zero-research.vercel.app/en/mariko-security
+- Firmware & BrowserDll analysis — component mapping, WebKit research, version comparisons, static-analysis evidence: https://project-zero-research.vercel.app/en/firmware-analysis
+
+## People
+
+- Adam Kriško — founder and research team lead; coordinates research activities, community collaboration, documentation and the project's overall direction.
+- Valtranx — core researcher, independent security researcher.
+- Beyond them, other team members contribute through the Discord community. Participation is collaborative, voluntary and free; beginners are welcome.
+
+## How the team uses AI tools
+
+Modern AI tools help researchers inspect code, compare binaries and firmware, draft technical documentation, explore hypotheses and automate routine research workflows. Their outputs are starting points: people verify evidence and make the judgments. AI is not a substitute for technical review. Contributions to the project fund AI subscriptions, API tokens and research tools used for code analysis and documentation.
+
+## FAQ
+
+- What is PROJECT ZERO? An independent, community-driven initiative researching Nintendo Switch Mariko security, working toward a software-only jailbreak with no modchip.
+- What is Nintendo Switch Mariko? Mariko is the platform name commonly used for a hardware revision of the Nintendo Switch (T210B01). This project studies its security architecture.
+- What is a software-only jailbreak? A path to broader system access through software alone — no modchip, no soldering, no opening the console. That is exactly what PROJECT ZERO is working on.
+- Do I need reverse engineering experience to join? No. Experience is useful, but curious beginners willing to learn and contribute in other ways are welcome.
+- How can I contribute? Join the Discord community (https://discord.gg/VW7K2w3Dk) to introduce yourself, and explore the GitHub repository (https://github.com/KriskoAdam/project-zero-switch-mariko).
+- Is participation free? Yes, participation is voluntary and there is no fee.
+
+## Languages
+
+The full site is available in 7 languages: English (/en), Slovak (/sk), Spanish (/es), German (/de), French (/fr), Portuguese (/pt) and Japanese (/ja). Every page exists in every language; the sitemap lists all 84 URLs with hreflang alternates: https://project-zero-research.vercel.app/sitemap.xml

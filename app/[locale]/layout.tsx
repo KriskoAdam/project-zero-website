@@ -59,6 +59,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `${origin}/${locale}`,
       languages: { ...languages, 'x-default': `${origin}/en` },
+      types: { 'text/markdown': `${origin}/llms.txt` },
     },
     openGraph: {
       type: 'website',

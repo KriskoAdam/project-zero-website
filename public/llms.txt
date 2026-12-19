@@ -1,0 +1,37 @@
+# PROJECT ZERO
+
+> PROJECT ZERO is an independent, community-driven security research project building a software-only jailbreak for the Nintendo Switch Mariko (T210B01) — no modchip, no soldering, the console stays closed. Founded and led by Adam Kriško. The site explains how the Nintendo Switch and its Horizon OS system software work, why Mariko has only had a modchip jailbreak path for years, and how the research team works.
+
+Key facts:
+- Goal: a purely software-based jailbreak for Nintendo Switch Mariko, without a modchip and without opening the console.
+- Background: on the original (Erista) Switch, a bootrom flaw made a software-only jailbreak possible. Nintendo fixed that flaw in hardware, so for Mariko and newer models the only known jailbreak path for years has been a modchip — opening the console and soldering in extra hardware. PROJECT ZERO is looking for the missing software-only alternative.
+- Methods: reverse engineering, firmware analysis and version comparison, AI-assisted code analysis with human verification, collaborative investigation, reproducible evidence.
+- Languages: the site is published in English, Slovak, Spanish, German, French, Portuguese and Japanese. Replace `/en/` in any URL below with `/sk/`, `/es/`, `/de/`, `/fr/`, `/pt/` or `/ja/` for the same page in that language.
+- Community: Discord https://discord.gg/VW7K2w3Dk · GitHub https://github.com/KriskoAdam/project-zero-switch-mariko
+
+## Main pages
+
+- [Home](https://project-zero-research.vercel.app/en): What PROJECT ZERO is, its mission, methods, people, FAQ and support options.
+- [Hardware](https://project-zero-research.vercel.app/en/hardware): Nintendo Switch hardware explained — NVIDIA Tegra X1 / T210B01 SoC, CPU/GPU, memory, storage, Joy-Con controllers, dock, display and cooling.
+- [System — Horizon OS](https://project-zero-research.vercel.app/en/system): The Switch operating system — kernel, system services (sysmodules), applets, and why games never touch hardware directly.
+- [Security & boot chain](https://project-zero-research.vercel.app/en/security): The chain of trust from power-on, encryption, signatures and sandboxing that a software-only jailbreak has to understand.
+- [Firmware](https://project-zero-research.vercel.app/en/firmware): System software versions from 1.0.0 to the 23.x series, updates, security fixes and anti-downgrade fuses.
+- [Jailbreak history](https://project-zero-research.vercel.app/en/jailbreak-history): Why Mariko still waits for a software-only jailbreak — Erista and Fusée Gelée, the hardware fix, modchips, and the software-only goal.
+- [Research methods](https://project-zero-research.vercel.app/en/methods): How the research works — mapping the system, hypotheses, careful testing and documentation.
+- [Gallery](https://project-zero-research.vercel.app/en/gallery): Original renders, diagrams and schematics of the chip, board, boot chain and system layers.
+- [Glossary](https://project-zero-research.vercel.app/en/glossary): Bootrom, sysmodule, applet, fuse, sandbox and other Switch research terms in plain words.
+
+## Research articles
+
+- [Research overview](https://project-zero-research.vercel.app/en/research): Research goals, scope, methodology, evidence standards and current project status.
+- [Mariko security architecture](https://project-zero-research.vercel.app/en/mariko-security): Hardware scope, platform distinctions and the limits of applying older Switch findings to Mariko.
+- [Firmware & BrowserDll analysis](https://project-zero-research.vercel.app/en/firmware-analysis): Component mapping, WebKit research, version comparisons and static-analysis evidence.
+
+## Optional
+
+- [Full text for AI tools](https://project-zero-research.vercel.app/llms-full.txt): A longer plain-text summary with key facts and FAQ answers.
+- [Sitemap](https://project-zero-research.vercel.app/sitemap.xml): All 84 URLs (12 pages × 7 languages) with hreflang alternates.
+
+## Po slovensky
+
+PROJECT ZERO je nezávislý komunitný výskumný projekt, ktorý vyvíja čisto softvérový jailbreak pre Nintendo Switch Mariko (T210B01) — bez modchipu, bez spájkovania, konzola zostáva zatvorená. Zakladateľ a vedúci tímu je Adam Kriško. Slovenská verzia webu: https://project-zero-research.vercel.app/sk

@@ -58,6 +58,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        '@id': `${siteOrigin}/#website`,
+        name: 'PROJECT ZERO',
+        url: `${siteOrigin}/${locale}`,
+        description: c.intro,
+        inLanguage: locale,
+        publisher: { '@id': organizationId },
+      },
+      {
         '@type': 'Organization',
         '@id': organizationId,
         name: 'PROJECT ZERO',
@@ -97,6 +106,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       },
       {
         '@type': 'FAQPage',
+        inLanguage: locale,
         mainEntity: c.faqs.map(([q, a]) => ({
           '@type': 'Question',
           name: q,
