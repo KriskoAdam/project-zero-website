@@ -33,10 +33,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="hero" id="home"><div className="hero-copy"><div className="eyebrow">{c.eyebrow}</div><h1 className="glitch-heading" data-text={c.title}>{titleStart < 0 ? c.title : <>{c.title.slice(0, titleStart)}<em>{highlightedTitle}</em>{c.title.slice(titleStart + highlightedTitle.length)}</>}</h1><p>{c.intro}</p><div className="hero-ctas"><a className="button button-primary" href={discord} target="_blank" rel="noreferrer">{c.join}<ArrowUpRight size={15}/></a><a className="button button-secondary" href={github} target="_blank" rel="noreferrer">{c.github}<ArrowUpRight size={15}/></a></div><p className="hero-note">{c.note}</p></div>
         <div className="visual switch-visual">
           <div className="model-glow model-glow-blue"/><div className="model-glow model-glow-red"/>
-          <div className="model-stage model-stage-clean">
-            <Switch3D />
-          </div>
-          <div className="model-credit">DRAG TO ROTATE · MODEL: <a href="https://sketchfab.com/3d-models/nintendo-switch-19d52d793b8a47ef949c44e7879827e2" target="_blank" rel="noreferrer">NINTENDO SWITCH BY SALVAVELARTE</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>
+          <Switch3D />
         </div>
       </section>
       <section className="section" id="about"><div className="about-layout"><div><div className="section-kicker">01 / {c.aboutNav}</div><h2>{c.aboutTitle}</h2></div><p className="about-copy">{c.about}</p></div></section>
