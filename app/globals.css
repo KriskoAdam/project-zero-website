@@ -204,3 +204,11 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(37,103,159,.16),transpa
 .model-stage-clean:before,.model-stage-clean:after{display:none!important}
 .switch-3d-embed{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;mix-blend-mode:multiply}
 .model-stage-clean .model-stage-top,.model-stage-clean .model-stage-bottom{display:none!important}
+
+/* Native transparent 3D Switch canvas — no iframe, poster, border or stage */
+.model-stage-clean{width:min(100%,650px);height:430px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.model-stage-clean:before,.model-stage-clean:after{display:none!important}
+.switch-3d-canvas{position:absolute;inset:0;width:100%;height:100%;background:transparent!important;touch-action:pan-y;cursor:grab}
+.switch-3d-canvas:active{cursor:grabbing}
+.model-credit{position:relative;text-align:center;margin-top:8px;color:#8294a9;font:8px/1.6 monospace;letter-spacing:.13em}
+@media(max-width:700px){.switch-visual{height:340px}.model-stage-clean{height:300px}.switch-3d-canvas{inset:0}.model-credit{font-size:7px}}
