@@ -197,3 +197,10 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(37,103,159,.16),transpa
  .hero-ctas .button{flex:1;min-width:0;min-height:46px;padding:0 10px;font-size:10px;gap:6px}
 }
 @media(max-width:390px){.hero-ctas{flex-direction:column;align-items:stretch}.hero-ctas .button{width:100%;min-height:46px}}
+
+/* Transparent presentation for the embedded 3D model */
+.switch-visual{isolation:auto}
+.model-stage-clean{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.model-stage-clean:before,.model-stage-clean:after{display:none!important}
+.switch-3d-embed{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;mix-blend-mode:multiply}
+.model-stage-clean .model-stage-top,.model-stage-clean .model-stage-bottom{display:none!important}
