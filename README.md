@@ -2,6 +2,8 @@
 
 Independent, community-driven Nintendo Switch Mariko security research introduction site.
 
+Production: https://project-zero-research.vercel.app (deployed from `main` via Vercel).
+
 ## Run locally
 
 ```bash
@@ -19,6 +21,23 @@ npm run typecheck
 npm run build
 npm run start
 ```
+
+## Design (2026 redesign)
+
+- Dark design system in `app/globals.css` — one clean stylesheet, no layered overrides.
+  Palette: deep-space ink, Switch neon red + cyan, violet bridge. Typography: Inter + JetBrains Mono
+  via `next/font` (self-hosted at build time, `display: swap`).
+- Centered hero with an original inline-SVG console illustration (`components/Switch3D.tsx`) —
+  no hotlinked retailer product photos, so the hero renders instantly with zero image requests.
+- Loading screen (`components/MatrixIntro.tsx`): ~0.9 s, once per session, progress bar +
+  status line, skipped for `prefers-reduced-motion`, never blocks rendering.
+  Route changes use the skeleton in `app/loading.tsx`.
+- Restructured layout: marquee strip, stat band, bento research grid, checklist mission goals,
+  full-width join CTA banner, two-column FAQ, giant footer wordmark, ghost section numerals.
+- Motion: scroll-reveal + pointer-tracked card glow (`components/ScrollReveal.tsx`),
+  hero parallax, all disabled under `prefers-reduced-motion`. Content is visible without JS.
+- Performance: static generation for all locales, `optimizePackageImports` for lucide-react,
+  compression on, no external images/fonts at runtime.
 
 ## SEO deployment setting
 
