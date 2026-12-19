@@ -24,7 +24,7 @@ export function Switch3D() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-    camera.position.set(0, 0.12, 8.2);
+    camera.position.set(0, 0, 8);
 
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -84,6 +84,7 @@ export function Switch3D() {
     renderer.domElement.addEventListener('lostpointercapture', onUp);
 
     const loader = new GLTFLoader();
+    loader.setCrossOrigin('anonymous');
     loader.load(
       MODEL_URL,
       (gltf) => {
@@ -100,21 +101,29 @@ export function Switch3D() {
             });
           }
         });
-        const bounds = new THREE.Box3().setFromObject(model);
-        const size = bounds.getSize(new THREE.Vector3());
-        const center = bounds.getCenter(new THREE.Vector3());
-        model.position.sub(center);
-        const largest = Math.max(size.x, size.y, size.z);
-        model.scale.setScalar(4.65 / largest);
         model.rotation.set(-0.06, -0.22, 0);
         root.add(model);
-        const scaled = size.clone().multiplyScalar(4.65 / largest);
-        camera.position.set(0, scaled.y * 0.12, Math.max(scaled.x * 1.78, 8.2));
-        camera.lookAt(0, 0, 0);
+        model.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        root.position.sub(center);
+        model.updateMatrixWorld(true);
+        const centeredBounds = new THREE.Box3().setFromObject(model);
+        const sphere = centeredBounds.getBoundingSphere(new THREE.Sphere());
+        const aspect = Math.max(0.5, host.clientWidth / Math.max(1, host.clientHeight));
+        const verticalDistance = sphere.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
+        const horizontalFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
+        const horizontalDistance = sphere.radius / Math.sin(horizontalFov / 2);
+        camera.position.set(0, sphere.center.y, Math.max(verticalDistance, horizontalDistance) * 1.28);
+        camera.near = 0.01;
+        camera.far = 1000;
+        camera.lookAt(sphere.center);
+        camera.updateProjectionMatrix();
         setLoaded(true);
       },
       undefined,
-      () => {
+      (error) => {
+        console.error('Nintendo Switch 3D model failed to load:', error);
         if (!disposed) setFailed(true);
       }
     );
