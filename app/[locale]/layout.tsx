@@ -86,6 +86,11 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6150590591009223"
+          crossOrigin="anonymous"
+        />
         <MatrixIntro />
         <ScrollReveal />
         {children}
