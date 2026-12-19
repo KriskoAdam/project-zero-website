@@ -3,10 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 
 import { useEffect, useRef } from 'react';
-
-declare global {
-  interface Window { THREE?: any; }
-}
+import * as THREE from 'three';
 
 export function Switch3D() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -21,8 +18,7 @@ export function Switch3D() {
     let disposed = false;
 
     const start = () => {
-      const THREE = window.THREE;
-      if (!THREE || disposed || !host) return;
+      if (disposed || !host) return;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -150,15 +146,7 @@ export function Switch3D() {
       };
     };
 
-    if (window.THREE) start();
-    else {
-      const existing = document.querySelector('script[data-threejs]');
-      const script = existing as HTMLScriptElement | null || document.createElement('script');
-      if (!existing) { script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js'; script.async = true; script.dataset.threejs = 'true'; document.head.appendChild(script); }
-      script.addEventListener('load', start, { once: true });
-      if (existing && window.THREE) start();
-      cleanup = () => script.removeEventListener('load', start);
-    }
+    start();
 
     return () => { disposed = true; cleanup(); };
   }, []);
