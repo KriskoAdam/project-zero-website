@@ -33,16 +33,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="visual switch-visual">
           <div className="model-glow model-glow-blue"/><div className="model-glow model-glow-red"/>
           <div className="model-stage model-stage-clean">
-            <div className="model-stage-top"><span><i/> INTERACTIVE 3D</span><span>NINTENDO SWITCH / RED + BLUE</span></div>
             <iframe
               className="switch-3d-embed"
               title="Interactive 3D Nintendo Switch model with red and blue Joy-Con controllers"
-              src="https://sketchfab.com/models/433f1c9eb2a14c9da8c5835e4f35714e/embed?autostart=1&camera=0&preload=1&ui_theme=dark&ui_infos=0&ui_inspector=0&ui_watermark=1&transparent=1"
+              src="https://sketchfab.com/models/433f1c9eb2a14c9da8c5835e4f35714e/embed?autostart=1&camera=0&preload=1&ui_theme=dark&ui_infos=0&ui_inspector=0&ui_watermark=0&transparent=1"
               allow="autoplay; fullscreen; xr-spatial-tracking"
               allowFullScreen
               loading="eager"
             />
-            <div className="model-stage-bottom"><span>DRAG TO ROTATE</span><span>SCROLL TO ZOOM</span><span>3D VIEWER</span></div>
           </div>
           <div className="model-credit">3D model <a href="https://sketchfab.com/3d-models/nintendo-switch-console-433f1c9eb2a14c9da8c5835e4f35714e" target="_blank" rel="noreferrer">Nintendo Switch Console</a> by eltayerkebulan · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>
         </div>
