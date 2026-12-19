@@ -9,7 +9,7 @@ import { useRef } from 'react';
  * Gentle pointer parallax on desktop; fully static for reduced motion
  * (handled in CSS) and touch devices.
  */
-export function Switch3D() {
+export function Switch3D({ alt }: { alt: string }) {
   const tiltRef = useRef<HTMLDivElement>(null);
 
   function onMove(event: React.PointerEvent<HTMLDivElement>) {
@@ -36,7 +36,7 @@ export function Switch3D() {
         <img
           className="console-svg hero-console-img"
           src="/images/switch-hero.svg"
-          alt="Nintendo Switch console with neon red and neon blue Joy-Con controllers showing the PROJECT ZERO research interface"
+          alt={alt}
           width={1280}
           height={720}
           fetchPriority="high"

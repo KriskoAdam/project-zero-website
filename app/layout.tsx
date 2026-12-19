@@ -22,14 +22,12 @@ export const metadata: Metadata = {
     title: 'PROJECT ZERO — Independent Security Research',
     description:
       'Independent, community-driven Nintendo Switch Mariko security research, founded by Adam Kriško.',
-    images: [{ url: '/og.svg', width: 1200, height: 630, alt: 'PROJECT ZERO — Independent Security Research' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'PROJECT ZERO — Independent Security Research',
     description:
       'Independent, community-driven Nintendo Switch Mariko security research, founded by Adam Kriško.',
-    images: ['/og.svg'],
   },
 };
 

@@ -148,7 +148,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <div className="visual switch-visual">
               <div className="model-glow model-glow-blue" />
               <div className="model-glow model-glow-red" />
-              <Switch3D />
+              <Switch3D alt={home.altSwitch} />
             </div>
             <div className="hero-stage-fade" aria-hidden="true" />
           </div>

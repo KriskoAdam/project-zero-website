@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ResearchArticle } from '@/components/ResearchArticle';
 import { locales, type Locale } from '@/lib/content';
 import { researchByLocale } from '@/lib/i18n';
-import { siteOrigin } from '@/lib/site';
+import { ogLocales, siteOrigin } from '@/lib/site';
 
 export const dynamicParams = false;
 
@@ -32,14 +32,13 @@ export async function generateMetadata({
       siteName: 'PROJECT ZERO',
       title: c.ogTitle,
       description: c.ogDescription,
-      locale,
-      images: [{ url: '/images/switch-hero.svg', width: 1280, height: 720, alt: c.title }],
+      locale: ogLocales[locale],
+      alternateLocale: locales.filter((item) => item !== locale).map((item) => ogLocales[item]),
     },
     twitter: {
       card: 'summary_large_image',
       title: c.ogTitle,
       description: c.ogDescription,
-      images: ['/images/switch-hero.svg'],
     },
   };
 }

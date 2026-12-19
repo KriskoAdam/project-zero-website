@@ -33,6 +33,7 @@ export function ResearchArticle({ locale, title, description, path, updated, sec
         dateModified: updated,
         datePublished: '2026-12-19',
         inLanguage: locale,
+        image: `${siteOrigin}/${locale}/opengraph-image`,
         author: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/${locale}` },
         publisher: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/${locale}` },
       },

@@ -45,6 +45,8 @@ export function GuidePage({ page, locale }: { page: GuidePageData; locale: Local
         mainEntityOfPage: url,
         url,
         inLanguage: locale,
+        image: `${siteOrigin}/${locale}/opengraph-image`,
+        dateModified: '2026-12-19',
         author: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/${locale}` },
         publisher: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/${locale}` },
         about: [
