@@ -1,10 +1,62 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ResearchArticle } from '@/components/ResearchArticle';
-export const metadata: Metadata = { title:'Nintendo Switch Mariko Security Architecture | PROJECT ZERO', description:'An evidence-led overview of Nintendo Switch Mariko security research: hardware scope, boot-chain context, firmware components and why Erista findings do not automatically apply.', alternates:{canonical:'https://project-zero-research.vercel.app/en/mariko-security'}, openGraph:{title:'Nintendo Switch Mariko Security Architecture',description:'Understanding the scope and limits of independent Mariko security research.',url:'https://project-zero-research.vercel.app/en/mariko-security',type:'article'} };
-export default async function Page({params}:{params:Promise<{locale:string}>}){const {locale}=await params;if(locale!=='en')notFound();return <ResearchArticle title="Nintendo Switch Mariko Security Architecture" path="mariko-security" updated="2026-12-19" description="A research-oriented overview of the Nintendo Switch Mariko security scope, hardware and firmware distinctions, and the evidence required to substantiate a software security finding." sections={[
-{heading:"What does Mariko refer to?",paragraphs:["Mariko is the platform name commonly associated with later Nintendo Switch hardware revisions, including the V2 model. Security research must distinguish this target from the original Erista-based Switch V1, Switch Lite, OLED and Switch 2. A result on one hardware family is not automatically transferable to another.","For PROJECT ZERO’s physical target, the model is owner-described as Switch V2 / Mariko. The exact silicon identity has not been independently attested, so the project preserves that qualification in its reports."]},
-{heading:"Why hardware scope matters",paragraphs:["The boot chain, mitigations, system components and vulnerability prerequisites can differ across hardware revisions. Historical vulnerabilities affecting unpatched Erista systems cannot be treated as evidence of a working route on patched Mariko hardware.","A credible claim must identify the exact device family, firmware build, affected component, prerequisites, and a repeatable demonstration."]},
-{heading:"Software-only research objective",paragraphs:["The project investigates whether a stock system could reach unsigned native code without a modchip or physical modification. This requires more than a browser crash or a suspicious code path: a chain would need a demonstrated initial entry point and the necessary progression to the intended privilege and execution context.","Building that chain is the core mission of PROJECT ZERO: a software-only path for Mariko, with no modchip and no hardware modification."]},
-{heading:"Evidence boundaries",paragraphs:["USB enumeration, standard read-only MTP metadata, public title metadata, static binary inspection and synthetic test results each establish only what was directly observed. For example, a service permission listed in metadata does not prove that the service is invoked or that it exposes an exploitable primitive.","The project records uncertainty explicitly and separates physical-console observations from analysis of supplied firmware artifacts and third-party metadata."]}
-]} />;}
+import { locales, type Locale } from '@/lib/content';
+import { researchByLocale } from '@/lib/i18n';
+import { siteOrigin } from '@/lib/site';
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: value } = await params;
+  if (!locales.includes(value as Locale)) return {};
+  const locale = value as Locale;
+  const c = researchByLocale[locale]['mariko-security'];
+  const url = `${siteOrigin}/${locale}/mariko-security`;
+  const languages = Object.fromEntries(locales.map((item) => [item, `${siteOrigin}/${item}/mariko-security`]));
+  return {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    alternates: { canonical: url, languages: { ...languages, 'x-default': `${siteOrigin}/en/mariko-security` } },
+    openGraph: {
+      type: 'article',
+      url,
+      siteName: 'PROJECT ZERO',
+      title: c.ogTitle,
+      description: c.ogDescription,
+      locale,
+      images: [{ url: '/images/switch-hero.svg', width: 1280, height: 720, alt: c.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: c.ogTitle,
+      description: c.ogDescription,
+      images: ['/images/switch-hero.svg'],
+    },
+  };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: value } = await params;
+  if (!locales.includes(value as Locale)) notFound();
+  const locale = value as Locale;
+  const c = researchByLocale[locale]['mariko-security'];
+  return (
+    <ResearchArticle
+      locale={locale}
+      title={c.title}
+      path="mariko-security"
+      updated="2026-12-19"
+      description={c.description}
+      sections={c.sections}
+    />
+  );
+}

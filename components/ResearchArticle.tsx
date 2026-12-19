@@ -3,9 +3,12 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import Link from 'next/link';
 import { siteOrigin } from '@/lib/site';
+import { homeLabels, type Locale } from '@/lib/content';
+import { uiByLocale } from '@/lib/i18n';
 
 type Section = { heading: string; paragraphs: string[]; bullets?: string[] };
 type Props = {
+  locale: Locale;
   title: string;
   description: string;
   path: string;
@@ -15,8 +18,9 @@ type Props = {
   children?: ReactNode;
 };
 
-export function ResearchArticle({ title, description, path, updated, sections, related }: Props) {
-  const url = `${siteOrigin}/en/${path}`;
+export function ResearchArticle({ locale, title, description, path, updated, sections, related }: Props) {
+  const ui = uiByLocale[locale];
+  const url = `${siteOrigin}/${locale}/${path}`;
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -28,13 +32,14 @@ export function ResearchArticle({ title, description, path, updated, sections, r
         url,
         dateModified: updated,
         datePublished: '2026-12-19',
-        author: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/en` },
-        publisher: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/en` },
+        inLanguage: locale,
+        author: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/${locale}` },
+        publisher: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/${locale}` },
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/en` },
+          { '@type': 'ListItem', position: 1, name: homeLabels[locale], item: `${siteOrigin}/${locale}` },
           { '@type': 'ListItem', position: 2, name: title, item: url },
         ],
       },
@@ -43,16 +48,16 @@ export function ResearchArticle({ title, description, path, updated, sections, r
 
   return (
     <>
-      <SiteHeader locale="en" />
+      <SiteHeader locale={locale} />
       <main id="content">
         <article className="section article-wrap">
           <nav aria-label="Breadcrumb" className="breadcrumb">
-            <Link href="/en">Home</Link> / <span>{title}</span>
+            <Link href={`/${locale}`}>{homeLabels[locale]}</Link> / <span>{title}</span>
           </nav>
-          <div className="section-kicker">PROJECT ZERO / RESEARCH NOTES</div>
+          <div className="section-kicker">{ui.researchNotesKicker}</div>
           <h1 className="article-title">{title}</h1>
           <p className="section-lead">{description}</p>
-          <p className="article-meta">Independent research · Updated {updated}</p>
+          <p className="article-meta">{ui.updatedPrefix} {updated}</p>
           <div className="article-body">
             {sections.map((section, i) => (
               <section className="article-section" key={section.heading}>
@@ -69,14 +74,14 @@ export function ResearchArticle({ title, description, path, updated, sections, r
           </div>
           {related?.length ? (
             <section className="article-related">
-              <div className="section-kicker">CONTINUE READING</div>
+              <div className="section-kicker">{ui.continueReading}</div>
               <div className="split-cards">
                 {related.map((item) => (
                   <article className="info-card" key={item.href}>
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
                     <Link className="text-link" href={item.href}>
-                      Read research note <ArrowUpRight size={14} />
+                      {ui.readResearchNote} <ArrowUpRight size={14} />
                     </Link>
                   </article>
                 ))}
@@ -84,18 +89,17 @@ export function ResearchArticle({ title, description, path, updated, sections, r
             </section>
           ) : null}
           <p className="article-back">
-            <Link className="text-link" href="/en"><ArrowLeft size={14} /> Back to PROJECT ZERO</Link>
+            <Link className="text-link" href={`/${locale}`}><ArrowLeft size={14} /> {ui.backToProjectZero}</Link>
           </p>
         </article>
       </main>
       <footer className="site-footer">
         <p className="disclaimer">
-          PROJECT ZERO is an independent research project building toward a software-only jailbreak
-          for Nintendo Switch Mariko — no modchip, no soldering, no opening the console.
+          {ui.footerDisclaimer}
         </p>
         <div className="copyright">
           <span>© {new Date().getFullYear()} PROJECT ZERO</span>
-          <span>Independent security research</span>
+          <span>{ui.independentResearch}</span>
         </div>
         <div className="footer-wordmark" aria-hidden="true">PROJECT ZERO</div>
       </footer>

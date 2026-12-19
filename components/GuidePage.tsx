@@ -1,38 +1,40 @@
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/SiteHeader';
-import type { Locale } from '@/lib/content';
+import { homeLabels, type Locale } from '@/lib/content';
+import { uiByLocale } from '@/lib/i18n';
 import { guideContent, guideNavLabel, guidePages, type GuidePage as GuidePageData } from '@/lib/guide';
 import { siteOrigin } from '@/lib/site';
 
 const galleryImages: { src: string; tag: string; en: string; sk: string }[] = [
-  { src: '/images/switch-hero.svg', tag: 'MARIKO', en: 'The Mariko console', sk: 'Mariko konzola' },
-  { src: '/images/tegra-chip.svg', tag: 'SOC · T210B01', en: 'NVIDIA Tegra X1 chip', sk: 'Čip NVIDIA Tegra X1' },
-  { src: '/images/chip-die.svg', tag: 'SILICON DIE', en: 'Inside the silicon', sk: 'Rez čipom' },
-  { src: '/images/exploded-view.svg', tag: 'EXPLODED VIEW', en: 'Console layer by layer', sk: 'Konzola vrstvu po vrstve' },
-  { src: '/images/motherboard.svg', tag: 'MOTHERBOARD', en: 'Motherboard map', sk: 'Mapa základnej dosky' },
-  { src: '/images/hardware-blocks.svg', tag: 'BLOCK DIAGRAM', en: 'Hardware block diagram', sk: 'Bloková schéma hardvéru' },
-  { src: '/images/joycon-internals.svg', tag: 'JOY-CON', en: 'Inside a Joy-Con', sk: 'Vnútri Joy-Conu' },
-  { src: '/images/joycon-dock.svg', tag: 'JOY-CON · DOCK', en: 'Three ways to play', sk: 'Tri režimy hrania' },
-  { src: '/images/dock-tv.svg', tag: 'DOCKED', en: 'Docked to a TV', sk: 'Dock a TV' },
-  { src: '/images/cooling-system.svg', tag: 'COOLING', en: 'Heat pipes and fan', sk: 'Heatpipe a ventilátor' },
-  { src: '/images/display-panel.svg', tag: 'DISPLAY', en: 'Display layers', sk: 'Vrstvy displeja' },
-  { src: '/images/battery-power.svg', tag: 'BATTERY', en: 'Battery and power circuitry', sk: 'Batéria a napájacie obvody' },
-  { src: '/images/wireless-module.svg', tag: 'WIRELESS', en: 'Wi-Fi / Bluetooth module', sk: 'Wi-Fi / Bluetooth modul' },
-  { src: '/images/cartridge-microsd.svg', tag: 'MEDIA', en: 'Game card and microSD', sk: 'Herná karta a microSD' },
-  { src: '/images/usb-c-port.svg', tag: 'USB-C', en: 'USB-C and dock contacts', sk: 'USB-C a dokovacie kontakty' },
-  { src: '/images/boot-chain.svg', tag: 'BOOT CHAIN', en: 'Chain of trust diagram', sk: 'Diagram reťaze dôvery' },
-  { src: '/images/os-layers.svg', tag: 'HORIZON OS', en: 'Operating system layers', sk: 'Vrstvy operačného systému' },
-  { src: '/images/service-map.svg', tag: 'SERVICES', en: 'System service map', sk: 'Mapa systémových služieb' },
-  { src: '/images/sandbox.svg', tag: 'SANDBOX', en: 'Title sandbox model', sk: 'Model sandboxu titulu' },
-  { src: '/images/update-flow.svg', tag: 'UPDATES', en: 'Firmware update flow', sk: 'Tok aktualizácie firmvéru' },
-  { src: '/images/firmware-timeline.svg', tag: 'FIRMWARE', en: 'Firmware timeline', sk: 'Časová os firmvéru' },
+  { src: '/images/switch-hero.svg', tag: 'MARIKO' },
+  { src: '/images/tegra-chip.svg', tag: 'SOC · T210B01' },
+  { src: '/images/chip-die.svg', tag: 'SILICON DIE' },
+  { src: '/images/exploded-view.svg', tag: 'EXPLODED VIEW' },
+  { src: '/images/motherboard.svg', tag: 'MOTHERBOARD' },
+  { src: '/images/hardware-blocks.svg', tag: 'BLOCK DIAGRAM' },
+  { src: '/images/joycon-internals.svg', tag: 'JOY-CON' },
+  { src: '/images/joycon-dock.svg', tag: 'JOY-CON · DOCK' },
+  { src: '/images/dock-tv.svg', tag: 'DOCKED' },
+  { src: '/images/cooling-system.svg', tag: 'COOLING' },
+  { src: '/images/display-panel.svg', tag: 'DISPLAY' },
+  { src: '/images/battery-power.svg', tag: 'BATTERY' },
+  { src: '/images/wireless-module.svg', tag: 'WIRELESS' },
+  { src: '/images/cartridge-microsd.svg', tag: 'MEDIA' },
+  { src: '/images/usb-c-port.svg', tag: 'USB-C' },
+  { src: '/images/boot-chain.svg', tag: 'BOOT CHAIN' },
+  { src: '/images/os-layers.svg', tag: 'HORIZON OS' },
+  { src: '/images/service-map.svg', tag: 'SERVICES' },
+  { src: '/images/sandbox.svg', tag: 'SANDBOX' },
+  { src: '/images/update-flow.svg', tag: 'UPDATES' },
+  { src: '/images/firmware-timeline.svg', tag: 'FIRMWARE' },
 ];
 
 export function GuidePage({ page, locale }: { page: GuidePageData; locale: Locale }) {
   const c = guideContent(page, locale);
   const url = `${siteOrigin}/${locale}/${page.slug}`;
-  const homeLabel = locale === 'sk' ? 'Domov' : 'Home';
+  const homeLabel = homeLabels[locale];
+  const ui = uiByLocale[locale];
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -128,19 +130,19 @@ export function GuidePage({ page, locale }: { page: GuidePageData; locale: Local
 
           {page.slug === 'gallery' && (
             <div className="gallery-grid guide-gallery">
-              {galleryImages.map((image) => (
+              {galleryImages.map((image, imageIndex) => (
                 <figure className="gallery-card wide" key={image.src}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={image.src}
-                    alt={locale === 'sk' ? image.sk : image.en}
+                    alt={ui.galleryCaptions[imageIndex]}
                     width={1280}
                     height={720}
                     loading="lazy"
                   />
                   <figcaption>
                     <span className="gallery-tag">{image.tag}</span>
-                    <b>{locale === 'sk' ? image.sk : image.en}</b>
+                    <b>{ui.galleryCaptions[imageIndex]}</b>
                   </figcaption>
                 </figure>
               ))}
@@ -148,7 +150,7 @@ export function GuidePage({ page, locale }: { page: GuidePageData; locale: Local
           )}
 
           <section className="article-related">
-            <div className="section-kicker">{locale === 'sk' ? 'POKRAČUJTE V SPRIEVODCOVI' : 'CONTINUE THE GUIDE'}</div>
+            <div className="section-kicker">{ui.continueGuide}</div>
             <div className="split-cards three">
               {others.slice(0, 6).map((item) => {
                 const other = guideContent(item, locale);
@@ -166,20 +168,18 @@ export function GuidePage({ page, locale }: { page: GuidePageData; locale: Local
           </section>
           <p className="article-back">
             <Link className="text-link" href={`/${locale}`}>
-              <ArrowLeft size={14} /> {locale === 'sk' ? 'Späť na PROJECT ZERO' : 'Back to PROJECT ZERO'}
+              <ArrowLeft size={14} /> {ui.backToProjectZero}
             </Link>
           </p>
         </article>
       </main>
       <footer className="site-footer">
         <p className="disclaimer">
-          {locale === 'sk'
-            ? 'PROJECT ZERO je nezávislý výskumný projekt zameraný na čisto softvérový jailbreak pre Nintendo Switch Mariko — bez modchipu, bez spájkovania, bez otvárania konzoly.'
-            : 'PROJECT ZERO is an independent research project focused on a software-only jailbreak for Nintendo Switch Mariko — no modchip, no soldering, no opening the console.'}
+          {ui.footerDisclaimer}
         </p>
         <div className="copyright">
           <span>© {new Date().getFullYear()} PROJECT ZERO</span>
-          <span>{locale === 'sk' ? 'Nezávislý bezpečnostný výskum' : 'Independent security research'}</span>
+          <span>{ui.independentResearch}</span>
         </div>
         <div className="footer-wordmark" aria-hidden="true">PROJECT ZERO</div>
       </footer>

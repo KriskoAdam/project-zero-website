@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${base}/${locale}/${page.slug}`,
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
-      priority: locale === 'en' || locale === 'sk' ? 0.9 : 0.7,
+      priority: 0.9,
       alternates: {
         languages: {
           ...Object.fromEntries(locales.map((item) => [item, `${base}/${item}/${page.slug}`])),
@@ -34,11 +34,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { slug: 'research', priority: 0.9 },
     { slug: 'mariko-security', priority: 0.85 },
     { slug: 'firmware-analysis', priority: 0.85 },
-  ].map(({ slug, priority }) => ({
-    url: `${base}/en/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority,
-  }));
+  ].flatMap(({ slug, priority }) =>
+    locales.map((locale) => ({
+      url: `${base}/${locale}/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: locale === 'en' ? priority : priority - 0.1,
+      alternates: {
+        languages: {
+          ...Object.fromEntries(locales.map((item) => [item, `${base}/${item}/${slug}`])),
+          'x-default': `${base}/en/${slug}`,
+        },
+      },
+    })),
+  );
   return [...home, ...guide, ...researchPages];
 }

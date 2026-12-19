@@ -29,7 +29,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Haz una contribución única mediante PayPal.',
     paypalButton: 'Apoyar con PayPal', revolut: 'Envía una contribución directamente mediante Revolut.',
     revolutButton: 'Apoyar con Revolut',
-    note: 'Las contribuciones son voluntarias. PROJECT ZERO es independiente y no está afiliado ni patrocinado por Nintendo.'
+    note: 'Tus aportaciones financian directamente la investigación: suscripciones de IA, tokens y las herramientas que nos llevan hacia un jailbreak solo por software para Mariko.',
   },
   de: {
     kicker: 'Projekt unterstützen', title: 'Hilf uns, die Forschung fortzusetzen.',
@@ -38,7 +38,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Sende einen einmaligen Beitrag über PayPal.',
     paypalButton: 'Mit PayPal unterstützen', revolut: 'Sende einen Beitrag direkt über Revolut.',
     revolutButton: 'Mit Revolut unterstützen',
-    note: 'Beiträge sind freiwillig. PROJECT ZERO ist unabhängig und weder mit Nintendo verbunden noch von Nintendo gesponsert.'
+    note: 'Deine Beiträge finanzieren die Forschung direkt — KI-Abonnements, Tokens und Werkzeuge auf dem Weg zu einem reinen Software-Jailbreak für Mariko.',
   },
   fr: {
     kicker: 'Soutenir le projet', title: 'Aidez-nous à poursuivre la recherche.',
@@ -47,7 +47,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Effectuez une contribution ponctuelle via PayPal.',
     paypalButton: 'Soutenir avec PayPal', revolut: 'Envoyez une contribution directement via Revolut.',
     revolutButton: 'Soutenir avec Revolut',
-    note: 'Les contributions sont volontaires. PROJECT ZERO est indépendant et n’est ni affilié à Nintendo ni sponsorisé par Nintendo.'
+    note: 'Vos contributions financent directement la recherche : abonnements IA, tokens et outils qui nous font avancer vers un jailbreak 100 % logiciel pour Mariko.',
   },
   pt: {
     kicker: 'Apoie o projeto', title: 'Ajude-nos a continuar a pesquisa.',
@@ -56,7 +56,7 @@ export const supportCopy: Record<Locale, {
     paypal: 'Faça uma contribuição única através do PayPal.',
     paypalButton: 'Apoiar com PayPal', revolut: 'Envie uma contribuição diretamente pelo Revolut.',
     revolutButton: 'Apoiar com Revolut',
-    note: 'As contribuições são voluntárias. O PROJECT ZERO é independente e não é afiliado nem patrocinado pela Nintendo.'
+    note: 'Os seus contributos financiam diretamente esta investigação — subscrições de IA, tokens e ferramentas no caminho para um jailbreak apenas por software para a Mariko.',
   },
   ja: {
     kicker: 'プロジェクトを支援', title: '研究の継続にご協力ください。',

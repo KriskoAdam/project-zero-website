@@ -1,11 +1,62 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ResearchArticle } from '@/components/ResearchArticle';
-export const metadata: Metadata = { title:'Nintendo Switch Firmware & BrowserDll Analysis | PROJECT ZERO', description:'How PROJECT ZERO studies Nintendo Switch firmware metadata, BrowserDll, openWeb, WebKit components, certificate handling and static-analysis evidence.', alternates:{canonical:'https://project-zero-research.vercel.app/en/firmware-analysis'}, openGraph:{title:'Nintendo Switch Firmware & BrowserDll Analysis',description:'Methods and evidence limits in independent Switch firmware research.',url:'https://project-zero-research.vercel.app/en/firmware-analysis',type:'article'} };
-export default async function Page({params}:{params:Promise<{locale:string}>}){const {locale}=await params;if(locale!=='en')notFound();return <ResearchArticle title="Nintendo Switch Firmware and BrowserDll Analysis" path="firmware-analysis" updated="2026-12-19" description="A technical introduction to PROJECT ZERO’s firmware research workflow, including component mapping, BrowserDll and openWeb analysis, version comparisons, and the difference between static leads and validated vulnerabilities." sections={[
-{heading:"Mapping the relevant system components",paragraphs:["The project distinguishes the Wi-Fi Web Auth applet executable openWeb from BrowserDll, a separate shared SystemData component. Correct component mapping matters because a title ID, package revision or firmware label can refer to different layers of the system.","Public update metadata is useful for locating candidate components and understanding version changes. It is not equivalent to inspecting an authenticated executable or proving that a component is present and unchanged on a particular physical console."]},
-{heading:"Static analysis and version comparison",paragraphs:["Static analysis can identify code paths, imported interfaces, strings, control-flow patterns and changes between supplied artifact revisions. These observations help prioritize hypotheses, but they do not establish that an input is attacker-controlled, that a path is reachable from the applet, or that a defect has security impact.","PROJECT ZERO has reviewed supplied BrowserDll material labelled HOS 23.0.0 and 23.5.0, alongside bounded openWeb and system reviews for HOS 23.0.1. Findings must retain their original artifact labels and must not be silently attributed to another firmware version."]},
-{heading:"WebKit, TLS and certificate handling",paragraphs:["The browser-related research includes WebCore behavior, TLS and certificate/CRL enforcement paths, and interactions between browser components. Certificate metadata or a blocklist entry alone does not demonstrate a bypass; the parsing, matching, policy decision and runtime call path all matter.","Some certificate and CRL paths remain partly unresolved. The project does not claim a verified TLS bypass or browser-to-native execution chain."]},
-{heading:"From a static lead to a validated finding",paragraphs:["A static allocation-failure pattern in supplied 23.5.0 BrowserDll material is currently treated as conditional. Its page-facing reachability and runtime impact have not been established. It is therefore a lead for further investigation, not a confirmed vulnerability.","Validation would require a compatible and appropriately scoped runtime, a controlled trigger, a reliable observation of the relevant failure mode, repeatability, and a clear demonstration of security impact. Results from synthetic fixtures or a host-side compatibility harness must not be presented as target-console execution."]},
-{heading:"Tooling and reproducibility",paragraphs:["The repository includes host-side artifact parsers, ARM64 inspection tools, tests and synthetic fixtures. These tools help inspect bounded metadata and validate parser behavior. Their documented limitations include incomplete format support and the absence of a full Horizon loader or console runtime.","For current evidence, closed leads, artifact status and priorities, consult RESEARCH_SUMMARY.md and the consolidated research report in the public repository."]}
-]} />;}
+import { locales, type Locale } from '@/lib/content';
+import { researchByLocale } from '@/lib/i18n';
+import { siteOrigin } from '@/lib/site';
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: value } = await params;
+  if (!locales.includes(value as Locale)) return {};
+  const locale = value as Locale;
+  const c = researchByLocale[locale]['firmware-analysis'];
+  const url = `${siteOrigin}/${locale}/firmware-analysis`;
+  const languages = Object.fromEntries(locales.map((item) => [item, `${siteOrigin}/${item}/firmware-analysis`]));
+  return {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    alternates: { canonical: url, languages: { ...languages, 'x-default': `${siteOrigin}/en/firmware-analysis` } },
+    openGraph: {
+      type: 'article',
+      url,
+      siteName: 'PROJECT ZERO',
+      title: c.ogTitle,
+      description: c.ogDescription,
+      locale,
+      images: [{ url: '/images/switch-hero.svg', width: 1280, height: 720, alt: c.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: c.ogTitle,
+      description: c.ogDescription,
+      images: ['/images/switch-hero.svg'],
+    },
+  };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: value } = await params;
+  if (!locales.includes(value as Locale)) notFound();
+  const locale = value as Locale;
+  const c = researchByLocale[locale]['firmware-analysis'];
+  return (
+    <ResearchArticle
+      locale={locale}
+      title={c.title}
+      path="firmware-analysis"
+      updated="2026-12-19"
+      description={c.description}
+      sections={c.sections}
+    />
+  );
+}

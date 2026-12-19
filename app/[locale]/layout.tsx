@@ -33,11 +33,11 @@ export async function generateMetadata({
   const descriptions: Record<Locale, string> = {
     en: 'PROJECT ZERO is building toward a software-only jailbreak for Nintendo Switch Mariko — no modchip, no soldering. Explore the hardware, Horizon OS, boot chain, firmware and research methods.',
     sk: 'PROJECT ZERO smeruje k čisto softvérovému jailbreaku pre Nintendo Switch Mariko — bez modchipu a bez spájkovania. Preskúmajte hardvér, Horizon OS, boot chain, firmvér a výskumné metódy.',
-    es: 'Investigación independiente y comunitaria sobre la seguridad de Nintendo Switch Mariko. Conoce la misión, los métodos y cómo participar.',
-    de: 'Unabhängige, gemeinschaftsgetragene Sicherheitsforschung zu Nintendo Switch Mariko. Entdecken Sie Auftrag, Methoden und Mitwirkungsmöglichkeiten.',
-    fr: 'Recherche indépendante et communautaire sur la sécurité de Nintendo Switch Mariko. Découvrez la mission, les méthodes et comment contribuer.',
-    pt: 'Pesquisa independente e comunitária sobre a segurança do Nintendo Switch Mariko. Conheça a missão, os métodos e como contribuir.',
-    ja: 'Nintendo Switch Marikoのセキュリティに関する独立したコミュニティ主導の研究。使命、手法、参加方法をご覧ください。',
+    es: 'PROJECT ZERO avanza hacia un jailbreak solo por software para Nintendo Switch Mariko, sin modchip ni soldadura. Explora el hardware, Horizon OS, la boot chain, el firmware y los métodos de investigación.',
+    de: 'PROJECT ZERO arbeitet auf einen reinen Software-Jailbreak für Nintendo Switch Mariko hin — ohne Modchip, ohne Löten. Entdecke Hardware, Horizon OS, Boot Chain, Firmware und Forschungsmethoden.',
+    fr: 'PROJECT ZERO avance vers un jailbreak 100 % logiciel pour Nintendo Switch Mariko, sans modchip ni soudure. Explorez le matériel, Horizon OS, la boot chain, le firmware et les méthodes de recherche.',
+    pt: 'O PROJECT ZERO avança para um jailbreak só por software para a Nintendo Switch Mariko, sem modchip nem soldar. Explore o hardware, o Horizon OS, a boot chain, o firmware e os métodos de pesquisa.',
+    ja: 'PROJECT ZEROは、modchipもはんだ付けも不要な、Nintendo Switch Mariko向けソフトウェアのみのジェイルブレイクを目指しています。ハードウェア、Horizon OS、ブートチェーン、ファームウェア、研究手法をご覧ください。',
   };
   const languages = Object.fromEntries(locales.map((item) => [item, `${origin}/${item}`]));
   return {

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { homeLabels, languageNames, locales, skipLabels, type Locale, getContent } from '@/lib/content';
 import { guideNavLabel, guidePages } from '@/lib/guide';
+import { ariaByLocale } from '@/lib/i18n';
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
@@ -49,25 +50,25 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <>
       <a className="skip-link" href="#content">{skipLabels[locale]}</a>
       <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
-        <a className="brand" href={`/${locale}#home`} aria-label="PROJECT ZERO home">
+        <a className="brand" href={`/${locale}#home`} aria-label={ariaByLocale[locale].home}>
           <span className="brand-mark"><span /></span>
           <span>PROJECT<span className="brand-light"> ZERO</span><small>SECURITY RESEARCH</small></span>
         </a>
         <button
           className="mobile-toggle"
-          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-label={open ? ariaByLocale[locale].closeMenu : ariaByLocale[locale].openMenu}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
-        <nav className={open ? 'nav-links nav-open' : 'nav-links'} aria-label="Main navigation">
+        <nav className={open ? 'nav-links nav-open' : 'nav-links'} aria-label={ariaByLocale[locale].mainNav}>
           {links.map(([href, label]) => (
             <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
           ))}
           <label className="language-select">
             <span className="sr-only">Language</span>
-            <select value={locale} onChange={(e) => changeLanguage(e.target.value)} aria-label="Select language">
+            <select value={locale} onChange={(e) => changeLanguage(e.target.value)} aria-label={ariaByLocale[locale].selectLanguage}>
               {locales.map((item) => (
                 <option value={item} key={item}>{item.toUpperCase()} · {languageNames[item]}</option>
               ))}

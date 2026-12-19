@@ -1,11 +1,62 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ResearchArticle } from '@/components/ResearchArticle';
-export const metadata: Metadata = { title:'Nintendo Switch Mariko Security Research | PROJECT ZERO', description:'Explore PROJECT ZERO’s independent research into Nintendo Switch Mariko security, firmware analysis, browser components, reverse engineering and evidence-based investigation.', alternates:{canonical:'https://project-zero-research.vercel.app/en/research'}, openGraph:{title:'Nintendo Switch Mariko Security Research',description:'Independent, evidence-led research into Nintendo Switch Mariko security.',url:'https://project-zero-research.vercel.app/en/research',type:'article'} };
-export default async function Page({params}:{params:Promise<{locale:string}>}){const {locale}=await params;if(locale!=='en')notFound();return <ResearchArticle title="Nintendo Switch Mariko Security Research" path="research" updated="2026-12-19" description="PROJECT ZERO is an independent, community-driven effort to investigate the security architecture of the stock Nintendo Switch V2 / Mariko platform. This page explains the research scope, methods, evidence standards and current limitations." sections={[
-{heading:"What this research is trying to establish",paragraphs:["The project works toward unsigned native code and homebrew on a stock Nintendo Switch V2 / Mariko system through a software-only route, without a modchip or hardware modification.","The exact hardware identity of the physical target has not been independently verified. Firmware version references are treated according to their evidence source rather than assumed to be cryptographic attestation."]},
-{heading:"Research areas",paragraphs:["Work has covered public browser and applet metadata, BrowserDll and openWeb artifact analysis, USB/MTP behavior, binary-inspection tooling, public exploit claims, and synthetic differential testing. Each area has different evidentiary limits."],bullets:["Browser and WebKit component analysis, including TLS, certificate and CRL behavior.","Firmware-version comparison and static inspection of supplied artifacts.","Applet, service and IPC attack-surface review.","Host-side parsers, disassembly tooling and reproducible test fixtures.","Review of public vulnerability claims against the exact hardware and firmware scope."]},
-{heading:"How findings are evaluated",paragraphs:["A code pattern or suspicious static-analysis result is not automatically a vulnerability. The team distinguishes source metadata, static observations, reproducible host-side tests, physical-console observations, runtime reachability and a complete exploit chain.","Synthetic test fixtures validate research tooling only. They are not evidence of a defect in Horizon OS. Public claims affecting other Switch revisions or firmware versions are not assumed to apply to Mariko."]},
-{heading:"Current research status",paragraphs:["The latest consolidated research summary, dated 16 December 2026, reports that PROJECT ZERO has not demonstrated a reproducible vulnerability, exploit primitive, privilege escalation, kernel exploit or complete stock-to-homebrew chain on the target Mariko / HOS 23.0.1 configuration.","A conditional static allocation-failure pattern identified in supplied BrowserDll material remains a lead: page-facing reachability and runtime impact have not been established. Certificate/CRL paths and some IPC behavior also require further validation."]},
-{heading:"Responsible and reproducible research",paragraphs:["The project prioritizes documented evidence, bounded claims, repeatable host-side tests and clear statements of uncertainty. Public materials avoid presenting hypotheses as confirmed vulnerabilities and do not publish private console captures or proprietary firmware artifacts.","The research repository maintains the detailed source-of-truth summary, consolidated reports, test code and sanitized supporting evidence. See the project repository for the latest status and contribution guidance."]}
-]} />;}
+import { locales, type Locale } from '@/lib/content';
+import { researchByLocale } from '@/lib/i18n';
+import { siteOrigin } from '@/lib/site';
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: value } = await params;
+  if (!locales.includes(value as Locale)) return {};
+  const locale = value as Locale;
+  const c = researchByLocale[locale]['research'];
+  const url = `${siteOrigin}/${locale}/research`;
+  const languages = Object.fromEntries(locales.map((item) => [item, `${siteOrigin}/${item}/research`]));
+  return {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    alternates: { canonical: url, languages: { ...languages, 'x-default': `${siteOrigin}/en/research` } },
+    openGraph: {
+      type: 'article',
+      url,
+      siteName: 'PROJECT ZERO',
+      title: c.ogTitle,
+      description: c.ogDescription,
+      locale,
+      images: [{ url: '/images/switch-hero.svg', width: 1280, height: 720, alt: c.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: c.ogTitle,
+      description: c.ogDescription,
+      images: ['/images/switch-hero.svg'],
+    },
+  };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: value } = await params;
+  if (!locales.includes(value as Locale)) notFound();
+  const locale = value as Locale;
+  const c = researchByLocale[locale]['research'];
+  return (
+    <ResearchArticle
+      locale={locale}
+      title={c.title}
+      path="research"
+      updated="2026-12-19"
+      description={c.description}
+      sections={c.sections}
+    />
+  );
+}

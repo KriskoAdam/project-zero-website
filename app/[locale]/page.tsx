@@ -18,18 +18,9 @@ import { supportCopy } from '@/lib/support';
 import { siteOrigin } from '@/lib/site';
 import { Switch3D } from '@/components/Switch3D';
 import { guideContent, guideNavLabel, guidePages } from '@/lib/guide';
+import { aiChipsByLocale, ariaByLocale, marqueeByLocale, uiByLocale } from '@/lib/i18n';
 
 const icons = [Binary, GitBranch, BrainCircuit, Users, BookOpenCheck];
-const marqueeItems = [
-  'Mariko security architecture',
-  'Firmware analysis',
-  'Reverse engineering',
-  'BrowserDll · openWeb',
-  'Evidence first',
-  'Community led',
-  'Reproducible methods',
-  'Independent research',
-];
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: value } = await params;
@@ -37,6 +28,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const locale = value as Locale;
   const c = getContent(locale);
   const support = supportCopy[locale];
+  const ui = uiByLocale[locale];
+  const home = ui.home;
   const heroTitles: Record<string, [string, string, string]> = {
     en: ['Building a ', 'software-only jailbreak', ' for Nintendo Switch Mariko — no modchip.'],
     sk: ['Vyvíjame ', 'čisto softvérový jailbreak', ' pre Nintendo Switch Mariko — bez modchipu.'],
@@ -164,7 +157,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* ---------- Marquee ---------- */}
         <div className="marquee" aria-hidden="true">
           <div className="marquee-track">
-            {[...marqueeItems, ...marqueeItems].map((item, i) => (
+            {[...marqueeByLocale[locale], ...marqueeByLocale[locale]].map((item, i) => (
               <span key={i}>{item}</span>
             ))}
           </div>
@@ -240,76 +233,74 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <section className="section" id="hardware">
           <div className="section-head center">
             <span className="ghost-num" aria-hidden="true">HW</span>
-            <div className="section-kicker">HARDWARE / INSIDE MARIKO</div>
-            <h2>{locale === 'sk' ? 'Vnútri konzoly: čip, doska, vrstvy' : 'Inside the console: chip, board, layers'}</h2>
+            <div className="section-kicker">{home.hwKicker}</div>
+            <h2>{home.hwTitle}</h2>
             <p className="section-lead">
-              {locale === 'sk'
-                ? 'Originálne vizualizácie hardvéru, ktorý skúmame — od NVIDIA Tegra čipu cez jeho kremíkové vnútro až po rozloženú konzolu.'
-                : 'Original visualizations of the hardware we study — from the NVIDIA Tegra chip and its silicon interior to the console taken apart layer by layer.'}
+              {home.hwLead}
             </p>
           </div>
           <div className="gallery-grid">
             <figure className="gallery-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/tegra-chip.svg" alt="NVIDIA Tegra X1 processor chip on a circuit board" width={900} height={900} loading="lazy" />
+              <img src="/images/tegra-chip.svg" alt={home.altTegra} width={900} height={900} loading="lazy" />
               <figcaption>
                 <span className="gallery-tag">SOC · T210B01</span>
                 <b>NVIDIA Tegra X1</b>
-                <span>{locale === 'sk' ? 'Srdce Mariko konzoly — revízia T210B01, na ktorú sa výskum zameriava.' : 'The heart of the Mariko console — the T210B01 revision this research focuses on.'}</span>
+                <span>{home.tegraCaption}</span>
               </figcaption>
             </figure>
             <figure className="gallery-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/chip-die.svg" alt="Silicon die interior of a processor chip showing CPU and GPU blocks" width={900} height={900} loading="lazy" />
+              <img src="/images/chip-die.svg" alt={home.altSilicon} width={900} height={900} loading="lazy" />
               <figcaption>
                 <span className="gallery-tag">SILICON DIE</span>
-                <b>{locale === 'sk' ? 'Rez čipom' : 'Inside the silicon'}</b>
-                <span>{locale === 'sk' ? 'Kremíkové vnútro procesora: jadrá CPU, GPU klastre, cache a zbernice.' : 'The processor interior: CPU cores, GPU clusters, cache arrays and interconnect buses.'}</span>
+                <b>{home.siliconTitle}</b>
+                <span>{home.siliconCaption}</span>
               </figcaption>
             </figure>
             <figure className="gallery-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/joycon-dock.svg" alt="Illustration of red and blue Joy-Con controllers beside a docked console" width={1200} height={675} loading="lazy" />
+              <img src="/images/joycon-dock.svg" alt={home.altJoycon} width={1200} height={675} loading="lazy" />
               <figcaption>
                 <span className="gallery-tag">JOY-CON · DOCK</span>
-                <b>{locale === 'sk' ? 'Tri režimy hrania' : 'Three ways to play'}</b>
-                <span>{locale === 'sk' ? 'Handheld, tabletop aj dock — každý režim mení správanie systému.' : 'Handheld, tabletop and docked — each mode changes how the system behaves.'}</span>
+                <b>{home.threeModesTitle}</b>
+                <span>{home.threeModesCaption}</span>
               </figcaption>
             </figure>
             <figure className="gallery-card wide">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/exploded-view.svg" alt="Exploded view of a handheld console separated into screen, motherboard, battery and shell layers" width={1280} height={720} loading="lazy" />
+              <img src="/images/exploded-view.svg" alt={home.altExploded} width={1280} height={720} loading="lazy" />
               <figcaption>
                 <span className="gallery-tag">EXPLODED VIEW</span>
-                <b>{locale === 'sk' ? 'Konzola rozložená na vrstvy' : 'The console, layer by layer'}</b>
-                <span>{locale === 'sk' ? 'Displej, základná doska, batéria a kryt — každá vrstva je samostatný výskumný povrch.' : 'Display, motherboard, battery and shell — every layer is its own research surface.'}</span>
+                <b>{home.explodedTitle}</b>
+                <span>{home.explodedCaption}</span>
               </figcaption>
             </figure>
             <figure className="gallery-card wide">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/motherboard.svg" alt="Schematic illustration of the console motherboard with processor, memory and storage chips" width={1200} height={675} loading="lazy" />
+              <img src="/images/motherboard.svg" alt={home.altMotherboard} width={1200} height={675} loading="lazy" />
               <figcaption>
                 <span className="gallery-tag">MOTHERBOARD MAP</span>
-                <b>{locale === 'sk' ? 'Mapa základnej dosky' : 'Motherboard map'}</b>
-                <span>{locale === 'sk' ? 'Procesor, LPDDR4 pamäť, eMMC úložisko a bezdrôtové moduly na jednej doske.' : 'Processor, LPDDR4 memory, eMMC storage and wireless modules on a single board.'}</span>
+                <b>{home.motherboardTitle}</b>
+                <span>{home.motherboardCaption}</span>
               </figcaption>
             </figure>
             <figure className="gallery-card wide">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/firmware-timeline.svg" alt="Timeline of Horizon OS firmware versions from 1.0.0 to 23.6.0" width={1200} height={675} loading="lazy" />
+              <img src="/images/firmware-timeline.svg" alt={home.altTimeline} width={1200} height={675} loading="lazy" />
               <figcaption>
                 <span className="gallery-tag">HORIZON OS</span>
-                <b>{locale === 'sk' ? 'Časová os firmvéru' : 'Firmware timeline'}</b>
-                <span>{locale === 'sk' ? 'Od 1.0.0 po 23.6.0 — porovnávanie verzií ukazuje, čo sa skutočne zmenilo.' : 'From 1.0.0 to 23.6.0 — comparing versions shows what actually changed.'}</span>
+                <b>{home.timelineTitle}</b>
+                <span>{home.timelineCaption}</span>
               </figcaption>
             </figure>
             <figure className="gallery-card wide">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/switch-hero.svg" alt="Nintendo Switch console with neon red and blue Joy-Con controllers" width={1280} height={720} loading="lazy" />
+              <img src="/images/switch-hero.svg" alt={home.altSwitch} width={1280} height={720} loading="lazy" />
               <figcaption>
                 <span className="gallery-tag">MARIKO · HAC-001(-01)</span>
                 <b>Nintendo Switch</b>
-                <span>{locale === 'sk' ? 'Cieľová platforma výskumu PROJECT ZERO.' : 'The target platform of PROJECT ZERO research.'}</span>
+                <span>{home.switchCaption}</span>
               </figcaption>
             </figure>
           </div>
@@ -352,13 +343,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <div
               className="ai-visual"
               role="img"
-              aria-label="Abstract illustration of human-led research supported by analytical tools"
+              aria-label={ariaByLocale[locale].aiVisual}
             >
               <div className="ai-tags">
-                <span>ANALYSIS</span>
-                <span>COMPARISON</span>
-                <span>DOCUMENTATION</span>
-                <span>VALIDATION</span>
+                {aiChipsByLocale[locale].map((chip) => (
+                  <span key={chip}>{chip}</span>
+                ))}
               </div>
               <div className="ai-orb">
                 <BrainCircuit />
@@ -477,34 +467,32 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* ---------- Research library ---------- */}
         <section className="section" id="research-library">
           <div className="section-head">
-            <div className="section-kicker">RESEARCH LIBRARY / TECHNICAL GUIDES</div>
-            <h2>Explore Nintendo Switch Mariko security research</h2>
+            <div className="section-kicker">{home.researchKicker}</div>
+            <h2>{home.researchTitle}</h2>
             <p className="section-lead">
-              Read focused research notes on the Mariko security scope, firmware analysis and the
-              methods used by PROJECT ZERO. Each page separates documented observations from open
-              hypotheses.
+              {home.researchLead}
             </p>
           </div>
           <div className="split-cards three">
             <article className="info-card">
-              <h3>Nintendo Switch Mariko Security Research</h3>
-              <p>Research goals, scope, methodology, evidence standards and the current project status.</p>
-              <Link className="text-link" href="/en/research">
-                Read research overview <ArrowUpRight size={14} />
+              <h3>{home.card1Title}</h3>
+              <p>{home.card1Text}</p>
+              <Link className="text-link" href={`/${locale}/research`}>
+                {home.card1Link} <ArrowUpRight size={14} />
               </Link>
             </article>
             <article className="info-card">
-              <h3>Mariko Security Architecture</h3>
-              <p>Hardware scope, platform distinctions and the limits of applying older Switch findings to Mariko.</p>
-              <Link className="text-link" href="/en/mariko-security">
-                Explore Mariko security <ArrowUpRight size={14} />
+              <h3>{home.card2Title}</h3>
+              <p>{home.card2Text}</p>
+              <Link className="text-link" href={`/${locale}/mariko-security`}>
+                {home.card2Link} <ArrowUpRight size={14} />
               </Link>
             </article>
             <article className="info-card">
-              <h3>Firmware &amp; BrowserDll Analysis</h3>
-              <p>Component mapping, WebKit research, version comparisons and static-analysis evidence.</p>
-              <Link className="text-link" href="/en/firmware-analysis">
-                Read firmware analysis <ArrowUpRight size={14} />
+              <h3>{home.card3Title}</h3>
+              <p>{home.card3Text}</p>
+              <Link className="text-link" href={`/${locale}/firmware-analysis`}>
+                {home.card3Link} <ArrowUpRight size={14} />
               </Link>
             </article>
           </div>
@@ -514,12 +502,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <section className="section" id="guide">
           <div className="section-head center">
             <span className="ghost-num" aria-hidden="true">GZ</span>
-            <div className="section-kicker">GUIDE / {locale === 'sk' ? 'CELÝ SYSTÉM' : 'THE WHOLE SYSTEM'}</div>
-            <h2>{locale === 'sk' ? 'Pochopte celý Switch: hardvér, systém, bezpečnosť' : 'Understand the whole Switch: hardware, system, security'}</h2>
+            <div className="section-kicker">GUIDE / {home.guideKickerSuffix}</div>
+            <h2>{home.guideTitle}</h2>
             <p className="section-lead">
-              {locale === 'sk'
-                ? 'Kompletný sprievodca tým, ako konzola funguje — od kremíkového čipu a boot chain cez Horizon OS a služby až po históriu jailbreaku a dôvod, prečo Mariko dodnes čaká na čisto softvérovú cestu bez modchipu.'
-                : 'A complete guide to how the console works — from the silicon and boot chain through Horizon OS and its services to the history of the jailbreak and why Mariko still waits for a software-only path with no modchip.'}
+              {home.guideLead}
             </p>
           </div>
           <div className="guide-cards">

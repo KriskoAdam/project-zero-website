@@ -1,7 +1,8 @@
 // Educational guide content for PROJECT ZERO subpages.
-// Fully written in English and Slovak; other locales fall back to English,
-// consistent with the existing research library pages.
+// English and Slovak live here; es, de, fr, pt and ja live in lib/i18n-*.ts
+// and are aggregated in lib/i18n.ts. Every locale is fully translated.
 import type { Locale } from '@/lib/content';
+import { guideI18n, type GuideSlug } from '@/lib/i18n';
 
 export type GuideImage = { src: string; alt: string; caption: string; tag: string };
 export type GuideSection = {
@@ -908,9 +909,13 @@ export function getGuidePage(slug: string): GuidePage | undefined {
 }
 
 export function guideContent(page: GuidePage, locale: Locale): GuidePageContent {
-  return locale === 'sk' ? page.sk : page.en;
+  if (locale === 'en') return page.en;
+  if (locale === 'sk') return page.sk;
+  return guideI18n[locale]?.[page.slug as GuideSlug] ?? page.en;
 }
 
 export function guideNavLabel(page: GuidePage, locale: Locale): string {
-  return locale === 'sk' ? page.nav.sk : page.nav.en;
+  if (locale === 'en') return page.nav.en;
+  if (locale === 'sk') return page.nav.sk;
+  return guideI18n[locale]?.[page.slug as GuideSlug]?.nav ?? page.nav.en;
 }
