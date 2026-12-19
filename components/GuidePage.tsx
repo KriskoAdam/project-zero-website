@@ -6,7 +6,7 @@ import { uiByLocale } from '@/lib/i18n';
 import { guideContent, guideNavLabel, guidePages, type GuidePage as GuidePageData } from '@/lib/guide';
 import { siteOrigin } from '@/lib/site';
 
-const galleryImages: { src: string; tag: string; en: string; sk: string }[] = [
+const galleryImages: { src: string; tag: string }[] = [
   { src: '/images/switch-hero.svg', tag: 'MARIKO' },
   { src: '/images/tegra-chip.svg', tag: 'SOC · T210B01' },
   { src: '/images/chip-die.svg', tag: 'SILICON DIE' },
