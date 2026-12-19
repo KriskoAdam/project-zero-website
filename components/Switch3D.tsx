@@ -16,7 +16,6 @@ export function Switch3D() {
     if (!host) return;
     let renderer: THREE.WebGLRenderer | undefined;
     let frame = 0;
-    let observer: ResizeObserver | undefined;
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -120,7 +119,7 @@ export function Switch3D() {
       }
     );
 
-    observer = new ResizeObserver(() => {
+    const observer = new ResizeObserver(() => {
       if (!renderer || !host) return;
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
@@ -139,7 +138,7 @@ export function Switch3D() {
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      observer?.disconnect();
+      observer.disconnect();
       renderer?.domElement.removeEventListener('pointerdown', onDown);
       renderer?.domElement.removeEventListener('pointermove', onMove);
       renderer?.domElement.removeEventListener('pointerup', onUp);
