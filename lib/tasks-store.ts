@@ -11,12 +11,22 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (the original 7 tasks). The admin
- * panel (/admin) edits a copy stored in KV under pz:tasks-data;
- * /tasks reads that copy, so changes apply immediately in all
- * languages without a redeploy. When KV has no copy (or KV is
- * not connected), the seed from lib/tasks.ts is used.
- * Resetting in the admin panel deletes the KV copy.
+ * lib/tasks.ts is the seed (Phase 1 tasks 1.0–7.0 and Phase 2
+ * tasks 8.0–14.0). The admin panel (/admin) edits a copy stored
+ * in KV under pz:tasks-data; /tasks reads that copy, so changes
+ * apply immediately in all languages without a redeploy. When
+ * KV has no copy (or KV is not connected), the seed from
+ * lib/tasks.ts is used. Resetting in the admin panel deletes
+ * the KV copy.
+ *
+ * Storage format: current saves wrap the list as
+ * { version: 2, tasks: [...] }. A legacy bare array (saved
+ * before Phase 2 existed) is migrated on read by appending any
+ * missing Phase 2 seed tasks, so they show up on /tasks and in
+ * the admin panel without touching existing tasks, claims or
+ * submissions. The next admin save persists the merged list in
+ * the version-2 format, after which deletions are respected
+ * exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
  * are separate hashes and are never touched by task edits.
@@ -121,14 +131,41 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
   return tasks;
 }
 
+/** Phase 2 seed task ids, appended to legacy KV copies on read. */
+const PHASE2_TASK_IDS = new Set([
+  'dhcp-network-reachability',
+  'dhcp-allocation-bounds',
+  'cert-blocklist-callback-resolution',
+  'peer-wkc-lifecycle-ownership',
+  'ipc-command-auth-mapping',
+  'nfc-nfp-input-reachability',
+  'i18n-encoder-state-invariants',
+]);
+
 /** Current tasks: KV copy when present, otherwise the seed. */
 export async function getTasks(): Promise<ResearchTask[]> {
   if (kvConfigured) {
     try {
       const raw = (await kv(['GET', TASKS_KEY])) as string | null;
       if (raw) {
-        const parsed = sanitizeTasks(JSON.parse(raw));
-        if (parsed) return parsed;
+        const data: unknown = JSON.parse(raw);
+        if (Array.isArray(data)) {
+          // Legacy format (pre-Phase-2): append missing Phase 2
+          // seed tasks; existing tasks stay exactly as saved.
+          const parsed = sanitizeTasks(data);
+          if (parsed) {
+            const present = new Set(parsed.map((t) => t.id));
+            const missing = researchTasks.filter(
+              (t) => PHASE2_TASK_IDS.has(t.id) && !present.has(t.id),
+            );
+            return [...parsed, ...missing];
+          }
+        } else if (data && typeof data === 'object') {
+          const parsed = sanitizeTasks(
+            (data as Record<string, unknown>).tasks,
+          );
+          if (parsed) return parsed;
+        }
       }
     } catch {
       // fall through to the seed
@@ -139,7 +176,11 @@ export async function getTasks(): Promise<ResearchTask[]> {
 
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
-  await kv(['SET', TASKS_KEY, JSON.stringify(tasks)]);
+  await kv([
+    'SET',
+    TASKS_KEY,
+    JSON.stringify({ version: 2, tasks }),
+  ]);
 }
 
 /** Delete the KV copy; /tasks goes back to lib/tasks.ts. */
