@@ -20,6 +20,7 @@ Key facts:
 - [Research methods](https://project-zero-research.vercel.app/en/methods): How the research works — mapping the system, hypotheses, careful testing and documentation.
 - [Gallery](https://project-zero-research.vercel.app/en/gallery): Original renders, diagrams and schematics of the chip, board, boot chain and system layers.
 - [Glossary](https://project-zero-research.vercel.app/en/glossary): Bootrom, sysmodule, applet, fuse, sandbox and other Switch research terms in plain words.
+- [Research tasks](https://project-zero-research.vercel.app/en/tasks): Current team task assignments — DHCP vulnerability, proxy TLS lifecycle, certificate blocklist, peer_wkc provider lifecycle, IPC security audit, NFC/NFP parser provenance and I18N encoding/decoding, each with a copyable Codex prompt.
 
 ## Research articles
 

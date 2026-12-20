@@ -48,5 +48,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       },
     })),
   );
-  return [...home, ...guide, ...researchPages];
+  const tasks = locales.map((locale) => ({
+    url: `${base}/${locale}/tasks`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.9,
+    alternates: {
+      languages: {
+        ...Object.fromEntries(locales.map((item) => [item, `${base}/${item}/tasks`])),
+        'x-default': `${base}/en/tasks`,
+      },
+    },
+  }));
+  return [...home, ...guide, ...researchPages, ...tasks];
 }

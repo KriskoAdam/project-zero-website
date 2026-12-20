@@ -5,6 +5,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { homeLabels, languageNames, locales, skipLabels, type Locale, getContent } from '@/lib/content';
 import { guideNavLabel, guidePages } from '@/lib/guide';
 import { ariaByLocale } from '@/lib/i18n';
+import { tasksUi } from '@/lib/tasks';
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
@@ -20,6 +21,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     [homePrefix + '#home', homeLabels[locale]],
     [homePrefix + '#about', c.aboutNav],
     ...guideLinks,
+    [`/${locale}/tasks`, tasksUi[locale].nav],
     [homePrefix + '#join', c.joinNav],
     [homePrefix + '#support', supportLabel],
   ];
