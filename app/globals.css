@@ -202,7 +202,38 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
 }
 
-.nav-links { display: flex; align-items: center; gap: clamp(13px, 1.8vw, 26px); font-size: 12.5px; color: var(--muted); }
+.nav-links { display: flex; align-items: center; gap: clamp(14px, 1.6vw, 24px); font-size: 12.5px; color: var(--muted); }
+.nav-links > a, .nav-dropdown-toggle { white-space: nowrap; }
+.nav-dropdown { position: relative; }
+.nav-dropdown-toggle {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: none; border: 0; padding: 6px 0; cursor: pointer;
+  font: inherit; color: inherit; transition: color 0.2s ease;
+}
+.nav-dropdown-toggle:hover, .nav-dropdown.is-open .nav-dropdown-toggle { color: #fff; }
+.nav-dropdown-chevron { transition: transform 0.2s ease; }
+.nav-dropdown.is-open .nav-dropdown-chevron { transform: rotate(180deg); }
+.nav-dropdown-menu {
+  position: absolute; left: 50%; top: calc(100% + 14px);
+  transform: translate(-50%, 6px);
+  min-width: 230px; padding: 8px;
+  display: flex; flex-direction: column; gap: 2px;
+  border-radius: 16px; border: 1px solid var(--line-strong);
+  background: rgba(9, 13, 23, 0.97);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+.nav-dropdown.is-open .nav-dropdown-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.nav-dropdown-menu a {
+  white-space: nowrap; padding: 9px 12px; border-radius: 10px;
+  color: var(--muted); transition: background 0.15s ease, color 0.15s ease;
+}
+.nav-dropdown-menu a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
 .nav-links > a:not(.nav-github):not(.nav-discord) { position: relative; padding: 6px 0; transition: color 0.2s ease; }
 .nav-links > a:not(.nav-github):not(.nav-discord)::after {
   content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
@@ -864,7 +895,7 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   .stat-cell:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1080px) {
   .nav-links {
     display: none; position: absolute; left: 12px; right: 12px; top: calc(100% + 10px);
     flex-direction: column; align-items: stretch; gap: 0;
@@ -872,15 +903,32 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
     background: rgba(9, 13, 23, 0.97); border: 1px solid var(--line-strong);
     box-shadow: var(--shadow);
     backdrop-filter: blur(20px);
+    max-height: calc(100svh - 100px); overflow-y: auto;
   }
   .nav-links.nav-open { display: flex; animation: pz-rise 0.35s ease both; }
   .nav-links > a:not(.nav-github):not(.nav-discord) { padding: 13px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .nav-dropdown { border-bottom: 1px solid var(--line); }
+  .nav-dropdown-toggle {
+    width: 100%; justify-content: space-between;
+    padding: 13px 2px; font-size: 14px;
+  }
+  .nav-dropdown-menu {
+    position: static; transform: none; min-width: 0;
+    padding: 0 0 8px 14px; border: 0; border-radius: 0;
+    background: none; box-shadow: none; backdrop-filter: none;
+    display: none; opacity: 1; visibility: visible; pointer-events: auto;
+  }
+  .nav-dropdown.is-open .nav-dropdown-menu { display: flex; transform: none; }
+  .nav-dropdown-menu a { padding: 10px 2px; font-size: 14px; }
   .language-select { padding: 14px 0 4px; }
   .language-select select { width: 100%; max-width: none; }
   .nav-actions { padding-top: 14px; }
   .nav-actions a { flex: 1; justify-content: center; }
   .mobile-toggle { display: block; }
   .site-header { height: 68px; }
+}
+
+@media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 54px; }
   .hero-scroll { display: none; }
   .about-layout, .mission-layout, .ai-layout, .join-top, .people-layout, .faq-grid {

@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { homeLabels, languageNames, locales, skipLabels, type Locale, getContent } from '@/lib/content';
 import { guideNavLabel, guidePages } from '@/lib/guide';
 import { ariaByLocale } from '@/lib/i18n';
@@ -9,6 +9,8 @@ import { tasksUi } from '@/lib/tasks';
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
+  const [researchOpen, setResearchOpen] = useState(false);
+  const researchRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const c = getContent(locale);
   const pathname = usePathname();
@@ -17,10 +19,11 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const guideLinks = guidePages
     .filter((page) => ['hardware', 'system', 'security', 'firmware', 'jailbreak-history', 'gallery'].includes(page.slug))
     .map((page) => [`/${locale}/${page.slug}`, guideNavLabel(page, locale)]);
-  const links = [
+  const linksBefore = [
     [homePrefix + '#home', homeLabels[locale]],
     [homePrefix + '#about', c.aboutNav],
-    ...guideLinks,
+  ];
+  const linksAfter = [
     [`/${locale}/tasks`, tasksUi[locale].nav],
     [homePrefix + '#join', c.joinNav],
     [homePrefix + '#support', supportLabel],
@@ -34,13 +37,22 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !researchOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') { setOpen(false); setResearchOpen(false); }
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (researchOpen && researchRef.current && !researchRef.current.contains(event.target as Node)) {
+        setResearchOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+    window.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
+    };
+  }, [open, researchOpen]);
 
   function changeLanguage(next: string) {
     document.cookie = `pzero-locale=${next}; path=/; max-age=31536000; samesite=lax`;
@@ -65,7 +77,32 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           {open ? <X /> : <Menu />}
         </button>
         <nav className={open ? 'nav-links nav-open' : 'nav-links'} aria-label={ariaByLocale[locale].mainNav}>
-          {links.map(([href, label]) => (
+          {linksBefore.map(([href, label]) => (
+            <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
+          ))}
+          <div
+            className={`nav-dropdown${researchOpen ? ' is-open' : ''}`}
+            ref={researchRef}
+            onMouseEnter={() => { if (window.matchMedia('(hover: hover) and (min-width: 1081px)').matches) setResearchOpen(true); }}
+            onMouseLeave={() => { if (window.matchMedia('(hover: hover) and (min-width: 1081px)').matches) setResearchOpen(false); }}
+          >
+            <button
+              type="button"
+              className="nav-dropdown-toggle"
+              aria-expanded={researchOpen}
+              aria-haspopup="true"
+              onClick={() => setResearchOpen(!researchOpen)}
+            >
+              {c.researchNav}
+              <ChevronDown size={14} className="nav-dropdown-chevron" />
+            </button>
+            <div className="nav-dropdown-menu">
+              {guideLinks.map(([href, label]) => (
+                <a key={href} href={href} onClick={() => { setOpen(false); setResearchOpen(false); }}>{label}</a>
+              ))}
+            </div>
+          </div>
+          {linksAfter.map(([href, label]) => (
             <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
           ))}
           <label className="language-select">
