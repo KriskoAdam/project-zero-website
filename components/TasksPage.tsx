@@ -2,10 +2,16 @@ import { CheckCircle2, Crosshair, Info } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { TaskCard } from '@/components/TaskCard';
 import { homeLabels, type Locale } from '@/lib/content';
-import { researchTasks, tasksUi } from '@/lib/tasks';
+import { tasksUi, type ResearchTask } from '@/lib/tasks';
 import { siteOrigin } from '@/lib/site';
 
-export function TasksPage({ locale }: { locale: Locale }) {
+export function TasksPage({
+  locale,
+  tasks,
+}: {
+  locale: Locale;
+  tasks: ResearchTask[];
+}) {
   const ui = tasksUi[locale];
   const url = `${siteOrigin}/${locale}/tasks`;
   const schema = {
@@ -31,7 +37,7 @@ export function TasksPage({ locale }: { locale: Locale }) {
       {
         '@type': 'ItemList',
         name: ui.heading,
-        itemListElement: researchTasks.map((task, index) => ({
+        itemListElement: tasks.map((task, index) => ({
           '@type': 'ListItem',
           position: index + 1,
           name: `TASK ${task.number} — ${task.title}`,
@@ -65,7 +71,7 @@ export function TasksPage({ locale }: { locale: Locale }) {
         </div>
 
         <div className="tasks-grid">
-          {researchTasks.map((task) => (
+          {tasks.map((task) => (
             <TaskCard key={task.id} task={task} locale={locale} ui={ui} />
           ))}
         </div>

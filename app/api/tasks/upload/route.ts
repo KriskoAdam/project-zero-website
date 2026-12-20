@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { researchTasks } from '@/lib/tasks';
+import { getTasks } from '@/lib/tasks-store';
 import { kv, kvConfigured, kvHash } from '@/lib/kv';
 
 /**
@@ -21,7 +21,7 @@ import { kv, kvConfigured, kvHash } from '@/lib/kv';
  * The token is only read from the environment — never commit it.
  *
  * Behaviour / abuse protection:
- * - Only known task ids from lib/tasks.ts; Discord username required.
+ * - Only known task ids (lib/tasks.ts seed or /admin edits in KV); Discord username required.
  * - Max 50 files, max 4 MB in total (Vercel body limit ~4.5 MB).
  * - Executables and scripts are blocked (exe, dll, sh, bat, ps1,
  *   js, py, php, ...), including inside .zip archives; text files
@@ -315,7 +315,7 @@ export async function POST(request: Request) {
 
   const taskId = String(form.get('taskId') ?? '');
   const name = String(form.get('name') ?? '').trim().slice(0, 40);
-  const task = researchTasks.find((t) => t.id === taskId);
+  const task = (await getTasks()).find((t) => t.id === taskId);
   const rawFiles = form.getAll('files').filter((f): f is File => f instanceof File);
   const rawPaths = form.getAll('paths').map((p) => String(p));
 

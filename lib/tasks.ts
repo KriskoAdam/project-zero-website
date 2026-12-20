@@ -2,7 +2,11 @@ import type { Locale } from '@/lib/content';
 
 /**
  * ============================================================
- *  PROJECT ZERO — RESEARCH TASKS  (edit this file only)
+ *  PROJECT ZERO — RESEARCH TASKS  (seed data)
+ *  Day-to-day editing happens in the /admin panel (password in
+ *  the ADMIN_PASSWORD env var in Vercel); edits are stored in KV
+ *  and apply immediately. This file is the seed / fallback and
+ *  the reset target in the admin panel.
  * ============================================================
  *  How to change tasks after they are solved:
  *  - Mark a task solved:  change  status: 'active'  to  status: 'done'
@@ -26,7 +30,7 @@ import type { Locale } from '@/lib/content';
  */
 
 export type TaskStatus = 'active' | 'in-progress' | 'done';
-export type TaskPriority = 'high' | 'medium';
+export type TaskPriority = 'high' | 'medium' | 'low';
 export type TaskIcon = 'network' | 'lock' | 'certificate' | 'layers' | 'ipc' | 'nfc' | 'i18n';
 
 export interface TaskText {
@@ -1588,6 +1592,7 @@ export interface TasksUi {
   priority: string;
   high: string;
   medium: string;
+  low: string;
   output: string;
   copyPrompt: string;
   copied: string;
@@ -1631,6 +1636,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     priority: 'Priority',
     high: 'High',
     medium: 'Medium',
+    low: 'Low',
     output: 'Output',
     copyPrompt: 'Copy Codex prompt',
     copied: 'Copied!',
@@ -1673,6 +1679,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     priority: 'Priorita',
     high: 'Vysoká',
     medium: 'Stredná',
+    low: 'Nízka',
     output: 'Výstup',
     copyPrompt: 'Kopírovať Codex prompt',
     copied: 'Skopírované!',
@@ -1721,6 +1728,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     priority: 'Prioridad',
     high: 'Alta',
     medium: 'Media',
+    low: 'Baja',
     output: 'Salida',
     copyPrompt: 'Copiar prompt para Codex',
     copied: '¡Copiado!',
@@ -1769,6 +1777,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     priority: 'Priorität',
     high: 'Hoch',
     medium: 'Mittel',
+    low: 'Niedrig',
     output: 'Ergebnis',
     copyPrompt: 'Codex-Prompt kopieren',
     copied: 'Kopiert!',
@@ -1817,6 +1826,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     priority: 'Priorité',
     high: 'Élevée',
     medium: 'Moyenne',
+    low: 'Basse',
     output: 'Sortie',
     copyPrompt: 'Copier le prompt Codex',
     copied: 'Copié !',
@@ -1865,6 +1875,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     priority: 'Prioridade',
     high: 'Alta',
     medium: 'Média',
+    low: 'Baixa',
     output: 'Saída',
     copyPrompt: 'Copiar prompt do Codex',
     copied: 'Copiado!',
@@ -1913,6 +1924,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     priority: '優先度',
     high: '高',
     medium: '中',
+    low: '低',
     output: '出力',
     copyPrompt: 'Codexプロンプトをコピー',
     copied: 'コピーしました！',

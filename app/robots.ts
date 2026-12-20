@@ -34,7 +34,7 @@ const aiCrawlers = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/' },
+      { userAgent: '*', allow: '/', disallow: '/admin' },
       ...aiCrawlers.map((userAgent) => ({ userAgent, allow: '/' })),
     ],
     sitemap: `${siteOrigin}/sitemap.xml`,

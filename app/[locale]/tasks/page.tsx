@@ -3,9 +3,12 @@ import { notFound } from 'next/navigation';
 import { TasksPage } from '@/components/TasksPage';
 import { locales, type Locale } from '@/lib/content';
 import { tasksUi } from '@/lib/tasks';
+import { getTasks } from '@/lib/tasks-store';
 import { ogLocales, siteOrigin } from '@/lib/site';
 
 export const dynamicParams = false;
+// Tasks are editable in /admin (KV-backed), so render fresh.
+export const dynamic = 'force-dynamic';
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -46,5 +49,5 @@ export async function generateMetadata({
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: value } = await params;
   if (!locales.includes(value as Locale)) notFound();
-  return <TasksPage locale={value as Locale} />;
+  return <TasksPage locale={value as Locale} tasks={await getTasks()} />;
 }

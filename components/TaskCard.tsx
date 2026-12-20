@@ -74,7 +74,7 @@ export function TaskCard({ task, locale, ui }: Props) {
           ) : (
             <BarChart3 size={14} />
           )}
-          {ui.priority}: {task.priority === 'high' ? ui.high : ui.medium}
+          {ui.priority}: {ui[task.priority]}
         </span>
       </div>
       <div className="task-head">
