@@ -1617,7 +1617,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     taken: 'Taken',
     claim: 'Take this task',
     release: 'Release',
-    yourName: 'Your name',
+    yourName: 'Discord username',
     status: { active: 'Active', 'in-progress': 'In progress', done: 'Done' },
     commonTitle: 'Common Requirements for All Tasks',
     common: commonRequirementsEn,
@@ -1641,9 +1641,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     copied: 'Skopírované!',
     free: 'Voľná',
     taken: 'Obsadená',
-    claim: 'Beriem si úlohu',
+    claim: 'Prevziať úlohu',
     release: 'Uvoľniť',
-    yourName: 'Tvoje meno',
+    yourName: 'Discord username',
     status: { active: 'Aktívna', 'in-progress': 'Prebieha', done: 'Hotová' },
     commonTitle: 'Spoločné požiadavky pre všetky úlohy',
     common: [
@@ -1675,7 +1675,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     taken: 'Ocupada',
     claim: 'Tomar esta tarea',
     release: 'Liberar',
-    yourName: 'Tu nombre',
+    yourName: 'Discord username',
     status: { active: 'Activa', 'in-progress': 'En curso', done: 'Hecha' },
     commonTitle: 'Requisitos comunes para todas las tareas',
     common: [
@@ -1707,7 +1707,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     taken: 'Vergeben',
     claim: 'Aufgabe übernehmen',
     release: 'Freigeben',
-    yourName: 'Dein Name',
+    yourName: 'Discord username',
     status: { active: 'Aktiv', 'in-progress': 'In Arbeit', done: 'Erledigt' },
     commonTitle: 'Gemeinsame Anforderungen für alle Aufgaben',
     common: [
@@ -1739,7 +1739,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     taken: 'Prise',
     claim: 'Prendre cette tâche',
     release: 'Libérer',
-    yourName: 'Ton nom',
+    yourName: 'Discord username',
     status: { active: 'Active', 'in-progress': 'En cours', done: 'Terminée' },
     commonTitle: 'Exigences communes à toutes les tâches',
     common: [
@@ -1771,7 +1771,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     taken: 'Ocupada',
     claim: 'Ficar com esta tarefa',
     release: 'Libertar',
-    yourName: 'O teu nome',
+    yourName: 'Discord username',
     status: { active: 'Ativa', 'in-progress': 'Em curso', done: 'Concluída' },
     commonTitle: 'Requisitos comuns a todas as tarefas',
     common: [
@@ -1803,7 +1803,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     taken: '担当中',
     claim: 'このタスクを担当する',
     release: '解放する',
-    yourName: 'あなたの名前',
+    yourName: 'Discord username',
     status: { active: 'アクティブ', 'in-progress': '進行中', done: '完了' },
     commonTitle: 'すべてのタスクに共通する要件',
     common: [
