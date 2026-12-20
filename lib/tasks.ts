@@ -14,6 +14,11 @@ import type { Locale } from '@/lib/content';
  *    (null = free). The card shows Free/Taken. With Vercel KV
  *    connected, members can claim/release directly on the page
  *    and everyone sees the shared state (see app/api/tasks/claims).
+ *  - Finished output is uploaded on the page itself (drag & drop
+ *    files, a folder or a .zip) and committed to reports/<task-id>/
+ *    on GitHub (see app/api/tasks/upload; needs the GITHUB_TOKEN
+ *    env var in Vercel). The task is then shown as done for
+ *    everyone, with who submitted it and a link to the files.
  *  - Each task carries its own full Codex prompt in the `prompt`
  *    field below. Edit that text directly; it is NOT generated
  *    from the checklist. The copy button copies it verbatim.
@@ -1591,6 +1596,22 @@ export interface TasksUi {
   claim: string;
   release: string;
   yourName: string;
+  uploadTitle: string;
+  uploadHint: string;
+  dropHere: string;
+  chooseFile: string;
+  chooseFolder: string;
+  selectedFiles: string;
+  clearFiles: string;
+  submitReport: string;
+  uploading: string;
+  thankYou: string;
+  uploadError: string;
+  uploadNotConfigured: string;
+  fileTooLarge: string;
+  badFileType: string;
+  submitted: string;
+  viewReport: string;
   status: Record<TaskStatus, string>;
   commonTitle: string;
   common: string[];
@@ -1618,6 +1639,22 @@ export const tasksUi: Record<Locale, TasksUi> = {
     claim: 'Take this task',
     release: 'Release',
     yourName: 'Discord username',
+    uploadTitle: 'Submit report',
+    uploadHint: 'Files, a folder or a .zip — max 50 files, 4 MB in total. Saved to reports/ on GitHub; the task is then marked as done.',
+    dropHere: 'Drag & drop files or a folder here',
+    chooseFile: 'Choose files',
+    chooseFolder: 'Choose folder',
+    selectedFiles: '{count} file(s) selected · {size}',
+    clearFiles: 'Clear',
+    submitReport: 'Upload report',
+    uploading: 'Uploading…',
+    thankYou: 'Thank you, {name}! Your output was uploaded to GitHub and the task is marked as done.',
+    uploadError: 'Upload failed. Please try again.',
+    uploadNotConfigured: 'Upload is not configured yet (missing GitHub token).',
+    fileTooLarge: 'Too much data (max 50 files, 4 MB in total).',
+    badFileType: 'That file type is not accepted (executables and scripts are blocked).',
+    submitted: 'Submitted',
+    viewReport: 'View report',
     status: { active: 'Active', 'in-progress': 'In progress', done: 'Done' },
     commonTitle: 'Common Requirements for All Tasks',
     common: commonRequirementsEn,
@@ -1644,6 +1681,22 @@ export const tasksUi: Record<Locale, TasksUi> = {
     claim: 'Prevziať úlohu',
     release: 'Uvoľniť',
     yourName: 'Discord username',
+    uploadTitle: 'Odovzdať report',
+    uploadHint: 'Súbory, zložka alebo .zip — max. 50 súborov, spolu 4 MB. Uloží sa do reports/ na GitHube a úloha sa označí ako hotová.',
+    dropHere: 'Pretiahni sem súbory alebo zložku',
+    chooseFile: 'Vybrať súbory',
+    chooseFolder: 'Vybrať zložku',
+    selectedFiles: 'Vybraných súborov: {count} · {size}',
+    clearFiles: 'Zrušiť výber',
+    submitReport: 'Nahrať report',
+    uploading: 'Nahrávam…',
+    thankYou: 'Ďakujeme, {name}! Tvoj output bol nahraný na GitHub a úloha je označená ako hotová.',
+    uploadError: 'Nahranie zlyhalo. Skús to znova.',
+    uploadNotConfigured: 'Nahrávanie ešte nie je nastavené (chýba GitHub token).',
+    fileTooLarge: 'Príliš veľa dát (max. 50 súborov, spolu 4 MB).',
+    badFileType: 'Tento typ súboru nie je povolený (spustiteľné súbory a skripty sú blokované).',
+    submitted: 'Odovzdané',
+    viewReport: 'Zobraziť report',
     status: { active: 'Aktívna', 'in-progress': 'Prebieha', done: 'Hotová' },
     commonTitle: 'Spoločné požiadavky pre všetky úlohy',
     common: [
@@ -1676,6 +1729,22 @@ export const tasksUi: Record<Locale, TasksUi> = {
     claim: 'Tomar esta tarea',
     release: 'Liberar',
     yourName: 'Discord username',
+    uploadTitle: 'Entregar informe',
+    uploadHint: 'Archivos, una carpeta o un .zip — máx. 50 archivos, 4 MB en total. Se guarda en reports/ en GitHub y la tarea se marca como hecha.',
+    dropHere: 'Arrastra aquí archivos o una carpeta',
+    chooseFile: 'Elegir archivos',
+    chooseFolder: 'Elegir carpeta',
+    selectedFiles: '{count} archivo(s) seleccionado(s) · {size}',
+    clearFiles: 'Borrar selección',
+    submitReport: 'Subir informe',
+    uploading: 'Subiendo…',
+    thankYou: '¡Gracias, {name}! Tu resultado se subió a GitHub y la tarea está marcada como hecha.',
+    uploadError: 'La subida falló. Inténtalo de nuevo.',
+    uploadNotConfigured: 'La subida aún no está configurada (falta el token de GitHub).',
+    fileTooLarge: 'Demasiados datos (máx. 50 archivos, 4 MB en total).',
+    badFileType: 'Ese tipo de archivo no se acepta (ejecutables y scripts bloqueados).',
+    submitted: 'Entregado',
+    viewReport: 'Ver informe',
     status: { active: 'Activa', 'in-progress': 'En curso', done: 'Hecha' },
     commonTitle: 'Requisitos comunes para todas las tareas',
     common: [
@@ -1708,6 +1777,22 @@ export const tasksUi: Record<Locale, TasksUi> = {
     claim: 'Aufgabe übernehmen',
     release: 'Freigeben',
     yourName: 'Discord username',
+    uploadTitle: 'Bericht einreichen',
+    uploadHint: 'Dateien, ein Ordner oder ein .zip — max. 50 Dateien, insgesamt 4 MB. Wird in reports/ auf GitHub gespeichert; die Aufgabe wird als erledigt markiert.',
+    dropHere: 'Dateien oder Ordner hierher ziehen',
+    chooseFile: 'Dateien wählen',
+    chooseFolder: 'Ordner wählen',
+    selectedFiles: '{count} Datei(en) ausgewählt · {size}',
+    clearFiles: 'Auswahl löschen',
+    submitReport: 'Bericht hochladen',
+    uploading: 'Wird hochgeladen…',
+    thankYou: 'Vielen Dank, {name}! Dein Ergebnis wurde auf GitHub hochgeladen und die Aufgabe ist als erledigt markiert.',
+    uploadError: 'Upload fehlgeschlagen. Bitte erneut versuchen.',
+    uploadNotConfigured: 'Upload ist noch nicht eingerichtet (GitHub-Token fehlt).',
+    fileTooLarge: 'Zu viele Daten (max. 50 Dateien, insgesamt 4 MB).',
+    badFileType: 'Dieser Dateityp wird nicht akzeptiert (ausführbare Dateien und Skripte sind blockiert).',
+    submitted: 'Eingereicht',
+    viewReport: 'Bericht ansehen',
     status: { active: 'Aktiv', 'in-progress': 'In Arbeit', done: 'Erledigt' },
     commonTitle: 'Gemeinsame Anforderungen für alle Aufgaben',
     common: [
@@ -1740,6 +1825,22 @@ export const tasksUi: Record<Locale, TasksUi> = {
     claim: 'Prendre cette tâche',
     release: 'Libérer',
     yourName: 'Discord username',
+    uploadTitle: 'Remettre le rapport',
+    uploadHint: 'Fichiers, un dossier ou un .zip — max 50 fichiers, 4 Mo au total. Enregistré dans reports/ sur GitHub ; la tâche est marquée comme terminée.',
+    dropHere: 'Glissez-déposez des fichiers ou un dossier ici',
+    chooseFile: 'Choisir des fichiers',
+    chooseFolder: 'Choisir un dossier',
+    selectedFiles: '{count} fichier(s) sélectionné(s) · {size}',
+    clearFiles: 'Effacer la sélection',
+    submitReport: 'Envoyer le rapport',
+    uploading: 'Envoi…',
+    thankYou: 'Merci, {name} ! Ton résultat a été envoyé sur GitHub et la tâche est marquée comme terminée.',
+    uploadError: "L'envoi a échoué. Veuillez réessayer.",
+    uploadNotConfigured: "L'envoi n'est pas encore configuré (token GitHub manquant).",
+    fileTooLarge: 'Trop de données (max 50 fichiers, 4 Mo au total).',
+    badFileType: "Ce type de fichier n'est pas accepté (exécutables et scripts bloqués).",
+    submitted: 'Remis',
+    viewReport: 'Voir le rapport',
     status: { active: 'Active', 'in-progress': 'En cours', done: 'Terminée' },
     commonTitle: 'Exigences communes à toutes les tâches',
     common: [
@@ -1772,6 +1873,22 @@ export const tasksUi: Record<Locale, TasksUi> = {
     claim: 'Ficar com esta tarefa',
     release: 'Libertar',
     yourName: 'Discord username',
+    uploadTitle: 'Entregar relatório',
+    uploadHint: 'Ficheiros, uma pasta ou um .zip — máx. 50 ficheiros, 4 MB no total. Guardado em reports/ no GitHub e a tarefa fica marcada como concluída.',
+    dropHere: 'Arrasta ficheiros ou uma pasta para aqui',
+    chooseFile: 'Escolher ficheiros',
+    chooseFolder: 'Escolher pasta',
+    selectedFiles: '{count} ficheiro(s) selecionado(s) · {size}',
+    clearFiles: 'Limpar seleção',
+    submitReport: 'Enviar relatório',
+    uploading: 'A enviar…',
+    thankYou: 'Obrigado, {name}! O teu resultado foi enviado para o GitHub e a tarefa está marcada como concluída.',
+    uploadError: 'O envio falhou. Tenta novamente.',
+    uploadNotConfigured: 'O envio ainda não está configurado (falta o token do GitHub).',
+    fileTooLarge: 'Demasiados dados (máx. 50 ficheiros, 4 MB no total).',
+    badFileType: 'Esse tipo de ficheiro não é aceite (executáveis e scripts bloqueados).',
+    submitted: 'Entregue',
+    viewReport: 'Ver relatório',
     status: { active: 'Ativa', 'in-progress': 'Em curso', done: 'Concluída' },
     commonTitle: 'Requisitos comuns a todas as tarefas',
     common: [
@@ -1804,6 +1921,22 @@ export const tasksUi: Record<Locale, TasksUi> = {
     claim: 'このタスクを担当する',
     release: '解放する',
     yourName: 'Discord username',
+    uploadTitle: 'レポートを提出',
+    uploadHint: 'ファイル、フォルダー、.zip — 最大50ファイル、合計4 MB。GitHubのreports/に保存され、タスクは完了としてマークされます。',
+    dropHere: 'ファイルまたはフォルダーをここにドラッグ＆ドロップ',
+    chooseFile: 'ファイルを選択',
+    chooseFolder: 'フォルダーを選択',
+    selectedFiles: '{count} ファイル選択済み · {size}',
+    clearFiles: '選択をクリア',
+    submitReport: 'レポートをアップロード',
+    uploading: 'アップロード中…',
+    thankYou: 'ありがとうございます、{name}さん！成果物はGitHubにアップロードされ、タスクは完了としてマークされました。',
+    uploadError: 'アップロードに失敗しました。もう一度お試しください。',
+    uploadNotConfigured: 'アップロードはまだ設定されていません（GitHubトークンがありません）。',
+    fileTooLarge: 'データが多すぎます（最大50ファイル、合計4 MB）。',
+    badFileType: 'そのファイル形式は受け付けられません（実行ファイルとスクリプトはブロックされます）。',
+    submitted: '提出済み',
+    viewReport: 'レポートを見る',
     status: { active: 'アクティブ', 'in-progress': '進行中', done: '完了' },
     commonTitle: 'すべてのタスクに共通する要件',
     common: [

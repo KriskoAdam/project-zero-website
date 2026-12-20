@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { kv, kvConfigured, kvHash } from '@/lib/kv';
 
 /**
  * Shared task-claim storage.
@@ -11,37 +12,14 @@ import { NextResponse } from 'next/server';
  * back to the assignee in lib/tasks.ts + a browser-local claim.
  */
 
-const KV_URL =
-  process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? '';
-const KV_TOKEN =
-  process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN ?? '';
 const KEY = 'pz:task-claims';
 
-async function kv(command: (string | number)[]): Promise<unknown> {
-  const res = await fetch(KV_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${KV_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(command),
-    cache: 'no-store',
-  });
-  if (!res.ok) throw new Error(`KV ${res.status}`);
-  const data = (await res.json()) as { result?: unknown };
-  return data.result;
-}
-
 export async function GET() {
-  if (!KV_URL || !KV_TOKEN) {
+  if (!kvConfigured) {
     return NextResponse.json({ shared: false, claims: {} });
   }
   try {
-    const flat = (await kv(['HGETALL', KEY])) as string[] | null;
-    const claims: Record<string, string> = {};
-    if (Array.isArray(flat)) {
-      for (let i = 0; i + 1 < flat.length; i += 2) claims[flat[i]] = flat[i + 1];
-    }
+    const claims = await kvHash(KEY);
     return NextResponse.json({ shared: true, claims });
   } catch {
     return NextResponse.json({ shared: false, claims: {} });
@@ -49,7 +27,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!KV_URL || !KV_TOKEN) {
+  if (!kvConfigured) {
     return NextResponse.json({ shared: false, assignee: null }, { status: 501 });
   }
   let body: { taskId?: string; name?: string; action?: string };

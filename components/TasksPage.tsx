@@ -1,40 +1,9 @@
-import type { CSSProperties } from 'react';
-import {
-  ArrowLeftRight,
-  BarChart3,
-  CheckCircle2,
-  Crosshair,
-  FileCheck2,
-  FileText,
-  Flame,
-  Info,
-  Languages,
-  Layers,
-  Lock,
-  Network,
-  Nfc,
-  Square,
-} from 'lucide-react';
+import { CheckCircle2, Crosshair, Info } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
-import { CopyPromptButton } from '@/components/CopyPromptButton';
-import { TaskClaim } from '@/components/TaskClaim';
+import { TaskCard } from '@/components/TaskCard';
 import { homeLabels, type Locale } from '@/lib/content';
-import {
-  researchTasks,
-  tasksUi,
-  type TaskIcon,
-} from '@/lib/tasks';
+import { researchTasks, tasksUi } from '@/lib/tasks';
 import { siteOrigin } from '@/lib/site';
-
-const icons: Record<TaskIcon, typeof Network> = {
-  network: Network,
-  lock: Lock,
-  certificate: FileCheck2,
-  layers: Layers,
-  ipc: ArrowLeftRight,
-  nfc: Nfc,
-  i18n: Languages,
-};
 
 export function TasksPage({ locale }: { locale: Locale }) {
   const ui = tasksUi[locale];
@@ -96,65 +65,9 @@ export function TasksPage({ locale }: { locale: Locale }) {
         </div>
 
         <div className="tasks-grid">
-          {researchTasks.map((task) => {
-            const Icon = icons[task.icon];
-            const text = task.text[locale];
-            const done = task.status === 'done';
-            return (
-              <article
-                key={task.id}
-                className={`task-card${done ? ' is-done' : ''}`}
-                style={{ '--task-color': task.color } as CSSProperties}
-              >
-                <div className="task-card-top">
-                  <span className="task-badge">{ui.task} {task.number}</span>
-                  <span className="task-priority">
-                    {task.priority === 'high' ? <Flame size={14} /> : <BarChart3 size={14} />}
-                    {ui.priority}: {task.priority === 'high' ? ui.high : ui.medium}
-                  </span>
-                </div>
-                <div className="task-head">
-                  <span className="task-icon"><Icon size={30} strokeWidth={1.7} /></span>
-                  <div>
-                    <h2>{task.title}</h2>
-                    <p>{text.description}</p>
-                  </div>
-                </div>
-                <span className={`task-status status-${task.status}`}>
-                  {done ? <CheckCircle2 size={13} /> : <span className="task-status-dot" />}
-                  {ui.status[task.status]}
-                </span>
-                <ul className="task-checklist">
-                  {text.checklist.map((item) => (
-                    <li key={item}>
-                      {done ? <CheckCircle2 size={15} /> : <Square size={15} />}
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="task-output">
-                  <FileText size={15} />
-                  <span>{ui.output}: <code>{task.output}</code></span>
-                </div>
-                <TaskClaim
-                  taskId={task.id}
-                  initialAssignee={task.assignee}
-                  labels={{
-                    free: ui.free,
-                    taken: ui.taken,
-                    claim: ui.claim,
-                    release: ui.release,
-                    yourName: ui.yourName,
-                  }}
-                />
-                <CopyPromptButton
-                  prompt={task.prompt}
-                  label={ui.copyPrompt}
-                  copiedLabel={ui.copied}
-                />
-              </article>
-            );
-          })}
+          {researchTasks.map((task) => (
+            <TaskCard key={task.id} task={task} locale={locale} ui={ui} />
+          ))}
         </div>
 
         <div className="tasks-bottom">
