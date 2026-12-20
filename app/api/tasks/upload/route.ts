@@ -280,17 +280,6 @@ async function commitFiles(
 }
 
 export async function GET() {
-  // One-time cleanup of the 2026-12-20 test upload (removed right after).
-  if (kvConfigured) {
-    try {
-      const test = await kv(['HGET', SUBMISSIONS_KEY, 'i18n-encoding-decoding']);
-      if (typeof test === 'string' && test.includes('kv-test-delete-me')) {
-        await kv(['HDEL', SUBMISSIONS_KEY, 'i18n-encoding-decoding']);
-      }
-    } catch {
-      // best-effort cleanup
-    }
-  }
   const submissions: Record<string, Submission> = {};
   if (kvConfigured) {
     try {
