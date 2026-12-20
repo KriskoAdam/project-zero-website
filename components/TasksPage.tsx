@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { CopyPromptButton } from '@/components/CopyPromptButton';
+import { TaskClaim } from '@/components/TaskClaim';
 import { homeLabels, type Locale } from '@/lib/content';
 import {
   researchTasks,
@@ -135,6 +136,17 @@ export function TasksPage({ locale }: { locale: Locale }) {
                   <FileText size={15} />
                   <span>{ui.output}: <code>{task.output}</code></span>
                 </div>
+                <TaskClaim
+                  taskId={task.id}
+                  initialAssignee={task.assignee}
+                  labels={{
+                    free: ui.free,
+                    taken: ui.taken,
+                    claim: ui.claim,
+                    release: ui.release,
+                    yourName: ui.yourName,
+                  }}
+                />
                 <CopyPromptButton
                   prompt={task.prompt}
                   label={ui.copyPrompt}

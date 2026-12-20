@@ -1105,6 +1105,29 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
 .task-copy:hover { background: color-mix(in srgb, var(--task-color) 30%, transparent); transform: translateY(-1px); }
 .task-copy.is-copied { background: rgba(61, 220, 151, 0.22); border-color: rgba(61, 220, 151, 0.65); }
 
+.task-claim {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  padding: 10px 13px; border-radius: 12px; font-size: 12.5px;
+  border: 1px solid color-mix(in srgb, var(--task-color) 35%, transparent);
+  background: rgba(0, 0, 0, 0.25);
+}
+.task-claim-state { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #eef3fb; }
+.task-claim.is-free .task-claim-state { color: #3ddc97; }
+.task-claim.is-taken .task-claim-state { color: #ffb454; }
+.task-claim-actions { display: inline-flex; gap: 7px; margin-left: auto; }
+.task-claim input {
+  width: 110px; padding: 7px 10px; border-radius: 999px; font: inherit; font-size: 12.5px;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: #ffffff;
+}
+.task-claim button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+  border-radius: 999px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--task-color) 65%, transparent);
+  background: color-mix(in srgb, var(--task-color) 18%, transparent); color: #ffffff;
+}
+.task-claim button:disabled { opacity: 0.45; cursor: default; }
+.task-claim-release { margin-left: auto; }
+
 .tasks-bottom { display: grid; grid-template-columns: 2.4fr 1fr; gap: 18px; margin-top: 18px; }
 .tasks-common, .tasks-note {
   padding: 24px 28px; border-radius: var(--radius);

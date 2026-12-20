@@ -10,6 +10,10 @@ import type { Locale } from '@/lib/content';
  *  - Edit a task: change its title / description / checklist / output.
  *  - Add a task: copy one whole { ... } block, give it a new id and
  *    number, and fill in the texts. No component changes needed.
+ *  - Claim a task for a team member: set  assignee: 'Name'
+ *    (null = free). The card shows Free/Taken. With Vercel KV
+ *    connected, members can claim/release directly on the page
+ *    and everyone sees the shared state (see app/api/tasks/claims).
  *  - Each task carries its own full Codex prompt in the `prompt`
  *    field below. Edit that text directly; it is NOT generated
  *    from the checklist. The copy button copies it verbatim.
@@ -33,6 +37,8 @@ export interface ResearchTask {
   color: string;
   priority: TaskPriority;
   status: TaskStatus;
+  /** Team member who took this task; null = free. */
+  assignee: string | null;
   /** Technical title — stays in English in every language. */
   title: string;
   /** Output report file name. */
@@ -50,6 +56,7 @@ export const researchTasks: ResearchTask[] = [
     color: '#ff3b57',
     priority: 'high',
     status: 'active',
+    assignee: null,
     title: 'DHCP Vulnerability',
     output: 'DHCP_FINAL_STATIC_ANALYSIS.md',
     prompt: `CODEX TASK 1.0 — DHCP VULNERABILITY: FINAL STATIC ANALYSIS
@@ -247,6 +254,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: '#f59e0b',
     priority: 'medium',
     status: 'active',
+    assignee: null,
     title: 'Proxy TLS Lifecycle',
     output: 'PROXY_TLS_LIFECYCLE_ANALYSIS.md',
     prompt: `CODEX TASK 2.0 — PROXY TLS LIFECYCLE: BROWSERDLL STATE ANALYSIS
@@ -460,6 +468,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: '#22c55e',
     priority: 'medium',
     status: 'active',
+    assignee: null,
     title: 'Certificate Blocklist',
     output: 'CERT_BLOCKLIST_MATCHING_ANALYSIS.md',
     prompt: `CODEX TASK 3.0 — CERTIFICATE BLOCKLIST: MATCHING AND SERIAL: NULL ANALYSIS
@@ -672,6 +681,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: '#2dd4bf',
     priority: 'medium',
     status: 'active',
+    assignee: null,
     title: 'Peer_WKC Provider Lifecycle',
     output: 'PEER_WKC_PROVIDER_LIFECYCLE.md',
     prompt: `CODEX TASK 4.0 — PEER_WKC PROVIDER LIFECYCLE: REGISTRATION, CALLBACK AND TEARDOWN ANALYSIS
@@ -887,6 +897,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: '#38bdf8',
     priority: 'medium',
     status: 'active',
+    assignee: null,
     title: 'IPC Security Audit',
     output: 'IPC_COMMAND_AND_AUTH_AUDIT.md',
     prompt: `CODEX TASK 5.0 — IPC SECURITY AUDIT: COMMAND, PAYLOAD, AUTHORIZATION AND VALIDATION ANALYSIS
@@ -1102,6 +1113,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: '#a78bfa',
     priority: 'medium',
     status: 'active',
+    assignee: null,
     title: 'NFC/NFP Parser Provenance',
     output: 'NFC_NFP_INPUT_PROVENANCE.md',
     prompt: `CODEX TASK 6.0 — NFC/NFP PARSER PROVENANCE: RF/TAG INPUT TO PARSER ANALYSIS
@@ -1327,6 +1339,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: '#e879f9',
     priority: 'medium',
     status: 'active',
+    assignee: null,
     title: 'I18N Encoding/Decoding',
     output: 'I18N_STATE_ANALYSIS.md',
     prompt: `CODEX TASK 7.0 — I18N ENCODING/DECODING: ENCODER STATE SAVE/RESTORE ANALYSIS
@@ -1573,6 +1586,11 @@ export interface TasksUi {
   output: string;
   copyPrompt: string;
   copied: string;
+  free: string;
+  taken: string;
+  claim: string;
+  release: string;
+  yourName: string;
   status: Record<TaskStatus, string>;
   commonTitle: string;
   common: string[];
@@ -1595,6 +1613,11 @@ export const tasksUi: Record<Locale, TasksUi> = {
     output: 'Output',
     copyPrompt: 'Copy Codex prompt',
     copied: 'Copied!',
+    free: 'Free',
+    taken: 'Taken',
+    claim: 'Take this task',
+    release: 'Release',
+    yourName: 'Your name',
     status: { active: 'Active', 'in-progress': 'In progress', done: 'Done' },
     commonTitle: 'Common Requirements for All Tasks',
     common: commonRequirementsEn,
@@ -1616,6 +1639,11 @@ export const tasksUi: Record<Locale, TasksUi> = {
     output: 'Výstup',
     copyPrompt: 'Kopírovať Codex prompt',
     copied: 'Skopírované!',
+    free: 'Voľná',
+    taken: 'Obsadená',
+    claim: 'Beriem si úlohu',
+    release: 'Uvoľniť',
+    yourName: 'Tvoje meno',
     status: { active: 'Aktívna', 'in-progress': 'Prebieha', done: 'Hotová' },
     commonTitle: 'Spoločné požiadavky pre všetky úlohy',
     common: [
@@ -1643,6 +1671,11 @@ export const tasksUi: Record<Locale, TasksUi> = {
     output: 'Salida',
     copyPrompt: 'Copiar prompt para Codex',
     copied: '¡Copiado!',
+    free: 'Libre',
+    taken: 'Ocupada',
+    claim: 'Tomar esta tarea',
+    release: 'Liberar',
+    yourName: 'Tu nombre',
     status: { active: 'Activa', 'in-progress': 'En curso', done: 'Hecha' },
     commonTitle: 'Requisitos comunes para todas las tareas',
     common: [
@@ -1670,6 +1703,11 @@ export const tasksUi: Record<Locale, TasksUi> = {
     output: 'Ergebnis',
     copyPrompt: 'Codex-Prompt kopieren',
     copied: 'Kopiert!',
+    free: 'Frei',
+    taken: 'Vergeben',
+    claim: 'Aufgabe übernehmen',
+    release: 'Freigeben',
+    yourName: 'Dein Name',
     status: { active: 'Aktiv', 'in-progress': 'In Arbeit', done: 'Erledigt' },
     commonTitle: 'Gemeinsame Anforderungen für alle Aufgaben',
     common: [
@@ -1697,6 +1735,11 @@ export const tasksUi: Record<Locale, TasksUi> = {
     output: 'Sortie',
     copyPrompt: 'Copier le prompt Codex',
     copied: 'Copié !',
+    free: 'Libre',
+    taken: 'Prise',
+    claim: 'Prendre cette tâche',
+    release: 'Libérer',
+    yourName: 'Ton nom',
     status: { active: 'Active', 'in-progress': 'En cours', done: 'Terminée' },
     commonTitle: 'Exigences communes à toutes les tâches',
     common: [
@@ -1724,6 +1767,11 @@ export const tasksUi: Record<Locale, TasksUi> = {
     output: 'Saída',
     copyPrompt: 'Copiar prompt do Codex',
     copied: 'Copiado!',
+    free: 'Livre',
+    taken: 'Ocupada',
+    claim: 'Ficar com esta tarefa',
+    release: 'Libertar',
+    yourName: 'O teu nome',
     status: { active: 'Ativa', 'in-progress': 'Em curso', done: 'Concluída' },
     commonTitle: 'Requisitos comuns a todas as tarefas',
     common: [
@@ -1751,6 +1799,11 @@ export const tasksUi: Record<Locale, TasksUi> = {
     output: '出力',
     copyPrompt: 'Codexプロンプトをコピー',
     copied: 'コピーしました！',
+    free: '空き',
+    taken: '担当中',
+    claim: 'このタスクを担当する',
+    release: '解放する',
+    yourName: 'あなたの名前',
     status: { active: 'アクティブ', 'in-progress': '進行中', done: '完了' },
     commonTitle: 'すべてのタスクに共通する要件',
     common: [
