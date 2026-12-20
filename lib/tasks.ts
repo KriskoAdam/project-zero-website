@@ -10,8 +10,9 @@ import type { Locale } from '@/lib/content';
  *  - Edit a task: change its title / description / checklist / output.
  *  - Add a task: copy one whole { ... } block, give it a new id and
  *    number, and fill in the texts. No component changes needed.
- *  - English text is the source for the Codex prompt; other languages
- *    only change what visitors see on the page.
+ *  - Each task carries its own full Codex prompt in the `prompt`
+ *    field below. Edit that text directly; it is NOT generated
+ *    from the checklist. The copy button copies it verbatim.
  * ============================================================
  */
 
@@ -36,6 +37,8 @@ export interface ResearchTask {
   title: string;
   /** Output report file name. */
   output: string;
+  /** Full standalone Codex prompt (English). Edit directly. */
+  prompt: string;
   text: Record<Locale, TaskText>;
 }
 
@@ -49,6 +52,128 @@ export const researchTasks: ResearchTask[] = [
     status: 'active',
     title: 'DHCP Vulnerability',
     output: 'DHCP_FINAL_STATIC_ANALYSIS.md',
+    prompt: `CODEX TASK 1.0 — DHCP VULNERABILITY: FINAL STATIC ANALYSIS
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS.
+
+Objective
+
+Perform a complete, evidence-driven static investigation of the previously reported one-byte out-of-bounds read in the DHCP option/message-type parsing path associated with HOS 23.6.0.
+
+Your goal is to independently establish whether the suspected defect exists, identify its exact cause, determine whether externally influenced input can reach it, and assess its potential security relevance.
+
+Do not assume the previous report is correct.
+
+Phase 1 — Repository and evidence review
+
+1. Inspect the repository structure and all existing DHCP-related reports, notes, scripts, evidence files and binary-analysis outputs.
+2. Identify the original source of the suspected finding.
+3. Record the exact target artifact, firmware/build label, file path and SHA-256 hash.
+4. Identify missing artifacts or inconsistencies between reports.
+5. Do not silently substitute a different firmware version or binary.
+
+Phase 2 — Parser identification
+
+1. Locate the DHCP packet and option parsing implementation.
+2. Identify relevant functions, callers, callees and dispatch paths.
+3. Determine how packet length, option length, message type and parser state are represented.
+4. Identify the exact buffer from which the suspected byte is read.
+5. Document relevant instructions, function addresses and cross-references.
+
+Phase 3 — Bounds verification
+
+Reconstruct the relevant memory-access logic.
+
+Determine:
+
+* Actual buffer allocation and capacity.
+* Current buffer length.
+* Index and offset calculations.
+* Read width and signedness.
+* Length checks performed before the read.
+* Whether integer conversion or arithmetic can affect the bounds.
+* Whether any earlier validation makes the suspected condition impossible.
+
+Provide an instruction-level explanation proving or refuting the out-of-bounds read.
+
+Phase 4 — Input provenance and reachability
+
+Trace the relevant data from the network-facing DHCP input boundary to the suspected parser operation.
+
+Establish:
+
+1. Which input fields are externally controlled.
+2. How their values are transformed.
+3. Which validation steps are applied.
+4. Whether the exact suspected parser branch is reachable.
+5. Whether the relevant code is part of the retail firmware path or another environment.
+
+Do not confuse a theoretically possible parser state with a demonstrated reachable state.
+
+Phase 5 — Security impact assessment
+
+Determine what happens if the suspected read occurs.
+
+Investigate whether the read value:
+
+* Is discarded.
+* Influences parser state.
+* Affects configuration data.
+* Influences control flow.
+* Can affect subsequent memory operations.
+
+Do not infer code execution, privilege escalation or exploitable impact from an out-of-bounds read alone.
+
+Phase 6 — Independent verification
+
+Review the complete evidence chain and actively search for counter-evidence.
+
+Where useful, create reproducible host-side tests for the reconstructed parser logic. Clearly label these as synthetic tests; they do not prove behavior of the original firmware binary.
+
+Do not perform disruptive network tests against a retail console.
+
+Required deliverable
+
+Create exactly:
+
+DHCP_FINAL_STATIC_ANALYSIS.md
+
+The report must contain:
+
+1. Executive Summary
+2. Artifact Provenance and SHA-256
+3. Relevant Function Inventory
+4. DHCP Parser Architecture
+5. Input Provenance and Data Flow
+6. Memory Bounds Analysis
+7. Instruction-Level Evidence
+8. Reachability Analysis
+9. Security Impact Assessment
+10. Counter-Evidence and Alternative Explanations
+11. Unresolved Questions
+12. Final Conclusion
+
+Every important technical claim must be labelled:
+
+* VERIFIED — directly supported by inspected target evidence.
+* INFERRED — supported by evidence but not conclusively established.
+* UNKNOWN — insufficient evidence.
+
+Final verdict
+
+Choose exactly one:
+
+* CONFIRMED STATIC DEFECT
+* REFUTED
+* UNKNOWN
+
+A confirmed static defect must not automatically be described as a confirmed runtime vulnerability.
+
+If evidence is incomplete, report UNKNOWN and specify exactly what is missing.
+
+Do not fabricate addresses, hashes, instructions, function names, test results or conclusions.
+
+The priority is technical correctness and reproducibility, not producing a positive finding.`,
     text: {
       en: {
         description: 'Complete analysis of the confirmed one-byte out-of-bounds read in the DHCP path (HOS 23.6.0).',
@@ -124,6 +249,137 @@ export const researchTasks: ResearchTask[] = [
     status: 'active',
     title: 'Proxy TLS Lifecycle',
     output: 'PROXY_TLS_LIFECYCLE_ANALYSIS.md',
+    prompt: `CODEX TASK 2.0 — PROXY TLS LIFECYCLE: BROWSERDLL STATE ANALYSIS
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS.
+
+Objective
+
+Perform a complete, evidence-driven static analysis of the lifecycle of the proxy TLS configuration in BrowserDll.
+
+Your goal is to establish how proxy TLS state is created, modified, read, reused and destroyed; whether state can leak or persist incorrectly between requests; and whether any such behavior is reachable from a retail browser request and security-relevant.
+
+Do not assume that shared or persistent state is automatically a defect. Prove the actual ownership, lifetime and reset behavior from the target evidence.
+
+Phase 1 — Repository and evidence review
+
+1. Inspect the repository structure and all existing BrowserDll, proxy, TLS, libcurl/easy-handle and browser-network reports, notes, scripts and binary-analysis outputs.
+2. Identify the original source of every prior claim about proxy TLS state.
+3. Record the exact target artifact, firmware/build label, file path and SHA-256 hash.
+4. Identify missing artifacts, version mismatches and inconsistencies between reports.
+5. Do not silently substitute a different firmware version, BrowserDll build or network library.
+
+Phase 2 — Configuration surface identification
+
+1. Find all setter and getter functions for proxy TLS configuration, including indirect wrappers and virtual/interface dispatch where present.
+2. Identify every field that forms part of the configuration: proxy host/port, credentials, TLS verification flags, CA/certificate settings, client certificates, protocol/version limits, SNI/hostname behavior and any cached session data.
+3. Identify all callers of each setter and getter and classify them as retail, development-only, test-only or unknown.
+4. Document function addresses, signatures, cross-references and relevant instructions.
+5. Distinguish per-request state, per-handle state, per-context state and process-global state.
+
+Phase 3 — Lifecycle and state-transition analysis
+
+Reconstruct the complete lifecycle from initialization to destruction.
+
+Determine:
+
+* Where the configuration object or fields are allocated and who owns them.
+* Default values and every point at which defaults are restored.
+* Which setters mutate shared state and which copy state into a request or easy-handle.
+* Whether getters expose internal pointers, copies or snapshots.
+* What happens on request completion, cancellation, error, timeout and retry.
+* Whether destruction, cleanup or reinitialization can leave stale pointers or partially reset fields.
+* Whether concurrent requests or threads can observe or modify the same state.
+
+Provide a state-transition table covering creation, configuration, request start, request completion, failure, reuse and teardown.
+
+Phase 4 — Easy-handle reuse analysis
+
+1. Trace how easy-handles are created, pooled, reset and reused.
+2. Identify exactly which proxy TLS options are applied to each handle and when.
+3. Determine whether options from a previous request survive handle reset or reuse.
+4. Check whether changing proxy or TLS settings between requests updates all dependent fields atomically or leaves a mixed configuration.
+5. Examine connection reuse, TLS session resumption and certificate-verification state separately; do not conflate them with proxy configuration state.
+6. Identify any path where a request can run with configuration intended for a different origin, user, context or security policy.
+
+Phase 5 — Reachability from a retail browser request
+
+Trace the path from a retail browser request to the relevant BrowserDll configuration code.
+
+Establish:
+
+1. Which inputs a web page, network response, redirect or system setting can influence.
+2. Which configuration changes require privileged or first-party callers.
+3. Whether a retail request can trigger creation, modification, reuse or teardown of the state.
+4. Whether the relevant code is present and reachable in the retail firmware path.
+5. Which preconditions, feature flags or settings gate each path.
+
+Do not confuse the existence of a setter with retail reachability, and do not confuse a theoretically possible state sequence with a demonstrated reachable sequence.
+
+Phase 6 — Security impact assessment
+
+Determine the consequence of every confirmed lifecycle anomaly, if any.
+
+Investigate whether it can cause:
+
+* TLS verification to be weakened, skipped or applied to the wrong connection.
+* Proxy credentials or configuration to leak between contexts.
+* Traffic to be sent through an unintended proxy.
+* A stale certificate, hostname or session to be trusted.
+* Denial of service through corrupted or inconsistent state.
+
+Do not infer traffic interception, credential disclosure or code execution from state persistence alone. Each impact requires its own evidence chain.
+
+Phase 7 — Independent verification and counter-evidence
+
+Review the complete evidence chain and actively search for reset paths, ownership rules, locking, copying or caller restrictions that refute the suspected issue.
+
+Where useful, create reproducible host-side models or tests of the reconstructed state machine. Clearly label these as synthetic tests; they do not prove behavior of the original BrowserDll binary.
+
+Do not perform disruptive network tests against a retail console or third-party services.
+
+Required deliverable
+
+Create exactly:
+
+PROXY_TLS_LIFECYCLE_ANALYSIS.md
+
+The report must contain:
+
+1. Executive Summary
+2. Artifact Provenance and SHA-256
+3. Relevant Function Inventory
+4. Proxy TLS Configuration Model
+5. Setter and Getter Call Graph
+6. Lifecycle and State-Transition Table
+7. Easy-Handle Reuse Analysis
+8. Retail Reachability Analysis
+9. Security Impact Assessment
+10. Counter-Evidence and Alternative Explanations
+11. Unresolved Questions
+12. Final Conclusion
+
+Every important technical claim must be labelled:
+
+* VERIFIED — directly supported by inspected target evidence.
+* INFERRED — supported by evidence but not conclusively established.
+* UNKNOWN — insufficient evidence.
+
+Final verdict
+
+Choose exactly one:
+
+* CONFIRMED LIFECYCLE DEFECT
+* REFUTED
+* UNKNOWN
+
+A confirmed lifecycle defect must not automatically be described as a confirmed exploitable vulnerability.
+
+If evidence is incomplete, report UNKNOWN and specify exactly what is missing.
+
+Do not fabricate addresses, hashes, instructions, function names, callers, test results or conclusions.
+
+The priority is technical correctness and reproducibility, not producing a positive finding.`,
     text: {
       en: {
         description: 'Analyze the lifecycle of the proxy TLS configuration in BrowserDll.',
@@ -206,6 +462,136 @@ export const researchTasks: ResearchTask[] = [
     status: 'active',
     title: 'Certificate Blocklist',
     output: 'CERT_BLOCKLIST_MATCHING_ANALYSIS.md',
+    prompt: `CODEX TASK 3.0 — CERTIFICATE BLOCKLIST: MATCHING AND SERIAL: NULL ANALYSIS
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS.
+
+Objective
+
+Perform a complete, evidence-driven static analysis of certificate blocklist processing, with particular attention to certBlocklistCommon.json, issuer and serial-number storage, certificate matching, integration with TLS verification, and the exact behavior when an entry contains serial: null.
+
+Your goal is to establish whether serial: null means match-any-serial, match-nothing, invalid entry, wildcard, parse failure or another behavior, and whether that behavior can weaken or incorrectly apply certificate blocking in a retail TLS path.
+
+Do not assume the meaning of null from the JSON representation alone. Prove it from parsing, storage, comparison and TLS integration code.
+
+Phase 1 — Repository and evidence review
+
+1. Inspect the repository structure and all existing certificate, blocklist, TLS and certBlocklistCommon.json reports, notes, scripts, sample files and binary-analysis outputs.
+2. Identify the original source of every prior claim about serial: null.
+3. Record the exact target artifacts, firmware/build labels, file paths and SHA-256 hashes, including the exact blocklist file version examined.
+4. Identify missing artifacts, schema versions and inconsistencies between reports.
+5. Do not silently substitute a different firmware version, blocklist revision or TLS library.
+
+Phase 2 — Blocklist format and parsing
+
+1. Locate the parser for certBlocklistCommon.json and every equivalent embedded or generated representation.
+2. Reconstruct the complete schema: issuer, serial, subject, fingerprint, validity, reason, scope and any optional fields actually supported.
+3. Determine data types, encodings, normalization, case sensitivity, whitespace handling, leading-zero handling and maximum lengths.
+4. Identify how malformed JSON, missing fields, duplicate entries, wrong types and null values are handled.
+5. Document relevant functions, callers, callees, addresses, instructions and cross-references.
+
+Phase 3 — Issuer and serial storage
+
+Determine:
+
+* How issuer names are represented after parsing: raw bytes, normalized string, hash or structured name.
+* How serial numbers are represented: integer, byte array, hex string, optional value or sentinel.
+* Whether serial: null is preserved, converted, rejected or replaced with a default.
+* Ownership and lifetime of parsed strings and buffers.
+* Whether truncation, integer conversion, sign handling or length limits can change matching behavior.
+* Whether duplicate or overlapping entries are merged, rejected or evaluated independently.
+
+Provide an instruction-level explanation of the storage path for a normal serial and for serial: null.
+
+Phase 4 — Certificate matching logic
+
+1. Map every certificate matching function and its callers.
+2. Reconstruct the exact comparison order for issuer, serial and any additional fields.
+3. Determine whether matching is exact, prefix-based, wildcard-based, hash-based or subject to fallback behavior.
+4. Establish the result for each case: matching issuer and serial; matching issuer with different serial; matching issuer with serial: null; non-matching issuer with serial: null; missing issuer; malformed serial.
+5. Check for short-circuit logic that skips serial comparison.
+6. Check whether errors during parsing or matching fail open, fail closed or disable the blocklist.
+
+Do not describe null as a wildcard unless the comparison code proves that behavior.
+
+Phase 5 — TLS verification integration
+
+Trace the blocklist check through the retail TLS verification path.
+
+Establish:
+
+1. When the blocklist is loaded and whether it can be updated or replaced.
+2. Which TLS stacks, BrowserDll paths, system services or applications consult it.
+3. At what stage of certificate-chain validation the check runs.
+4. Whether a blocklist match rejects the leaf, the chain, the connection or only logs an event.
+5. Whether hostname verification, expiry, revocation and trust-anchor validation remain independent.
+6. Whether an attacker-controlled server certificate can reach the matching code in a retail configuration.
+
+Phase 6 — Security impact assessment
+
+Determine the consequence of the confirmed serial: null behavior.
+
+Investigate whether it can cause:
+
+* All certificates from an issuer to be blocked unintentionally.
+* A specifically blocked certificate to be accepted.
+* The entire blocklist or a subset of entries to be ignored.
+* Parsing failure, denial of service or inconsistent behavior between TLS consumers.
+* A false sense of revocation/blocking coverage.
+
+Do not infer TLS bypass from a blocklist anomaly alone; prove how the TLS verifier consumes the result.
+
+Phase 7 — Independent verification and counter-evidence
+
+Review the complete evidence chain and actively search for schema validation, preprocessing, sentinel handling or caller checks that change the apparent behavior.
+
+Where useful, create reproducible host-side tests using synthetic blocklist entries and synthetic certificate identities. Clearly label these as synthetic tests; they do not prove behavior of the original firmware binary.
+
+Do not use real private keys, impersonate real services or perform disruptive network tests against a retail console.
+
+Required deliverable
+
+Create exactly:
+
+CERT_BLOCKLIST_MATCHING_ANALYSIS.md
+
+The report must contain:
+
+1. Executive Summary
+2. Artifact Provenance and SHA-256
+3. Relevant Function Inventory
+4. Blocklist Schema and Parsing
+5. Issuer and Serial Storage
+6. Certificate Matching Logic
+7. Serial: Null Case Matrix
+8. TLS Verification Integration
+9. Retail Reachability Analysis
+10. Security Impact Assessment
+11. Counter-Evidence and Alternative Explanations
+12. Unresolved Questions
+13. Final Conclusion
+
+Every important technical claim must be labelled:
+
+* VERIFIED — directly supported by inspected target evidence.
+* INFERRED — supported by evidence but not conclusively established.
+* UNKNOWN — insufficient evidence.
+
+Final verdict
+
+Choose exactly one:
+
+* CONFIRMED BLOCKLIST MATCHING DEFECT
+* REFUTED
+* UNKNOWN
+
+A confirmed matching defect must not automatically be described as a confirmed TLS bypass.
+
+If evidence is incomplete, report UNKNOWN and specify exactly what is missing.
+
+Do not fabricate addresses, hashes, instructions, function names, schema fields, test results or conclusions.
+
+The priority is technical correctness and reproducibility, not producing a positive finding.`,
     text: {
       en: {
         description: 'Resolve certificate processing and the behavior of serial: null.',
@@ -288,6 +674,139 @@ export const researchTasks: ResearchTask[] = [
     status: 'active',
     title: 'Peer_WKC Provider Lifecycle',
     output: 'PEER_WKC_PROVIDER_LIFECYCLE.md',
+    prompt: `CODEX TASK 4.0 — PEER_WKC PROVIDER LIFECYCLE: REGISTRATION, CALLBACK AND TEARDOWN ANALYSIS
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS.
+
+Objective
+
+Perform a complete, evidence-driven static analysis of provider registration, ownership, callback validity, disconnection and destruction in peer_wkc.
+
+Your goal is to establish who owns provider objects and callback pointers at every stage, whether callbacks can outlive the objects or contexts they reference, whether a provider can disconnect during use, and whether any confirmed lifecycle flaw is reachable in a retail path.
+
+Important constraint: a previously investigated asynchronous race in this area has been refuted. Do not reopen that refuted async race unless you find genuinely new evidence that was not part of the earlier analysis. If you believe new evidence exists, identify it explicitly and explain why it changes the earlier conclusion.
+
+Phase 1 — Repository and evidence review
+
+1. Inspect the repository structure and all existing peer_wkc, provider, callback and lifecycle reports, notes, scripts and binary-analysis outputs.
+2. Identify the original source of every prior claim, including the evidence that refuted the async race.
+3. Record the exact target artifact, firmware/build label, file path and SHA-256 hash.
+4. Identify missing artifacts, version mismatches and inconsistencies between reports.
+5. Do not silently substitute a different firmware version or peer_wkc build.
+
+Phase 2 — Provider model identification
+
+1. Identify provider types, interfaces, vtables/function tables, registration records and provider identifiers.
+2. Locate provider creation, registration, lookup, activation, deactivation, unregistration and destruction functions.
+3. Identify all callers and classify them as retail, development-only, test-only or unknown.
+4. Document relevant function addresses, signatures, structures, fields and cross-references.
+5. Distinguish provider objects, client objects, callback contexts and borrowed references.
+
+Phase 3 — Registration and ownership analysis
+
+Reconstruct the complete ownership model.
+
+Determine:
+
+* Who allocates and frees each provider and registration record.
+* Whether registration stores an owning reference, weak reference, raw pointer or copied callback table.
+* Reference counting, locking, atomic state transitions and generation/version checks.
+* What happens on duplicate registration, replacement and failed registration.
+* Whether unregistering removes all references or only the registry entry.
+* Whether lookup returns a protected reference or an unprotected pointer.
+* Exact ordering of state changes during registration and teardown.
+
+Provide an ownership and lifetime table for provider, callback table, callback context and client handle.
+
+Phase 4 — Callback validity and teardown
+
+1. Map every callback pointer, its registration site, invocation site and context argument.
+2. Determine whether callbacks can be invoked after provider destruction, client destruction or context release.
+3. Examine in-flight calls during unregistration and object teardown.
+4. Identify synchronization that prevents use-after-free, double invocation or invocation through a stale function table.
+5. Check error paths and partial-initialization paths separately from the normal path.
+6. Verify whether callback validity is checked by state, generation, reference count, lock ownership or not at all.
+
+Do not treat a raw callback pointer as proof of a use-after-free. Prove the reachable lifetime violation, including the exact interleaving and why existing synchronization does not prevent it.
+
+Phase 5 — Provider disconnection during use
+
+Trace disconnection from its initiating event to final cleanup.
+
+Establish:
+
+1. Who can initiate disconnection and under what conditions.
+2. Whether disconnection is synchronous, asynchronous or deferred.
+3. What happens to active operations, queued callbacks and pending results.
+4. Whether clients are notified and whether they can continue using stale provider state.
+5. Whether reconnection creates a new object or reuses the old registration.
+6. Whether retail inputs, network events or another process can trigger disconnection at a security-relevant moment.
+
+Phase 6 — Retail reachability and security impact
+
+Trace the relevant registration, callback and teardown paths from retail entry points.
+
+Determine whether any confirmed flaw can cause:
+
+* Use-after-free or double-free.
+* Callback invocation with attacker-influenced context.
+* Type confusion through a replaced provider or stale function table.
+* Denial of service, deadlock or permanently inconsistent provider state.
+* Privilege-boundary crossing between client and provider.
+
+Do not infer code execution or privilege escalation from a lifecycle flaw alone. Each impact requires a separate evidence chain.
+
+Phase 7 — Independent verification and counter-evidence
+
+Review the complete evidence chain and actively search for reference counting, deferred destruction, locking, state checks or caller restrictions that refute the suspected issue. Re-examine the refuted async race only to confirm that your conclusions remain consistent with the earlier evidence, unless genuinely new evidence is found.
+
+Where useful, create reproducible host-side models of the reconstructed lifecycle state machine. Clearly label these as synthetic models; they do not prove behavior or timing of the original firmware binary.
+
+Do not perform disruptive tests against a retail console.
+
+Required deliverable
+
+Create exactly:
+
+PEER_WKC_PROVIDER_LIFECYCLE.md
+
+The report must contain:
+
+1. Executive Summary
+2. Artifact Provenance and SHA-256
+3. Relevant Function Inventory
+4. Provider and Callback Model
+5. Registration and Ownership Analysis
+6. Callback Validity and Teardown
+7. Provider Disconnection During Use
+8. Retail Reachability Analysis
+9. Security Impact Assessment
+10. Status of the Previously Refuted Async Race
+11. Counter-Evidence and Alternative Explanations
+12. Unresolved Questions
+13. Final Conclusion
+
+Every important technical claim must be labelled:
+
+* VERIFIED — directly supported by inspected target evidence.
+* INFERRED — supported by evidence but not conclusively established.
+* UNKNOWN — insufficient evidence.
+
+Final verdict
+
+Choose exactly one:
+
+* CONFIRMED PROVIDER LIFECYCLE DEFECT
+* REFUTED
+* UNKNOWN
+
+A confirmed lifecycle defect must not automatically be described as a confirmed exploitable vulnerability.
+
+If evidence is incomplete, report UNKNOWN and specify exactly what is missing.
+
+Do not fabricate addresses, hashes, instructions, function names, synchronization behavior, interleavings, test results or conclusions.
+
+The priority is technical correctness and reproducibility, not producing a positive finding.`,
     text: {
       en: {
         description: 'Analyze provider registration and lifecycle in peer_wkc.',
@@ -370,6 +889,139 @@ export const researchTasks: ResearchTask[] = [
     status: 'active',
     title: 'IPC Security Audit',
     output: 'IPC_COMMAND_AND_AUTH_AUDIT.md',
+    prompt: `CODEX TASK 5.0 — IPC SECURITY AUDIT: COMMAND, PAYLOAD, AUTHORIZATION AND VALIDATION ANALYSIS
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS.
+
+Objective
+
+Complete a systematic, evidence-driven static security audit of the IPC services already examined by PROJECT ZERO.
+
+Your goal is to inventory command IDs, payload structures and sizes, wrapper callers, argument provenance, server-side authorization and input validation, and to establish whether any command can be reached by an unauthorized or lower-privileged client with attacker-influenced arguments.
+
+Do not treat the existence of a powerful command as a vulnerability. Prove who can call it, what they control, what the server checks and what security boundary is crossed.
+
+Phase 1 — Repository and evidence review
+
+1. Inspect the repository structure and all existing IPC reports, service inventories, notes, scripts, interface definitions and binary-analysis outputs.
+2. Identify exactly which IPC services are in scope from prior work; do not silently expand or narrow the scope.
+3. Record each target artifact, firmware/build label, file path and SHA-256 hash.
+4. Identify missing services, incomplete command tables and inconsistencies between reports.
+5. Do not silently substitute a different firmware version or service binary.
+
+Phase 2 — Service and command inventory
+
+For every in-scope IPC service:
+
+1. Identify service name, port/session model, interface version and dispatch mechanism.
+2. Enumerate command IDs, handler functions and command names where evidence supports them.
+3. Document handler addresses, dispatch tables, cross-references and relevant instructions.
+4. Distinguish implemented, stubbed, deprecated, development-only and unreachable commands.
+5. Record unknown command IDs explicitly instead of guessing their purpose.
+
+Produce a complete command inventory table with service, command ID, handler, caller evidence, authorization evidence and validation status.
+
+Phase 3 — Payload structure and size analysis
+
+For every command, reconstruct:
+
+* Input and output payload structures, field offsets, types, alignment and total sizes.
+* Inline data, buffers, handles, process IDs, pointers/offsets and variable-length arrays.
+* Declared sizes versus actual copied or read sizes.
+* Integer width, signedness, multiplication/addition and truncation in size calculations.
+* Whether lengths are validated before allocation, copying, indexing or dereferencing.
+* Whether output structures can leak uninitialized or excess data.
+* Error behavior for truncated, oversized or inconsistent payloads.
+
+Provide instruction-level evidence for every claimed bounds or size defect.
+
+Phase 4 — Wrapper callers and argument provenance
+
+1. Find client-side wrappers, libraries and direct IPC call sites for each command.
+2. Identify wrapper callers and classify them by process, privilege and retail/development status.
+3. Trace every security-relevant argument from its origin to the IPC boundary.
+4. Determine which fields are attacker-controlled, user-controlled, application-controlled, system-generated or fixed constants.
+5. Identify transformations, sanitization or copying performed by wrappers, and whether a client can bypass the wrapper and send raw IPC.
+6. Distinguish arguments trusted because of caller identity from arguments validated by the server.
+
+Phase 5 — Server-side authorization analysis
+
+For every command, establish:
+
+1. How the server identifies the client process and its privileges.
+2. Whether authorization is checked per session, per command or not at all.
+3. Which capabilities, process IDs, program IDs, access flags or service-specific checks are required.
+4. Whether checks occur before payload processing and before privileged side effects.
+5. Whether authorization can be confused through session reuse, handle transfer, race conditions or inconsistent identity data.
+6. Whether development or debug commands remain reachable in retail builds.
+
+Do not assume client-side wrapper restrictions provide security. Server-side enforcement is the decisive evidence.
+
+Phase 6 — Input validation and impact assessment
+
+Examine validation of every attacker-influenced field and determine the impact of each confirmed flaw.
+
+Investigate:
+
+* Out-of-bounds read/write, integer overflow, type confusion and use-after-free.
+* Unauthorized file, device, memory, process or configuration access.
+* Information disclosure through output buffers or error behavior.
+* Denial of service through malformed sizes, counts or state transitions.
+* Privilege escalation across the IPC boundary.
+
+Do not infer code execution or full privilege escalation from a validation flaw alone. Build the complete chain from reachable command to security consequence.
+
+Phase 7 — Independent verification and counter-evidence
+
+Review the complete evidence chain and actively search for kernel-enforced restrictions, session checks, capability checks, payload copying, size clamping or caller limitations that refute each suspected issue.
+
+Where useful, create reproducible host-side tests for reconstructed payload parsers or size calculations. Clearly label these as synthetic tests; they do not prove behavior of the original service binary.
+
+Do not send malformed IPC to a retail console or perform disruptive tests.
+
+Required deliverable
+
+Create exactly:
+
+IPC_COMMAND_AND_AUTH_AUDIT.md
+
+The report must contain:
+
+1. Executive Summary
+2. Artifact Provenance and SHA-256
+3. Scope and Service Inventory
+4. Command ID Inventory
+5. Payload Structures and Sizes
+6. Wrapper Callers and Argument Provenance
+7. Server-Side Authorization Matrix
+8. Input Validation Analysis
+9. Retail Reachability Analysis
+10. Security Impact Assessment
+11. Counter-Evidence and Alternative Explanations
+12. Unresolved Questions
+13. Final Conclusion
+
+Every important technical claim must be labelled:
+
+* VERIFIED — directly supported by inspected target evidence.
+* INFERRED — supported by evidence but not conclusively established.
+* UNKNOWN — insufficient evidence.
+
+Final verdict
+
+Choose exactly one overall verdict:
+
+* CONFIRMED IPC SECURITY DEFECT
+* REFUTED
+* UNKNOWN
+
+Also give a per-command verdict using CONFIRMED, REFUTED or UNKNOWN. A confirmed authorization or validation defect must not automatically be described as confirmed code execution or full privilege escalation.
+
+If evidence is incomplete, report UNKNOWN for the affected commands and specify exactly what is missing.
+
+Do not fabricate service names, command IDs, addresses, hashes, payload fields, authorization checks, test results or conclusions.
+
+The priority is technical correctness and reproducibility, not producing a positive finding.`,
     text: {
       en: {
         description: 'Complete the analysis of the examined IPC services.',
@@ -452,6 +1104,149 @@ export const researchTasks: ResearchTask[] = [
     status: 'active',
     title: 'NFC/NFP Parser Provenance',
     output: 'NFC_NFP_INPUT_PROVENANCE.md',
+    prompt: `CODEX TASK 6.0 — NFC/NFP PARSER PROVENANCE: RF/TAG INPUT TO PARSER ANALYSIS
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS.
+
+Objective
+
+Perform a complete, evidence-driven static analysis tracing data from RF/tag input through every intermediate layer to the NFC/NFP parser.
+
+Your goal is to establish the provenance and trust level of parser input, identify input data structures, parsers and validation functions, verify buffer boundaries and length validation, verify the source and version of the D5 claims, and distinguish retail behavior from development-unit behavior where evidence exists.
+
+Do not assume that data reaching the parser is raw, attacker-controlled tag data. Prove every transformation, copy, validation and trust-boundary crossing between the RF interface and the parser.
+
+Phase 1 — Repository and evidence review
+
+1. Inspect the repository structure and all existing NFC, NFP, RF, tag, amiibo-related and D5 reports, notes, scripts, captures and binary-analysis outputs.
+2. Identify the original source, exact wording, date/version and evidence basis of every D5 claim.
+3. Record exact target artifacts, firmware/build labels, file paths and SHA-256 hashes.
+4. Identify missing artifacts, hardware revisions, firmware mismatches and inconsistencies between reports.
+5. Do not silently substitute a different firmware version, NFC stack, tag type or development-unit image.
+
+Phase 2 — Input boundary and data provenance
+
+Trace the complete path from RF/tag input to the NFC/NFP parser.
+
+Establish:
+
+1. Which hardware, firmware, driver, service and library layers handle the data.
+2. Which bytes originate from the tag and which are generated, decrypted, authenticated, reconstructed or supplied by the system.
+3. Every copy, format conversion, decompression, decryption, signature check and length change.
+4. Which fields remain externally controlled at the parser boundary.
+5. Whether cached, emulated, file-backed or development data can enter the same parser path.
+
+Provide a provenance diagram or table showing each layer, input format, output format, validation performed and trust level.
+
+Phase 3 — Input data structures
+
+1. Map every input data structure consumed by the NFC/NFP parser, including headers, page/block layouts, TLV records, lengths, offsets, counters, identifiers and cryptographic metadata.
+2. Document field offsets, sizes, alignment, endianness and valid ranges.
+3. Identify optional, variable-length, repeated and nested structures.
+4. Determine how declared lengths relate to actual received, allocated and copied lengths.
+5. Identify reserved fields and whether they are validated or ignored.
+
+Phase 4 — Parser and validation analysis
+
+1. Identify parsers, sub-parsers, dispatch functions and validation functions, with addresses and cross-references.
+2. Reconstruct parsing order and state transitions.
+3. Examine buffer boundaries, index/offset calculations, integer width, signedness, overflow and truncation.
+4. Verify length validation before allocation, copying, indexing, looping and dereferencing.
+5. Examine handling of truncated, oversized, overlapping, duplicated and inconsistent records.
+6. Determine whether validation occurs before use or only after partial processing.
+7. Identify error paths and whether they leave partially initialized or inconsistent state.
+
+Provide instruction-level evidence for every claimed bounds, validation or state defect.
+
+Phase 5 — D5 claim verification
+
+For each D5 claim:
+
+1. Quote or precisely paraphrase the claim and cite its source and version.
+2. Identify the exact artifact and code path the claim describes.
+3. Test the claim against the inspected target evidence.
+4. Mark it VERIFIED, REFUTED or UNKNOWN with reasons.
+5. Identify claims that depend on a different firmware, hardware unit, tag type or unpublished evidence.
+
+Do not treat repetition of a D5 claim in later notes as independent confirmation.
+
+Phase 6 — Retail versus development-unit behavior
+
+Determine, only where evidence exists:
+
+* Whether parser code, validation, logging, test interfaces or data sources differ between retail and development units.
+* Whether development-only paths can be enabled or reached on retail hardware.
+* Whether D5 evidence came from retail, development or unknown hardware.
+* Which conclusions can and cannot be transferred between environments.
+
+If no reliable evidence distinguishes the environments, state UNKNOWN instead of speculating.
+
+Phase 7 — Reachability and security impact
+
+Trace a retail tag/RF input to every suspected parser flaw.
+
+Investigate whether a confirmed flaw can cause:
+
+* Out-of-bounds read/write or memory corruption.
+* Authentication or integrity-check bypass for tag data.
+* Acceptance of forged, replayed or inconsistent NFP data.
+* Information disclosure or denial of service.
+* Privilege-boundary crossing from tag-controlled data into a trusted service.
+
+Do not infer code execution or authentication bypass from a parser flaw alone. Prove the complete chain from controlled input to security consequence.
+
+Phase 8 — Independent verification and counter-evidence
+
+Review the complete evidence chain and actively search for earlier validation, fixed-size copies, cryptographic authentication, hardware filtering or caller restrictions that refute each suspected issue.
+
+Where useful, create reproducible host-side tests using synthetic tag/parser inputs. Clearly label these as synthetic tests; they do not prove behavior of the original firmware, RF hardware or tag.
+
+Do not perform disruptive RF tests, use forged credentials or test against third-party systems.
+
+Required deliverable
+
+Create exactly:
+
+NFC_NFP_INPUT_PROVENANCE.md
+
+The report must contain:
+
+1. Executive Summary
+2. Artifact Provenance and SHA-256
+3. Relevant Function Inventory
+4. RF/Tag Input Provenance
+5. Input Data Structures
+6. Parser Architecture and Call Graph
+7. Buffer Boundaries and Length Validation
+8. D5 Claim Verification
+9. Retail Versus Development-Unit Behavior
+10. Retail Reachability Analysis
+11. Security Impact Assessment
+12. Counter-Evidence and Alternative Explanations
+13. Unresolved Questions
+14. Final Conclusion
+
+Every important technical claim must be labelled:
+
+* VERIFIED — directly supported by inspected target evidence.
+* INFERRED — supported by evidence but not conclusively established.
+* UNKNOWN — insufficient evidence.
+
+Final verdict
+
+Choose exactly one:
+
+* CONFIRMED PARSER OR PROVENANCE DEFECT
+* REFUTED
+* UNKNOWN
+
+Also give a separate verdict for the D5 claims as a group. A confirmed parser defect must not automatically be described as a confirmed exploitable vulnerability or authentication bypass.
+
+If evidence is incomplete, report UNKNOWN and specify exactly what is missing.
+
+Do not fabricate addresses, hashes, instructions, function names, tag layouts, D5 sources, hardware behavior, test results or conclusions.
+
+The priority is technical correctness and reproducibility, not producing a positive finding.`,
     text: {
       en: {
         description: 'Trace the path from RF/tag input to the NFC/NFP parser.',
@@ -534,6 +1329,151 @@ export const researchTasks: ResearchTask[] = [
     status: 'active',
     title: 'I18N Encoding/Decoding',
     output: 'I18N_STATE_ANALYSIS.md',
+    prompt: `CODEX TASK 7.0 — I18N ENCODING/DECODING: ENCODER STATE SAVE/RESTORE ANALYSIS
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS.
+
+Objective
+
+Perform a complete, evidence-driven static analysis of the new I18N encoder save/restore mechanism in peer_wkc and its use in WebKit.
+
+Your goal is to identify the new functions and imports, find retail callers, reconstruct encoder state save and restore, determine whether inconsistent or unvalidated states can be created or restored, and document precisely what can and cannot be confirmed statically.
+
+Do not assume that saved state is trusted, attacker-controlled or security-relevant. Prove the state format, ownership, validation, caller reachability and consequences from target evidence.
+
+Phase 1 — Repository and evidence review
+
+1. Inspect the repository structure and all existing peer_wkc, WebKit, I18N, text-encoding and encoder-state reports, notes, scripts and binary-analysis outputs.
+2. Identify what is actually new, relative to which earlier firmware/build, and the source of that claim.
+3. Record exact target artifacts, firmware/build labels, file paths and SHA-256 hashes for peer_wkc, WebKit and every relevant dependency.
+4. Identify missing artifacts, version mismatches and inconsistencies between reports.
+5. Do not silently substitute a different firmware version, peer_wkc build or WebKit build.
+
+Phase 2 — New function and import inventory
+
+1. Identify every new I18N encoder/decoder function, wrapper, export and import.
+2. Document function addresses, signatures, calling conventions, structures and cross-references.
+3. Distinguish genuinely new code from renamed, moved, inlined or newly exposed existing code.
+4. Map dependencies between peer_wkc and WebKit, including which side owns allocation, state storage and error handling.
+5. Identify removed or changed legacy paths that the new mechanism replaces.
+
+Phase 3 — Retail caller analysis
+
+1. Find all retail callers of the new save/restore functions, directly and through wrappers or virtual/interface dispatch.
+2. Classify callers as retail, development-only, test-only or unknown.
+3. Trace when state is saved and restored during page load, navigation, form handling, text input, encoding detection or other WebKit operations, where evidence supports it.
+4. Determine which inputs can influence encoder selection, state contents, save timing or restore timing.
+5. Establish whether web content, network data, user input or another process can control any part of the saved state.
+
+Do not confuse the presence of an import with retail reachability.
+
+Phase 4 — Encoder state model
+
+Reconstruct the complete saved-state format and lifecycle.
+
+Determine:
+
+* Every field stored in the state, including encoding identifier, shift state, pending bytes, replacement/error state, buffer positions, flags and version markers.
+* Field offsets, sizes, alignment, valid ranges and invariants.
+* Who allocates, owns, copies and frees the state object or blob.
+* Whether state is opaque, serialized, checksummed, authenticated or versioned.
+* Lifetime across encoder destruction, document/navigation changes and process boundaries.
+* Whether state can be restored into a different encoder, encoding, context or WebKit instance.
+
+Provide a state-field table with offset, size, meaning, valid values, validation performed and evidence label.
+
+Phase 5 — Save and restore validation
+
+Examine save and restore as separate operations.
+
+Determine:
+
+1. Whether save captures a complete and internally consistent snapshot.
+2. Whether restore validates encoding ID, version, lengths, offsets, pending-byte counts, shift state and flag combinations.
+3. Whether partial, truncated, oversized or stale state is rejected or partially applied.
+4. Whether restore failure leaves the encoder unchanged, reset, partially modified or unusable.
+5. Whether inconsistent states can cause out-of-bounds access, incorrect decoding, state confusion or bypass of encoding restrictions.
+6. Whether integer conversion, signedness, truncation or unchecked enum values affect validation.
+
+Provide instruction-level evidence for every claimed validation gap.
+
+Phase 6 — Encoding/decoding security impact
+
+Determine the consequence of every confirmed inconsistent or unvalidated state.
+
+Investigate whether it can cause:
+
+* Memory corruption in encoder/decoder buffers.
+* Incorrect character decoding that changes security-relevant parsing in WebKit.
+* Cross-context or cross-origin state contamination.
+* Denial of service through invalid state, loops or excessive allocation.
+* Information disclosure through residual pending bytes or reused buffers.
+
+Do not infer XSS, origin bypass, code execution or sandbox escape from an encoding-state anomaly alone. Each impact requires a complete evidence chain through WebKit behavior.
+
+Phase 7 — Static-analysis limits
+
+Explicitly separate static facts from runtime questions.
+
+Document:
+
+* What the binaries prove directly.
+* What depends on runtime allocation, threading, timing, input data or hardware/service behavior.
+* Which caller paths cannot be resolved statically because of indirect dispatch, missing artifacts or stripped symbols.
+* What dynamic evidence would be required to resolve each UNKNOWN, without claiming that such evidence already exists.
+
+Phase 8 — Independent verification and counter-evidence
+
+Review the complete evidence chain and actively search for validation, state normalization, ownership restrictions, caller checks or WebKit-side sanitization that refute each suspected issue.
+
+Where useful, create reproducible host-side models or tests of the reconstructed state format and validation logic. Clearly label these as synthetic tests; they do not prove behavior of the original peer_wkc or WebKit binaries.
+
+Do not perform disruptive tests against a retail console or third-party websites.
+
+Required deliverable
+
+Create exactly:
+
+I18N_STATE_ANALYSIS.md
+
+The report must contain:
+
+1. Executive Summary
+2. Artifact Provenance and SHA-256
+3. New Function and Import Inventory
+4. Retail Callers and Call Graph
+5. Encoder State Format
+6. Save Operation Analysis
+7. Restore Operation and Validation
+8. Inconsistent or Unvalidated States
+9. WebKit Integration and Reachability
+10. Security Impact Assessment
+11. What Can and Cannot Be Confirmed Statically
+12. Counter-Evidence and Alternative Explanations
+13. Unresolved Questions
+14. Final Conclusion
+
+Every important technical claim must be labelled:
+
+* VERIFIED — directly supported by inspected target evidence.
+* INFERRED — supported by evidence but not conclusively established.
+* UNKNOWN — insufficient evidence.
+
+Final verdict
+
+Choose exactly one:
+
+* CONFIRMED I18N STATE DEFECT
+* REFUTED
+* UNKNOWN
+
+A confirmed state-validation defect must not automatically be described as a confirmed exploitable WebKit vulnerability.
+
+If evidence is incomplete, report UNKNOWN and specify exactly what is missing.
+
+Do not fabricate addresses, hashes, instructions, function names, imports, state fields, callers, test results or conclusions.
+
+The priority is technical correctness and reproducibility, not producing a positive finding.`,
     text: {
       en: {
         description: 'Analyze the new I18N encoder save/restore mechanism in peer_wkc and its use in WebKit.',
@@ -620,32 +1560,6 @@ export const commonRequirementsEn = [
 
 export const noteEn =
   'These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).';
-
-/** Build the standalone English Codex prompt for one task. */
-export function buildCodexPrompt(task: ResearchTask): string {
-  const en = task.text.en;
-  const checklist = en.checklist.map((item) => `- [ ] ${item}`).join('\n');
-  const requirements = commonRequirementsEn.map((item) => `- ${item}`).join('\n');
-  return [
-    `You are working on PROJECT ZERO, an independent security-research project studying the Nintendo Switch (Mariko, T210B01) with the goal of a software-only jailbreak — no modchip, no soldering, the console stays closed. Current phase: Active Research Phase.`,
-    ``,
-    `## Your task: TASK ${task.number} — ${task.title} (Priority: ${task.priority === 'high' ? 'High' : 'Medium'})`,
-    ``,
-    en.description,
-    ``,
-    `## Checklist`,
-    checklist,
-    ``,
-    `## Common requirements for all tasks`,
-    requirements,
-    ``,
-    `## Output`,
-    `Write the complete analysis to a Markdown file named exactly: ${task.output}`,
-    `Separate confirmed findings from hypotheses throughout. Do not invent addresses, offsets or behavior you cannot evidence; mark anything unproven as UNKNOWN and list it under unresolved questions.`,
-    ``,
-    `Note: ${noteEn}`,
-  ].join('\n');
-}
 
 export interface TasksUi {
   nav: string;

@@ -19,7 +19,6 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { CopyPromptButton } from '@/components/CopyPromptButton';
 import { homeLabels, type Locale } from '@/lib/content';
 import {
-  buildCodexPrompt,
   researchTasks,
   tasksUi,
   type TaskIcon,
@@ -137,7 +136,7 @@ export function TasksPage({ locale }: { locale: Locale }) {
                   <span>{ui.output}: <code>{task.output}</code></span>
                 </div>
                 <CopyPromptButton
-                  prompt={buildCodexPrompt(task)}
+                  prompt={task.prompt}
                   label={ui.copyPrompt}
                   copiedLabel={ui.copied}
                 />
