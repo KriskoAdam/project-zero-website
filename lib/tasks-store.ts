@@ -11,23 +11,23 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (Phase 3 tasks 1.0–7.0, which
- * replaced the completed Phase 2 tasks 8.0–14.0). The admin panel (/admin) edits a copy stored
- * in KV under pz:tasks-data; /tasks reads that copy, so changes
- * apply immediately in all languages without a redeploy. When
- * KV has no copy (or KV is not connected), the seed from
- * lib/tasks.ts is used. Resetting in the admin panel deletes
- * the KV copy.
+ * lib/tasks.ts is the seed (Phase 4 tasks 1.0–7.0, which
+ * replaced the completed Phase 3 set). The admin panel (/admin)
+ * edits a copy stored in KV under pz:tasks-data; /tasks reads
+ * that copy, so changes apply immediately in all languages
+ * without a redeploy. When KV has no copy (or KV is not
+ * connected), the seed from lib/tasks.ts is used. Resetting in
+ * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 4, tasks: [...] }. Older copies (legacy bare array
- * or version 2/3, from when Phase 1/2 tasks were still
- * listed) are migrated on read: Phase 1 and Phase 2 tasks are
- * dropped and any missing Phase 3 seed tasks are appended, so
- * /tasks and the admin panel show only Phase 3. Claims and submissions
- * are untouched. The next admin save persists the migrated
- * list in the version-4 format, after which deletions are
- * respected exactly as saved (no seed tasks are re-added).
+ * { version: 5, tasks: [...] }. Older copies (legacy bare array
+ * or version <= 4, from when Phase 1/2/3 tasks were still
+ * listed) are migrated on read: Phase 1, 2 and 3 tasks are
+ * dropped and any missing Phase 4 seed tasks are appended, so
+ * /tasks and the admin panel show only Phase 4. Claims and
+ * submissions are untouched. The next admin save persists the
+ * migrated list in the version-5 format, after which deletions
+ * are respected exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
  * are separate hashes and are never touched by task edits.
@@ -96,7 +96,6 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
         checklist,
       };
     }
-    // Fall back to English text where a translation is empty.
     for (const locale of locales) {
       if (!text[locale].description) {
         text[locale].description = text.en.description;
@@ -133,8 +132,8 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
 }
 
 /**
- * Phase 1 and Phase 2 task ids, dropped from older KV copies
- * on read. Their reports stay in reports/ on GitHub and their
+ * Phase 1, 2 and 3 task ids, dropped from older KV copies on
+ * read. Their reports stay in reports/ on GitHub and their
  * claims / submissions stay in KV; they are simply no longer
  * listed.
  */
@@ -153,10 +152,6 @@ const OLD_TASK_IDS = new Set([
   'ipc-command-auth-mapping',
   'nfc-nfp-input-reachability',
   'i18n-encoder-state-invariants',
-]);
-
-/** Phase 3 seed task ids, appended to older KV copies on read. */
-const PHASE3_TASK_IDS = new Set([
   'dhcp-descriptor-origin',
   'cert-callback-invocation',
   'peer-wkc-provider-callers',
@@ -164,6 +159,17 @@ const PHASE3_TASK_IDS = new Set([
   'nfc-cmif-command-binding',
   'i18n-decode-peer-audit',
   'proxy-tls-stale-state',
+]);
+
+/** Phase 4 seed task ids, appended to older KV copies on read. */
+const PHASE4_TASK_IDS = new Set([
+  'dhcp-oob-consequence',
+  'browserdll-callback-sweep',
+  'peer-wkc-table-construction',
+  'ipc-acquisition-completion',
+  'nfc-application-area-consumers',
+  'i18n-stateful-codec-state',
+  'proxy-preference-caller-hunt',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -175,12 +181,12 @@ export async function getTasks(): Promise<ResearchTask[]> {
         const data: unknown = JSON.parse(raw);
         if (Array.isArray(data)) {
           const parsed = sanitizeTasks(data);
-          if (parsed) return migrateToPhase3(parsed);
+          if (parsed) return migrateToPhase4(parsed);
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 4 ? parsed : migrateToPhase3(parsed);
+            return record.version === 5 ? parsed : migrateToPhase4(parsed);
           }
         }
       }
@@ -191,12 +197,12 @@ export async function getTasks(): Promise<ResearchTask[]> {
   return researchTasks;
 }
 
-/** Drop Phase 1/2 tasks and append any missing Phase 3 seed tasks. */
-function migrateToPhase3(tasks: ResearchTask[]): ResearchTask[] {
+/** Drop Phase 1/2/3 tasks and append any missing Phase 4 seed tasks. */
+function migrateToPhase4(tasks: ResearchTask[]): ResearchTask[] {
   const kept = tasks.filter((t) => !OLD_TASK_IDS.has(t.id));
   const present = new Set(kept.map((t) => t.id));
   const missing = researchTasks.filter(
-    (t) => PHASE3_TASK_IDS.has(t.id) && !present.has(t.id),
+    (t) => PHASE4_TASK_IDS.has(t.id) && !present.has(t.id),
   );
   return [...kept, ...missing];
 }
@@ -206,7 +212,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 4, tasks }),
+    JSON.stringify({ version: 5, tasks }),
   ]);
 }
 
