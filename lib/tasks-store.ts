@@ -11,8 +11,8 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (Phase 4 tasks 1.0–7.0, which
- * replaced the completed Phase 3 set). The admin panel (/admin)
+ * lib/tasks.ts is the seed (Phase 5 tasks 1.0–7.0, which
+ * replaced the completed Phase 4 set). The admin panel (/admin)
  * edits a copy stored in KV under pz:tasks-data; /tasks reads
  * that copy, so changes apply immediately in all languages
  * without a redeploy. When KV has no copy (or KV is not
@@ -20,13 +20,13 @@ import {
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 5, tasks: [...] }. Older copies (legacy bare array
- * or version <= 4, from when Phase 1/2/3 tasks were still
- * listed) are migrated on read: Phase 1, 2 and 3 tasks are
- * dropped and any missing Phase 4 seed tasks are appended, so
- * /tasks and the admin panel show only Phase 4. Claims and
+ * { version: 6, tasks: [...] }. Older copies (legacy bare array
+ * or version <= 5, from when Phase 1/2/3/4 tasks were still
+ * listed) are migrated on read: Phase 1, 2, 3 and 4 tasks are
+ * dropped and any missing Phase 5 seed tasks are appended, so
+ * /tasks and the admin panel show only Phase 5. Claims and
  * submissions are untouched. The next admin save persists the
- * migrated list in the version-5 format, after which deletions
+ * migrated list in the version-6 format, after which deletions
  * are respected exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -132,7 +132,7 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
 }
 
 /**
- * Phase 1, 2 and 3 task ids, dropped from older KV copies on
+ * Phase 1, 2, 3 and 4 task ids, dropped from older KV copies on
  * read. Their reports stay in reports/ on GitHub and their
  * claims / submissions stay in KV; they are simply no longer
  * listed.
@@ -159,10 +159,6 @@ const OLD_TASK_IDS = new Set([
   'nfc-cmif-command-binding',
   'i18n-decode-peer-audit',
   'proxy-tls-stale-state',
-]);
-
-/** Phase 4 seed task ids, appended to older KV copies on read. */
-const PHASE4_TASK_IDS = new Set([
   'dhcp-oob-consequence',
   'browserdll-callback-sweep',
   'peer-wkc-table-construction',
@@ -170,6 +166,17 @@ const PHASE4_TASK_IDS = new Set([
   'nfc-application-area-consumers',
   'i18n-stateful-codec-state',
   'proxy-preference-caller-hunt',
+]);
+
+/** Phase 5 seed task ids, appended to older KV copies on read. */
+const PHASE5_TASK_IDS = new Set([
+  'cert-callback-mode-sweep',
+  'wc01-console-probe-completion',
+  'ipc-server-dispatch-decode',
+  'peer-wkc-pasteboard-null-dispatch',
+  'nfc-debug-dispatch-audit',
+  'i18n-codec-footprint-sweep',
+  'artifact-acquisition-236',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -181,12 +188,12 @@ export async function getTasks(): Promise<ResearchTask[]> {
         const data: unknown = JSON.parse(raw);
         if (Array.isArray(data)) {
           const parsed = sanitizeTasks(data);
-          if (parsed) return migrateToPhase4(parsed);
+          if (parsed) return migrateToPhase5(parsed);
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 5 ? parsed : migrateToPhase4(parsed);
+            return record.version === 6 ? parsed : migrateToPhase5(parsed);
           }
         }
       }
@@ -197,12 +204,12 @@ export async function getTasks(): Promise<ResearchTask[]> {
   return researchTasks;
 }
 
-/** Drop Phase 1/2/3 tasks and append any missing Phase 4 seed tasks. */
-function migrateToPhase4(tasks: ResearchTask[]): ResearchTask[] {
+/** Drop Phase 1/2/3/4 tasks and append any missing Phase 5 seed tasks. */
+function migrateToPhase5(tasks: ResearchTask[]): ResearchTask[] {
   const kept = tasks.filter((t) => !OLD_TASK_IDS.has(t.id));
   const present = new Set(kept.map((t) => t.id));
   const missing = researchTasks.filter(
-    (t) => PHASE4_TASK_IDS.has(t.id) && !present.has(t.id),
+    (t) => PHASE5_TASK_IDS.has(t.id) && !present.has(t.id),
   );
   return [...kept, ...missing];
 }
@@ -212,7 +219,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 5, tasks }),
+    JSON.stringify({ version: 6, tasks }),
   ]);
 }
 
