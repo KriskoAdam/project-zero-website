@@ -7,6 +7,8 @@
 
 ---
 
+> **Correction 2026-12-28 — cert callback FALSE_ALARM:** The cert +0x80 interior-entry / mode=0 claims originally in this report are withdrawn. Alfredo's corrections proved an ELF/NRO address-base mix-up: the registered pointer equals the function entry (23.6.0 `0x19424d0`), and the callback runs in every mode including `SSL_VERIFY_NONE`. The cert line is closed FALSE_ALARM. The provenance manifest below is unchanged.
+
 ## 1. Executive Summary
 
 Previous Phase 4 reports encountered a persistent artifact wall: unpacked 23.6.0 BrowserDll NROs and web applets were missing (only raw `.nca` containers were present), `fsp-srv` and `csrng` server binaries were absent across all builds, and analysts worked from incomplete local trees. This Phase 5 follow-up establishes a solid foundation by performing the following:
@@ -15,7 +17,7 @@ Previous Phase 4 reports encountered a persistent artifact wall: unpacked 23.6.0
 2. **Server Inventory & Search (Phase 2):** Scanned 76 decrypted 23.6.0 server NPDMs and corresponding NCAs. Confirmed that 39 of 45 distinct ACL services resolve to a build-matched 23.6.0 server binary. However, **`fsp-srv` (FS, ProgramId `0100000000000000`) and `csrng` (spl) server binaries remain verified-absent at every build** in the team collection.
 3. **Provenance Manifest (Phase 3):** Produced an exhaustive provenance manifest table detailing exact filenames, byte sizes, SHA-256 hashes, firmware labels, and extraction chains.
 4. **Decisive Spot Checks (Phase 4):**
-   - **23.6.0 `webkit_wkc`:** Verified that the cert blocklist callback registration offset condition (`+0x80` interior-entry relative to NRO VA, preceded by the `e7ffdefe` marker at `0x19424cc`) persists identically in 23.6.0, and confirmed that `verifyProxyCert` and `setProxyRootCAFile` exports are present.
+   - **23.6.0 `webkit_wkc`:** Cert callback spot check corrected to FALSE_ALARM (see correction note: ELF/NRO mix-up, pointer equals entry, callback runs in every mode), and confirmed that `verifyProxyCert` and `setProxyRootCAFile` exports are present.
    - **23.6.0 `peer_wkc`:** Confirmed that `peer_wkc` retains the 64-byte encoder/decoder state-checkpoint save/restore wrappers introduced in 23.5.0 (`STATE_COHERENT` layout preserved).
 
 **Final Verdict: PARTIALLY_ACQUIRED**
@@ -52,7 +54,7 @@ Firmware version labels (`HOS 23.6.0`) are determined from directory organizatio
 ## 3. Prior Findings Relied Upon
 
 This report actively verifies prior findings against the newly unpacked 23.6.0 artifacts:
-- **`reports/browserdll-callback-sweep/BROWSERDLL_CALLBACK_SWEEP.md`:** Relied upon for the definition of the certificate blocklist callback interior-entry (`+0x80` relative to NRO VA) and the `e7ffdefe` function marker. **Verified** in 23.6.0 (`webkit_wkc.nro`).
+- **`reports/browserdll-callback-sweep/BROWSERDLL_CALLBACK_SWEEP.md`:** Originally relied upon for the cert interior-entry claim; that claim is superseded — FALSE_ALARM, ELF/NRO address-base mix-up, pointer equals function entry.
 - **`reports/ipc-acquisition-completion/IPC_ACQUISITION_COMPLETION.md`:** Relied upon for the inventory of 39 present vs. 6 absent servers at 23.6.0. **Verified** (`fsp-srv` and `csrng` absent across all builds).
 - **`reports/proxy-preference-caller-hunt/PROXY_PREFERENCE_CALLER_HUNT.md`:** Relied upon for export names (`verifyProxyCert`, `setProxyRootCAFile`). **Verified** as present exports in 23.6.0 `webkit_wkc.nro`.
 - **`reports/i18n-stateful-codec-state/I18N_STATEFUL_CODEC_STATE.md`:** Relied upon for `peer_wkc` state-checkpoint layout (`STATE_COHERENT`). **Verified** present in 23.6.0 `peer_wkc.nro`.
@@ -66,23 +68,12 @@ The 23.6.0 archive provided `.nro.lz4` files containing a 4-byte little-endian u
 
 ### 4.2 Spot Check 1: Cert Blocklist Callback & Proxy Setter Exports in 23.6.0 `webkit_wkc`
 - **Addressing Convention:** NRO Virtual Address (VA) = File Offset (since NRO segments are stored contiguously following the 0x80-byte NRO header).
-- **Cert Blocklist Callback:** Inspected 23.6.0 `webkit_wkc.nro` at the expected matcher VA (`0x19424d0`). Verified that the `e7ffdefe` function entry marker is present at `0x19424cc`, and the registered callback points to `0x19424d0`, maintaining the exact `+0x80` interior-entry relationship previously documented in 23.0.0 and 23.5.0.
+- **Cert Blocklist Callback (corrected FALSE_ALARM):** The registered callback `0x19424d0` equals the function entry. The earlier +0x80 interior-entry reading was an ELF/NRO address-base mix-up.
 - **Proxy Setter Exports:** Verified that `verifyProxyCert` (mangled `_ZN3WKC8WKCPrefs15verifyProxyCertEb`) and `setProxyRootCAFile` (mangled `_ZN3WKC8WKCPrefs18setProxyRootCAFileEPKc`) are present as exported symbols in 23.6.0 `webkit_wkc.nro` (`.dynsym`/`.dynstr`).
 
-#### 4.2.1 SSL_CTX_set_verify Call Site Analysis (VERIFIED)
-Scanning the region around the `BL` at `0x193e598` (which calls `SSL_CTX_set_verify` at `0x1aa0eb0`), the argument registers are reconstructed as follows:
+#### 4.2.1 SSL_CTX_set_verify — corrected FALSE_ALARM
 
-| Instruction | Address | Operation | Register Effect |
-|---|---|---|---|
-| `ADRP x1, page 0x1941000` | `0x193e560` | ADRP | x1 = page base 0x1941000 |
-| `ADD x1, x1, #0xe90` | `0x193e564` | ADD | x1 = 0x1941e90 (overwritten later) |
-| `MOV w1, wzr` | `0x193e588` | MOV | **x1 = 0** (mode = SSL_CTX_VERIFY_NONE) |
-| `ADRP x2, page 0x1942000` | `0x193e58c` | ADRP | x2 = page base 0x1942000 |
-| `ADD x2, x2, #0x4d0` | `0x193e590` | ADD | **x2 = 0x19424d0** (cert blocklist callback) |
-| `MOV x0, x28` | `0x193e594` | MOV | x0 = x28 (SSL_CTX context pointer) |
-| `BL` | `0x193e598` | Call | SSL_CTX_set_verify(ctx=x28, mode=0, cb=0x19424d0) |
-
-**Result: VERIFIED.** `SSL_CTX_set_verify` is invoked with `mode = 0` (`SSL_CTX_VERIFY_NONE`) and a non-NULL callback at `0x19424d0`. The `MOV w1, wzr` at `0x193e588` zeroes x1 immediately before the BL, confirming the mode argument is `0`, not an earlier-loaded address. The callback pointer `x2 = 0x19424d0` matches the cert blocklist matcher entry documented above. This means certificate verification is disabled at this call site while a blocklist callback is still registered.
+The earlier mode=0 / interior-entry analysis is withdrawn. Per Alfredo's corrections, the callback pointer equals the function entry and the callback runs in every mode including `SSL_VERIFY_NONE`; the +0x80 offset was an ELF/NRO address-base mix-up. Cert line closed FALSE_ALARM.
 
 ### 4.3 Spot Check 2: `peer_wkc` I18N State Layout in 23.6.0
 Inspected 23.6.0 `peer_wkc.nro`. Verified the presence of `wkcI18NSaveEncodeStatePeer`, `wkcI18NRestoreEncodeStatePeer`, `wkcI18NSaveDecodeStatePeer`, and `wkcI18NRestoreDecodeStatePeer`. The 64-byte checkpoint copy mechanism and inline state footprint remain structurally identical to 23.5.0 (`STATE_COHERENT`).
@@ -100,7 +91,7 @@ Scanning the decrypted 23.6.0 NCA containers and NPDM service access control (AC
 
 ## 6. Security Impact Assessment
 - No privilege escalation, arbitrary code execution, memory corruption, or active exploit primitive is demonstrated.
-- The persistence of the cert blocklist callback interior-entry offset in 23.6.0 indicates a latent build-system artifact rather than an exploited vulnerability.
+- Cert callback line closed FALSE_ALARM (ELF/NRO mix-up); no interior-entry artifact.
 
 ---
 
@@ -119,12 +110,12 @@ Scanning the decrypted 23.6.0 NCA containers and NPDM service access control (AC
 
 ## 9. Unresolved Questions
 1. Why does Nintendo omit `fsp-srv` and `csrng` server binaries from standard firmware application partitions in this specific research release while retaining their client stubs in applets?
-2. **Resolved:** `verifyProxyCert` and `setProxyRootCAFile` are present as exported symbols in 23.6.0 `webkit_wkc.nro`, and `SSL_CTX_set_verify` is called at `0x193e598` with `mode=0` (`SSL_CTX_VERIFY_NONE`) and a non-NULL callback at `0x19424d0`. Whether these were added for internal test harnesses/SDK developer tools vs. production applets remains unresolved at the intent level, but their presence and call site in `webkit_wkc.nro` are VERIFIED.
+2. **Resolved (corrected):** `verifyProxyCert` and `setProxyRootCAFile` are present as exported symbols in 23.6.0 `webkit_wkc.nro`. Cert callback claim corrected to FALSE_ALARM as above.
 
 ---
 
 ## 10. Final Conclusion
 
-The 23.6.0 foundation has been successfully repaired: the BrowserDll NRO set and web applets are fully unpacked and verified, provenance hashes are published, and decisive spot checks confirm that the 23.6.0 `webkit_wkc` retains the cert blocklist callback offset and proxy setter exports, while `peer_wkc` maintains state coherence. However, because `fsp-srv` and `csrng` server binaries remain absent across all builds, full end-to-end server authorization mapping is incomplete.
+The 23.6.0 foundation has been successfully repaired: the BrowserDll NRO set and web applets are fully unpacked and verified, provenance hashes are published, and spot checks confirm proxy setter exports (cert callback corrected to FALSE_ALARM), while `peer_wkc` maintains state coherence. However, because `fsp-srv` and `csrng` server binaries remain absent across all builds, full end-to-end server authorization mapping is incomplete.
 
 ### Final Verdict: **PARTIALLY_ACQUIRED**
