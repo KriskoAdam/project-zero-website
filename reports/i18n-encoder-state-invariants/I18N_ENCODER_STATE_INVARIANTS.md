@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 0x190db18=byte count, 0xb0c08=allocateBuffer, 0x190db58=second pass; size+write pass, not unencodable handler.
+
 # I18N ENCODER STATE INVARIANTS (PHASE 2)
 
 **Project:** PROJECT ZERO — independent security research, Nintendo Switch Mariko / Horizon OS

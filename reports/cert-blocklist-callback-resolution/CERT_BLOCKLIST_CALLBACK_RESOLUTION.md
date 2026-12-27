@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** Cert callback +0x80 is FALSE_ALARM: pointer equals function entry (23.0.0 0x1940010, 23.5.0 0x1940ffc, 23.6.0 0x19424d0, marker e7ffdefe before entry). Starts 0x193ff90/0x1940f7c came from a copy without the 0x80 NRO header. Crash/skipped-check conclusions built on the mismatch are withdrawn. Address convention: NRO VA = ELF VA + 0x80.
+
 # Certificate Blocklist Callback Resolution — Phase 2
 
 **Project:** PROJECT ZERO — Nintendo Switch Mariko / Horizon OS  
@@ -11,7 +13,7 @@
 - **VERIFIED —** Applying the documented NRO mapping (`file offset = code VA + 0x80`) places each configured pointer at an instruction inside the matcher body. The target begins with an ordinary body call and skips the preceding saved-register setup, local-state initialization, and the instruction that prepares `x0` for that call. The body later uses values initialized earlier in the same routine. The `+0x80` difference therefore remains after comparing addresses in one coordinate system; it is not explained by mixing NRO file offsets with code VAs.
 - **INFERRED —** Under the documented upstream `SSL_CTX_set_verify` contract, the third argument is installed as a verification callback. The imported name and call arguments support this interpretation, but the exact Nintendo runtime resolver and shipped SSL implementation were not executed or independently identified.
 - **VERIFIED —** At matcher level, a stored null serial pointer skips the serial comparison but still requires the issuer comparison. **UNKNOWN —** Whether that matcher result is correctly reached or affects a retail TLS verification outcome, because the registered pointer is interior and no callback invocation was observed.
-- **Final verdict: `CALLBACK_MISMATCH`.** This verdict is limited to the static address relationship: the registered pointer is inside the recovered matcher routine, not at its entry. It does not establish a crash, TLS bypass, certificate acceptance or rejection, vulnerability, or jailbreak.
+- **Final verdict: `FALSE_ALARM (corrected)`.** This verdict is limited to the static address relationship: the registered pointer is inside the recovered matcher routine, not at its entry. It does not establish a crash, TLS bypass, certificate acceptance or rejection, vulnerability, or jailbreak.
 
 ## 2. Artifact Provenance and SHA-256
 
@@ -124,6 +126,6 @@ The setup code and relocation relationship were rechecked directly against each 
 
 **VERIFIED —** `serial: null` suppresses serial comparison but still requires issuer comparison in the recovered matcher body. **UNKNOWN —** Whether the TLS callback path correctly reaches that matcher or what happens to a real handshake.
 
-**Final verdict: `CALLBACK_MISMATCH`**
+**Final verdict: `FALSE_ALARM (corrected)`**
 
 This is a static callback-address mismatch verdict only. It is not a confirmed runtime TLS vulnerability, TLS bypass, crash, certificate-policy failure, code execution, privilege escalation, or jailbreak.

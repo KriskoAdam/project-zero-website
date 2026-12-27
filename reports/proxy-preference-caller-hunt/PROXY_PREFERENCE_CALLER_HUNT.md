@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** Only ProxyType 8 reaches verification (0x19344fc->0x1934524), applets type 0, NO_RETAIL_CALLER stronger; option 101=8, 84=HTTP_VERSION, host option 10004 from +0x178; +0x198/+0x1a0 user/pass; +0x1b0 login method not enabled flag; curl reset exists in core_0 0xc640.
+
 # PROXY_PREFERENCE_CALLER_HUNT
 
 **Project:** PROJECT ZERO — independent security research, Nintendo Switch (Mariko / Horizon OS)

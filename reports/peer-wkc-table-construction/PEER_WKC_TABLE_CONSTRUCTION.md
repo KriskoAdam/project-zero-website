@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 0xe7ffdefe=CFI marker not padding; stub ends b 0x11dc CFI check br x17, not PLT0.
+
 # PEER_WKC_TABLE_CONSTRUCTION
 
 **Project Zero — Nintendo Switch Mariko / Horizon OS**

@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** id 0x27 decoder exists 0x159c8 (0x80-FF->U+F780-F7FF), 0x15bb4 is exit; id 0x19 shared encoder 0x16618; ISO-2022-JP-1/-2 unregistered; memcpy also to output after capacity check; w7=flush, stack arg=stopOnError; 0x115c is NNCFI check, no PAC; hook slots 0xf1588/90 in .bss; ESC ( B only 0x16258,0x163fc.
+
 # I18N_DECODE_PEER_AUDIT.md
 
 **Project Zero — Nintendo Switch Mariko / Horizon OS**

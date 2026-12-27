@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** ESC/SO/SI rejected by state machine 0x16250 check 0x16318; 17B buffer only for &#N; text; offsets from ctx+4, not ctx.
+
 # I18N_STATEFUL_CODEC_STATE
 
 **Project Zero — Phase 4 · I18N stateful codec state audit**

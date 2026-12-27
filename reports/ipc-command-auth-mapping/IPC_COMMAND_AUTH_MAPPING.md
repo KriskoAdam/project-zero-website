@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 0x8d0f94/0x7f6a60=mov w0,#7; sub one instruction earlier.
+
 # IPC Command and Authorization Mapping — Phase 2
 
 **Target scope:** supplied applet artifacts labeled HOS 23.0.0 and 23.5.0 for `systemWeb` and `openWeb`, with the Phase 1 IPC audit as the baseline. The owner-reported 23.0.1 console and the separate 23.6.0 extraction are not substituted for these builds.

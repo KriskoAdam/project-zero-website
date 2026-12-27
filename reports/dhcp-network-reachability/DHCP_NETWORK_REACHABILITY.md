@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** Buffer 0x2220af, not 0x222000af.
+
 # DHCP_NETWORK_REACHABILITY
 
 **PROJECT ZERO — CODEX TASK 8.0 / DHCP Network Reachability (Phase 2)**  
@@ -51,7 +53,7 @@ La condición de lectura de Fase 1 y la alcanzabilidad condicionada dentro del e
 
 ### Entrada al procesador de tramas
 
-**VERIFIED —** En la función que comienza en `.text` `0xa75c0`, el código toma un handle de `[x19+0x0c]`, inicializa un búfer estático en la dirección referenciada `0x222000af` con longitud `0x1000`, y realiza llamadas a wrappers internos:
+**VERIFIED —** En la función que comienza en `.text` `0xa75c0`, el código toma un handle de `[x19+0x0c]`, inicializa un búfer estático en la dirección referenciada `0x2220af` con longitud `0x1000`, y realiza llamadas a wrappers internos:
 
 - `0xa75ec`–`0xa7604` prepara el handle, la constante `0x40044266`, un puntero local de salida y tamaño `4`, y llama a wrapper `0x10ba0` (thunk a `0x138a0`). El resultado local se trata como una longitud y se rechaza si supera `0x1000` (`0xa7648`–`0xa7650`).
 - `0xa76c8`–`0xa76dc` prepara el mismo handle, el búfer y esa longitud, y llama a wrapper `0x109f0` (thunk a `0x12e20`). El resultado de esa llamada se compara con metadatos/longitudes posteriores en la misma rutina.

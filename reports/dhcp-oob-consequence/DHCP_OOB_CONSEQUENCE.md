@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** DHCP server starts only via lp2p group, not normal ldn multiplayer (callers from 0xa3060 -> nn.lp2p.StateMachine). NO_IMPACT stands. Byte need not be 0x00, may come from sender (UDP length <= IP payload); BPF only src68->dst67; Wi-Fi group encrypted type2 default, type3 WPA2, type1 open.
+
 # DHCP OOB Read Consequence — Phase 4 Report
 
 **Verdict: NO_IMPACT**

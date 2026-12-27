@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 0x57e10=Format cmd100, GetModelInfo 0x57ce0, GetRegisterInfo 0x57c00, GetCommonInfo 0x57c70, GetAdminInfo 0x57fd0, GetApplicationAreaSize 0x603c0; debug read-all 0x5fb00 cmd200 returns full 0xd8 after mounted+bit1; error 0x1307f not 0x3007f; 0xa5 check reads Plain+0x28; gate 0x57d50 compares device state; 29 thunks.
+
 # NFC Application Area — Consumer Audit (Phase 4)
 
 **Project:** Project Zero — Nintendo Switch (Mariko) / Horizon OS research
@@ -228,7 +230,7 @@ gates mounted + bit1
 ldr  x8,[x20,#0x2b8]           ; tag region (Plain+0x28)
 ldrb w9,[x8,#4] ; tbz w9,#5    ; tag must advertise an app area -> else 0x1007f
 ldur w8,[x8,#0x8e] ; rev w8    ; tag's stored app-area access-id (BE u32 @Plain+0xb6)
-cmp  w21,w8 ; b.ne  -> 0x3007f  ; caller access-id must MATCH
+cmp  w21,w8 ; b.ne  -> 0x1307f  ; caller access-id must MATCH
 strb #1,[x20,#0x353]           ; only then: app-area-opened = 1
 ```
 So the application area is readable/writable only by a caller presenting the

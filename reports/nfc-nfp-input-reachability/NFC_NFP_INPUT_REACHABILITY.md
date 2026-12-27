@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 0x57160 is destructor of nn::nfp::server::Device, not dispatch. Roots 0x534e4/0x53584/0x531dc = nfp:user cmd 9/24/10, table 0xfc118. Copy C starts 0x5d520, csel 0x5d594.
+
 # NFC_NFP_INPUT_REACHABILITY
 
 **Task:** Codex Task 13.0 — NFC/NFP Input Provenance (Phase 2)

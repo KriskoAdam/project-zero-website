@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** Pasteboard NULL=unset memset 0x48; only pasteboard null-checks, thread 0x125e8 memcpy directly; addresses are st_value .dynsym; webkit_wkc only forwards, tables from systemWeb/openWeb; file destination 0xf0e08; imports NOTYPE/GLOBAL st_info 0x10.
+
 # PEER_WKC_PROVIDER_CALLERS
 
 **Project Zero — Nintendo Switch Mariko / Horizon OS**

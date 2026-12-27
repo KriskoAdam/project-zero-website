@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 23.0.0 never sets 248/249, new in 23.5.0; addresses +0x80: constructor 0x1926260, helper 0x1929870, stubs 0x1a9ee30/20/80.
+
 # PROXY TLS LIFECYCLE — BROWSERDLL STATE ANALYSIS
 
 **Project:** PROJECT ZERO — Nintendo Switch Mariko  

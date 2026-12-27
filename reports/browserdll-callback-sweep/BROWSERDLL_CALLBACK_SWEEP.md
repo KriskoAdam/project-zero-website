@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** Cert callback +0x80 is FALSE_ALARM: pointer equals function entry (23.0.0 0x1940010, 23.5.0 0x1940ffc, 23.6.0 0x19424d0, marker e7ffdefe before entry). Starts 0x193ff90/0x1940f7c came from a copy without the 0x80 NRO header. Crash/skipped-check conclusions built on the mismatch are withdrawn. Address convention: NRO VA = ELF VA + 0x80. Callback installed and chain checked regardless of mode (oss_wkc 23.5.0 0x3b8c88-90, 0x3b8cb4; mode read 0x3db670/0x3db6c0).
+
 # BrowserDll Callback Registration Sweep
 
 **PROJECT ZERO — Nintendo Switch Mariko / Horizon OS**

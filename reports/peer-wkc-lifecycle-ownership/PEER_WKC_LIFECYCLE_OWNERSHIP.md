@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** File-open callback never moved: setter writes 0xf0e08 (0xad18), wkcFileOpenPeer reads 0xf0e08 (0xad80), first slot as in 23.0.0. Destinations +0x80: 0xf0d18, 0xf0e08, 0xf0f40, 0x109670. Null path memset clears pasteboard table (0xe124-130, size 0x48).
+
 # PEER_WKC Lifecycle and Ownership — Phase 2
 
 **Scope:** static follow-up of the supplied Phase 1 `peer_wkc` analysis, focused on callback-table registration, the indirect helper, visible consumers, and lifecycle/ownership evidence for HOS-labeled 23.0.0 and 23.5.0 core_3 artifacts.

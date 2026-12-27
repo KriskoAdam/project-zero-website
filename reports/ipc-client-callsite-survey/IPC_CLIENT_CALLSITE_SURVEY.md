@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** value-7 callsites 0x8d0fa0/0x7f6a6c; token not fixed 0 (overwrite 0x629d44); 0x628ae0 has 68 callers, listed 7 call 0x628960; NS not only 23.6.0 server.
+
 # IPC_CLIENT_CALLSITE_SURVEY.md
 
 **Project Zero — Nintendo Switch V2 / Mariko / Horizon OS**

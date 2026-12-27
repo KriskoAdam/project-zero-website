@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 0xfb158=nfc ISystem 25; nfp IUser 0xfc118-0xfc1e0 (26); only 0x5d900 copies tag data; context+0x2ac mount target; over 0xd8 rejection 0x887f not truncation; 0x5b610 reads, 0x5bd90 reorders; ctx+0x2b8=Plain+0x28; index 9-13 = cmd 14,15,16,100,101; 0xfb428-d0=nfc IUser 22.
+
 # NFC/NFP CMIF Command Binding and RF Path Analysis
 
 **CODEX TASK 5.0 — Phase 3 Deliverable**

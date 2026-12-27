@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** 0x60a0f0=mutex lock not service helper; services via 0x62a120; value 7=shareddata:/ enum, 4=alignment; 0x525a8 memset, 0x525b8 memcpy; control ID2 0x629950, ID4 0x6295d0.
+
 # IPC_ACQUISITION_COMPLETION.md
 
 **Project Zero — Nintendo Switch V2 / Mariko / Horizon OS**

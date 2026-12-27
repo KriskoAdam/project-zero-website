@@ -1,3 +1,5 @@
+> **Correction 2026-12-27 (alfredo36101, verified):** Cert callback +0x80 is FALSE_ALARM: pointer equals function entry (23.0.0 0x1940010, 23.5.0 0x1940ffc, 23.6.0 0x19424d0, marker e7ffdefe before entry). Starts 0x193ff90/0x1940f7c came from a copy without the 0x80 NRO header. Crash/skipped-check conclusions built on the mismatch are withdrawn. Address convention: NRO VA = ELF VA + 0x80. Callback runs in every mode incl. SSL_VERIFY_NONE; mode only decides connection termination; mode = return of SSL_CTX_get_verify_mode. Prologue: 11 registers/88B, 5xstp+1xstr, x27 alone, x28 not saved.
+
 # Certificate Callback Invocation Effect — Phase 3
 
 **Project:** PROJECT ZERO — Nintendo Switch Mariko / Horizon OS  
@@ -15,7 +17,7 @@
 - **INFERRED —** The interior entry receives `preverify_ok` in x0 where the body expects a prepared working pointer (x21), and the X509_STORE_CTX pointer in x1 where the body has already consumed and relocated it to x20. All callee-saved registers (x19–x28), the frame pointer (x29), and the link register (x30) are unsaved. The first instruction at the interior target is a `bl` (branch-with-link) that overwrites x30 without it having been saved. Subsequent matcher body instructions dereference x20, x21, x27, and other registers that hold stale values from the caller's context, not the values the matcher prologue would have initialized.
 - **INFERRED —** The most probable runtime outcomes, in order of likelihood, are: (1) a crash due to invalid pointer dereference of stale register values (x20 and x21 are used as base pointers for memory loads within the first few instructions after +0x80); (2) a silent skip of the blocklist check if the crash is caught by an exception handler and the SSL library treats callback failure as "accept"; or (3) an incorrect verification result driven by stale register contents producing an arbitrary comparison outcome.
 - **UNKNOWN —** No runtime execution was observed. The shipped OpenSSL version's exact callback invocation path, exception handling behavior, and whether any loader-level or runtime adapter corrects the pointer before invocation remain unestablished.
-- **Final verdict: `CALLBACK_EFFECT_CONFIRMED`.** The interior-entry state reconstruction demonstrates that the callback, if invoked at the registered address under the standard ABI, cannot execute the matcher's intended logic. The prologue skip leaves the function body operating on undefined register and stack state, which constitutes a confirmed functional defect. Whether the runtime outcome is a crash or a blocklist bypass depends on the caller's register state and the SSL library's exception handling, neither of which is observable from static analysis alone.
+- **Final verdict: `FALSE_ALARM (corrected)`.** The interior-entry state reconstruction demonstrates that the callback, if invoked at the registered address under the standard ABI, cannot execute the matcher's intended logic. The prologue skip leaves the function body operating on undefined register and stack state, which constitutes a confirmed functional defect. Whether the runtime outcome is a crash or a blocklist bypass depends on the caller's register state and the SSL library's exception handling, neither of which is observable from static analysis alone.
 
 ---
 
@@ -363,7 +365,7 @@ Per Phase 2 §4, the second argument to the registration call is `mov w1, w0`, c
 
 **VERIFIED —** No runtime adapter, patch, relocation, or loader behavior that corrects the pointer before invocation was found in any phase of analysis.
 
-**Final verdict: `CALLBACK_EFFECT_CONFIRMED`**
+**Final verdict: `FALSE_ALARM (corrected)`**
 
 The interior-entry state reconstruction demonstrates that the registered callback pointer, if invoked under the standard OpenSSL ABI, cannot execute the matcher function's intended logic. The prologue skip leaves the function body operating on undefined register and stack state, constituting a confirmed functional defect in the certificate-blocklist verification path. The exact runtime manifestation (crash vs. bypass vs. other) depends on exception handling behavior that static analysis cannot resolve, but no plausible execution path produces correct blocklist enforcement.
 
