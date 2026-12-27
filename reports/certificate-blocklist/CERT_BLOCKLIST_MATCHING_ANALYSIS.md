@@ -73,6 +73,8 @@ The terms “matcher” and “comparison routine” describe observed behavior,
 
 **VERIFIED —** The 23.5.0 worker checks a computed issuer-string length against `0x41` and serial-string length against `0x40` before registration. The 23.0.0 path has the same style of bounds checks. These are bounds on the parser's tagged-string representation; this report does not equate them to source-level character limits without that representation's definition.
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 **VERIFIED —** The internal registration routine treats a null serial pointer as a serial-less record; an empty NUL-terminated serial string has length zero and takes the same path. For non-empty serial strings it obtains the C-string length, rejects odd lengths, processes hex-character pairs, and returns failure for invalid hex digits. The checks fold uppercase/lowercase ASCII for hex validation. The decoded bytes are stored directly; the path does not parse them as an integer, so leading zero bytes remain in the stored byte sequence.
 
 **UNKNOWN —** Behavior for malformed JSON, missing keys, wrong issuer type, duplicate/conflicting entries, embedded NULs, non-ASCII issuer bytes, Unicode normalization, and extra fields is not fully reconstructed. The caller has error/diagnostic branches on registration failure, but this pass did not prove whether one invalid entry aborts all loading, skips only that entry, or leaves a partial list.
@@ -179,6 +181,8 @@ The offsets align between registration and comparison in both builds.
 
 - **VERIFIED —** systemWeb registers issuer/serial records in WKC context; a WebKit routine contains corresponding record iteration and comparison.
 - **VERIFIED —** the recovered comparison routine's match state can affect verification context; one branch sets the callback result register to zero and records error code `0x1b`.
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 - **UNKNOWN —** exact retail import binding; callback invocation; whether the interior pointer is intentional or erroneous in the shipped ABI; which chain element is checked; whether all BrowserDll TLS consumers share this path; whether a match rejects the leaf/chain/connection; and how hostname, expiry, trust-anchor, online revocation, and other checks combine.
 - **UNKNOWN —** whether openWeb, peer/curl, signing verification, or non-browser services consult this file. The systemWeb result must not be generalized to them.
 
@@ -205,6 +209,8 @@ The offsets align between registration and comparison in both builds.
 
 - **UNKNOWN —** That issuer-wide matching is an unintended false positive, that a legitimate certificate is blocked, or that the list is bypassed/ignored.
 - **UNKNOWN —** That a null-serial entry causes TLS acceptance/rejection, denial of service, crash, memory corruption, code execution, privilege escalation, or jailbreak.
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 - **UNKNOWN —** Runtime effect of the callback pointer's interior address. The bytes warrant further review but do not establish a runtime result.
 
 No certificate impersonation, private-key use, live service interaction, TLS bypass, or retail-console test was performed.
@@ -213,6 +219,8 @@ No certificate impersonation, private-key use, live service interaction, TLS byp
 
 1. **Prior wildcard hypothesis.** `eight_new_entries.md` initially inferred wildcard behavior from JSON shape and policy convention, while noting that no matcher had been found. Recovered registration and matcher code now supports issuer-only matching statically; it still does not establish policy intent or retail TLS outcome.
 2. **Prior ABI mismatch / DER-parser account.** D3 and later `eight_new_entries.md` addenda reported `mov w2,w1`, a pointer-derived length, and DER parsing. Direct disassembly of the original versioned NROs instead shows full-width pointer forwarding (`mov x2,x1; mov x1,x0`) into string/hex registration. This corrects those claims for the inspected binaries.
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 3. **Prior “empty serial rejected” account.** C4 treated the `<1` branch as rejection. In 23.5.0, the branch target initializes a null serial pointer and zero length, inserts the issuer record, and returns success. Odd-length and invalid-hex branches are failures.
 4. **23.5.0 JSON availability.** An earlier D3 inventory marked the 23.5.0 JSON as absent. The versioned extracted file is present locally, its duplicate BrowserDll copy has the same hash, and its 3,023-byte contents parse to 37 entries. This pass uses those bytes directly.
 5. **Alternate import/prototype behavior.** Static dynamic-symbol inventories do not prove live binding. A runtime resolver or wrapper not represented in this callsite analysis could alter the apparent binding. This possibility is not evidence that such an adapter exists.
@@ -222,6 +230,8 @@ No certificate impersonation, private-key use, live service interaction, TLS byp
 ## 12. Unresolved Questions
 
 1. Can imports/relocations in both builds be resolved end to end to confirm exact registration and `SSL_CTX_set_verify` bindings?
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 2. Does the shipped verifier invoke the callback at the interior address observed here, and what registers/state are present at entry?
 3. Which chain object and issuer representation do the matcher selectors extract? Is the leaf, every chain certificate, or another object checked?
 4. What are the parser enum definitions and exact handling for wrong types, missing keys, duplicate entries, and list-level errors?

@@ -88,6 +88,8 @@ Findings relied upon (all VERIFIED in Phase 1 unless noted):
 
 ### Phase 2: CERT_BLOCKLIST_CALLBACK_RESOLUTION.md (Task 10.0)
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 Phase 2 investigated the SSL_CTX_set_verify callback registration and found a CALLBACK_MISMATCH (the configured pointer is +0x80 from the matcher entry). Phase 2 did not revisit the proxy TLS stale-state question. The relevant context from Phase 2:
 
 1. **TLS setup context** (VERIFIED): The WebKit setup sequence passes a callback pointer to SSL_CTX_set_verify via GOT-based PLT stubs. The SSL context configuration is part of the same BrowserDll initialization path.

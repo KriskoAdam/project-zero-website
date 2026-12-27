@@ -12,7 +12,7 @@
 
 - **VERIFIED:** In both core_3 builds, `wkcFileCallbackSetPeer` receives a source pointer in `x0`, sets `x1=x0`, prepares a module-global destination and `x2=0x138` (312 bytes), then tail-branches through a CFI veneer whose dynamic relocation names `memcpy`. The destination is returned by `wkcFileCallbackGetPeer`.
 - **VERIFIED:** The other inspected callback-table setters for audio, media player, pasteboard, and thread also prepare global destinations and fixed byte counts and tail-branch to the same `memcpy` import veneer. Their sizes are 0x40, 0x238, 0x48, and 0x28 bytes, respectively. This establishes static byte-copy registration wrappers; it does not establish provider ownership of memory referenced by pointer fields within those byte ranges.
-- **VERIFIED:** `wkcFileOpenPeer` reads a non-null candidate callback pointer from global storage and transfers to it via a CFI gate; the null case returns `-1`. The observed file callback storage relationship differs between builds: the function-pointer-sized value is read at the beginning of the setter’s destination in 23.0.0, and at destination `+0x80` in 23.5.0. The report does not infer that this difference is erroneous.
+- **VERIFIED:** `wkcFileOpenPeer` reads a non-null candidate callback pointer from global storage and transfers to it via a CFI gate; the null case returns `-1`. Corrected 2026-12-27: the file-open callback never moved — setter writes `0xf0e08` and `wkcFileOpenPeer` reads `0xf0e08`, the first slot as in 23.0.0; the apparent destination+0x80 was the ELF/NRO base mix-up.
 - **VERIFIED:** The setter wrappers shown here contain no visible lock, refcount operation, provider allocation/free, or teardown operation. **UNKNOWN:** whether callers or other code provide synchronization, what objects are stored in the table, whether contexts are borrowed/refcounted, and what replacement/teardown does.
 - **UNKNOWN:** The registration helper’s imported implementation is identified as `memcpy`, but its runtime resolution/implementation is not executed or independently verified here. No applet-side registration caller, provider lifecycle, deregistration path, or in-flight call barrier was found in this evidence set.
 
@@ -65,7 +65,7 @@ The symbol TSV labels the function at NRO value `0xad10`, size `0x14`; correspon
 | 23.0.0 | `0xac9c` | `mov w2, #0x138` | Copy length 312 bytes |
 | 23.0.0 | `0xaca0` | `b 0x1c540` | Tail-transfer to import veneer |
 | 23.5.0 | `0xac90` | `mov x1, x0` | Preserve incoming source pointer as argument 2 |
-| 23.5.0 | `0xac98` | `adr x0, 0xf0d88` | Destination `0xf0d88` |
+| 23.5.0 | `0xad18` (NRO VA) | setter destination | Destination `0xf0e08` (corrected) |
 | 23.5.0 | `0xac9c` | `mov w2, #0x138` | Copy length 312 bytes |
 | 23.5.0 | `0xaca0` | `b 0x19b10` | Tail-transfer to import veneer |
 
@@ -94,12 +94,12 @@ The following named peer setter wrappers also tail-branch to the same build-spec
 ### File table storage and getter
 
 - **VERIFIED, 23.0.0:** `wkcFileCallbackGetPeer` (NRO symbol `0xad28`, size `0x0c`; disassembly VA `0xaca8`) forms address `0x128e08` and returns it (`adrp x0, 0x128000`; `add x0, x0, #0xe08`; `ret`). This equals the destination passed by its setter.
-- **VERIFIED, 23.5.0:** The same getter forms `0xf0d88` and returns it (`adr x0, 0xf0d88`; `ret` at VA `0xacb0`). This equals the setter destination.
+- **VERIFIED (corrected), 23.5.0:** The getter returns `0xf0e08`, equal to the setter destination.
 - **VERIFIED:** The setter passes a source pointer and 0x138-byte length to `memcpy`; the module-owned global destination is therefore populated with bytes from the supplied source under the standard import contract.
 - **VERIFIED, 23.0.0:** `wkcFileOpenPeer` loads `x4` from `0x128e08`, the beginning of the setter’s destination, tests it for null (`cbz x4, 0xad3c`), and for the non-null path transfers via `x17=x4` and the CFI gate. The null path sets `w0=-1`.
-- **VERIFIED, 23.5.0:** `wkcFileOpenPeer` loads `x4` from `0xf0e08`, which is destination `0xf0d88 + 0x80`, tests it for null, and on the non-null path reaches the indirect CFI dispatch. The null path sets `w0=-1`.
+- **VERIFIED (corrected), 23.5.0:** `wkcFileOpenPeer` loads `x4` from `0xf0e08` — the first slot of the setter destination, never moved — tests it for null, and on the non-null path reaches the indirect CFI dispatch. The null path sets `w0=-1`.
 
-The two builds therefore expose a statically observable slot-location difference (`+0` versus `+0x80`) for the callback consumed by `wkcFileOpenPeer`. **UNKNOWN:** the formal table layout/version contract, whether other entries moved correspondingly, and whether this is expected ABI evolution. It is not treated as a mismatch or defect without the provider-side structure definition and registration evidence.
+Corrected 2026-12-27: there is no slot-location difference; setter and reader both use `0xf0e08` (first slot). **UNKNOWN:** only the formal table layout/version contract.
 
 ### Shallow copy versus pointee ownership
 
@@ -134,7 +134,7 @@ No race, use-after-free, or unsafe in-flight replacement is claimed.
 - **VERIFIED counter-evidence to “setter retains the source table pointer”:** the setter passes a global destination, the incoming pointer as the source, and a finite size to a relocation naming `memcpy`; the getter returns that destination. This supports copying the table bytes rather than retaining only the table’s top-level address.
 - **VERIFIED limit to the counter-evidence:** a byte copy does not establish ownership of referenced contexts or the source pointer’s required lifetime if pointers are stored within the table.
 - **VERIFIED alternative to a lifecycle defect:** missing lock/refcount instructions in the wrapper could be explained by serialized registration, immutable-after-init state, thread confinement, or outer synchronization; none is confirmed here.
-- **VERIFIED alternative to the build slot-offset difference being an error:** ABI/table layout may have changed between builds. No authoritative structure definition, caller-side build match, or regression evidence was available to decide.
+- **Corrected:** no build slot-offset difference exists; the apparent difference was the ELF/NRO base mix-up.
 - **UNKNOWN:** whether the dynamic loader’s runtime `memcpy` resolution or the consumer’s callback slot matches these static expectations on a particular retail device.
 
 ## 10. Missing Artifacts
@@ -157,7 +157,7 @@ No race, use-after-free, or unsafe in-flight replacement is claimed.
 
 ## 12. Final Conclusion
 
-**VERIFIED:** For both inspected core_3 artifacts, the file-callback setter prepares a module-global destination, source pointer, and 0x138-byte length and tail-branches through a CFI import veneer whose dynamic relocation identifies `memcpy`. The getter returns the same destination. The four other callback-table setters examined use the same import veneer with fixed table lengths. `wkcFileOpenPeer` dispatches a non-null global callback target through CFI and returns `-1` on its observed null path. The callback slot location differs between the two build-labeled artifacts.
+**VERIFIED:** For both inspected core_3 artifacts, the file-callback setter prepares a module-global destination, source pointer, and 0x138-byte length and tail-branches through a CFI import veneer whose dynamic relocation identifies `memcpy`. The getter returns the same destination. The four other callback-table setters examined use the same import veneer with fixed table lengths. `wkcFileOpenPeer` dispatches a non-null global callback target through CFI and returns `-1` on its observed null path. Corrected: the callback slot location is the same first slot (`0xf0e08`) in both builds.
 
 **UNKNOWN:** This evidence does not identify provider-side table schemas, ownership of pointees, caller/app boundaries, initialization/replacement/deregistration/teardown, or concurrency behavior. It neither confirms nor refutes a lifecycle ownership defect.
 

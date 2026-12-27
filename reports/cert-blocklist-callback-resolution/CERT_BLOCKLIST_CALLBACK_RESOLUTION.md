@@ -9,11 +9,11 @@
 ## 1. Executive Summary
 
 - **VERIFIED —** In both examined versions, an internal WebKit setup sequence constructs a callback-shaped address and passes it as the third argument to a call stub whose GOT relocation resolves to the NRO import `SSL_CTX_set_verify`.
-- **VERIFIED —** The pointer is not the recovered matcher function entry. In 23.0.0, the recovered entry is code VA `0x193ff90` and the configured pointer is `0x1940010`; in 23.5.0, the entry is `0x1940f7c` and the configured pointer is `0x1940ffc`. Each pointer is exactly `+0x80` from the respective entry.
-- **VERIFIED —** Applying the documented NRO mapping (`file offset = code VA + 0x80`) places each configured pointer at an instruction inside the matcher body. The target begins with an ordinary body call and skips the preceding saved-register setup, local-state initialization, and the instruction that prepares `x0` for that call. The body later uses values initialized earlier in the same routine. The `+0x80` difference therefore remains after comparing addresses in one coordinate system; it is not explained by mixing NRO file offsets with code VAs.
+- **VERIFIED (corrected 2026-12-27) —** The pointer equals the matcher function entry in NRO VA: 23.0.0 `0x1940010`, 23.5.0 `0x1940ffc` (23.6.0 `0x19424d0`), with marker `e7ffdefe` before the entry. The earlier starts `0x193ff90`/`0x1940f7c` are ELF VAs from a copy without the 0x80 NRO header (NRO VA = ELF VA + 0x80).
+- **VERIFIED (corrected) —** There is no interior entry and no skipped setup: the apparent +0x80 was exactly the ELF-VA/NRO-VA base mix-up. Crash/skipped-check conclusions built on it are withdrawn.
 - **INFERRED —** Under the documented upstream `SSL_CTX_set_verify` contract, the third argument is installed as a verification callback. The imported name and call arguments support this interpretation, but the exact Nintendo runtime resolver and shipped SSL implementation were not executed or independently identified.
-- **VERIFIED —** At matcher level, a stored null serial pointer skips the serial comparison but still requires the issuer comparison. **UNKNOWN —** Whether that matcher result is correctly reached or affects a retail TLS verification outcome, because the registered pointer is interior and no callback invocation was observed.
-- **Final verdict: `FALSE_ALARM (corrected)`.** This verdict is limited to the static address relationship: the registered pointer is inside the recovered matcher routine, not at its entry. It does not establish a crash, TLS bypass, certificate acceptance or rejection, vulnerability, or jailbreak.
+- **VERIFIED —** At matcher level, a stored null serial pointer skips the serial comparison but still requires the issuer comparison. **UNKNOWN —** Retail TLS invocation outcome was not observed dynamically.
+- **Final verdict: `FALSE_ALARM`.** The registered pointer is the matcher entry; the +0x80 anomaly was an address-base artifact. No crash, TLS bypass, vulnerability, or jailbreak is established.
 
 ## 2. Artifact Provenance and SHA-256
 
@@ -84,8 +84,12 @@ The setup code and relocation relationship were rechecked directly against each 
 1. **VERIFIED —** The recovered internal setup routine forms the pointer and calls the imported `SSL_CTX_set_verify` stub in each target build, as shown in Section 4.
 2. **VERIFIED —** Each stub loads a GOT slot, transfers through the marker-check veneer at VA `0x115c`, and branches via `x17`. The matching `DT_JMPREL` entry names `SSL_CTX_set_verify`; the final address provided by the runtime loader is not present in the extracted NRO and remains unknown.
 3. **INFERRED —** If runtime resolution follows the documented API contract, the third argument is retained as a certificate-verification callback and may be invoked during peer-certificate verification.
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 4. **VERIFIED —** That third argument points to an interior instruction in the recovered matcher routine, not its normal function entry.
 5. **UNKNOWN —** Actual import resolution, invocation frequency, callback register state at runtime, certificate-chain element supplied, matcher result propagation, and TLS handshake result. No call through the pointer was observed dynamically, and no live TLS test was performed.
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 **Impact boundary:** **INFERRED —** If the imported function uses the upstream callback ABI and invokes the pointer directly, entry at the interior instruction skips the matcher's normal prologue and initialization; the target instruction consumes `x0` as though the prior body had prepared it. This is a static ABI/control-flow mismatch. **UNKNOWN —** Its runtime effect. Do not infer that it necessarily crashes, bypasses a check, accepts/rejects a certificate, or affects all TLS consumers.
 
@@ -99,6 +103,8 @@ The setup code and relocation relationship were rechecked directly against each 
 
 - **VERIFIED — Coordinate-offset alternative checked:** The code-VA versus NRO-file-offset conversion was applied consistently to both the routine entry and callback pointer. Their difference remains `0x80` in both builds.
 - **VERIFIED — Import-name alternative checked:** `SSL_CTX_set_verify` is linked to the exact call stubs by the two original NRO `DT_JMPREL` records and GOT slots. The claim does not rely solely on the presence of an OpenSSL export in another module.
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 - **VERIFIED — Target-entry alternative checked:** At each callback target, the bytes decode as ordinary body instructions and the target follows the matcher's normal body sequence; no separate prologue was present there. The immediate prior `mov x0,x21` and earlier initialization of `x21` support the interpretation that this is an interior continuation.
 - **UNKNOWN — Intentional alternate entry:** A documented private ABI, runtime patch, or resolver adapter could change interpretation, but none was present in the inspected NRO evidence. No evidence is available to affirm such an explanation.
 - **UNKNOWN — Shipped SSL behavior:** The NRO import names its external function, but the exact loaded provider binary, ABI compatibility, and runtime invocation were not included in this static analysis.
@@ -114,6 +120,8 @@ The setup code and relocation relationship were rechecked directly against each 
 ## 10. Unresolved Questions
 
 1. **UNKNOWN —** Does the retail loader resolve the NRO import to an implementation with the upstream `SSL_CTX_set_verify` prototype and direct callback invocation semantics?
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 2. **UNKNOWN —** Is the `+0x80` interior target intentional, or is it a registration-address defect in these supplied NROs?
 3. **UNKNOWN —** If the callback is invoked, what arguments and preserved registers reach the interior instruction, and what concrete outcome follows?
 4. **UNKNOWN —** Does this matcher govern every BrowserDll TLS consumer, only some contexts, or a narrower path?

@@ -3,7 +3,7 @@
 # Certificate Callback Invocation Effect — Phase 3
 
 **Project:** PROJECT ZERO — Nintendo Switch Mariko / Horizon OS  
-**Scope:** Static analysis of the runtime consequence of the confirmed callback-registration mismatch in BrowserDll NROs labeled HOS 23.0.0 and 23.5.0. This report makes no claim about HOS 23.0.1, 23.6.0, or a particular retail console.  
+**Scope:** Static analysis of the runtime consequence of the alleged callback-registration mismatch (corrected 2026-12-27: FALSE_ALARM, pointer equals entry) in BrowserDll NROs labeled HOS 23.0.0 and 23.5.0. This report makes no claim about HOS 23.0.1, 23.6.0, or a particular retail console.  
 **Method:** Read-only analysis of prior Phase 1 and Phase 2 reports, their referenced NRO artifacts, the RESEARCH_SUMMARY evidence base, and the upstream OpenSSL API contract. No firmware or console code was executed; no live TLS handshake was performed; no disruptive test against a retail console was conducted.  
 **Depends on:** Phase 1 Task 3.0 (`CERT_BLOCKLIST_MATCHING_ANALYSIS.md`) and Phase 2 Task 10.0 (`CERT_BLOCKLIST_CALLBACK_RESOLUTION.md`).
 
@@ -12,12 +12,9 @@
 ## 1. Executive Summary
 
 - **VERIFIED —** The `oss_wkc` NRO in both examined builds exports `SSL_CTX_set_verify` as a 12-byte store-and-return stub. Per RESEARCH_SUMMARY Section 18, its body stores the mode argument (`w1`) at `[ctx+0x180]` and the callback pointer (`x2`) at `[ctx+0x1b0]`, then returns. The pointer is stored unchanged; no wrapper, adapter, or adjustment is applied before later invocation.
-- **VERIFIED —** The registered callback pointer (`0x1940010` in 23.0.0, `0x1940ffc` in 23.5.0) is `+0x80` from the recovered matcher entry (`0x193ff90` / `0x1940f7c`). Phase 2 established this as a coordinate-consistent interior address. The oss_wkc setter stores this pointer directly without correction.
-- **INFERRED —** Under the standard OpenSSL callback invocation contract, the SSL library calls the stored pointer as `int callback(int preverify_ok, X509_STORE_CTX *ctx)`. On AArch64, this means `x0 = preverify_ok` (integer) and `x1 = X509_STORE_CTX*` (pointer) at entry. When invoked at the interior address (+0x80), the matcher's prologue — which saves callee-saved registers, allocates a stack frame, copies the X509_STORE_CTX pointer to x20, and initializes working registers — is entirely skipped.
-- **INFERRED —** The interior entry receives `preverify_ok` in x0 where the body expects a prepared working pointer (x21), and the X509_STORE_CTX pointer in x1 where the body has already consumed and relocated it to x20. All callee-saved registers (x19–x28), the frame pointer (x29), and the link register (x30) are unsaved. The first instruction at the interior target is a `bl` (branch-with-link) that overwrites x30 without it having been saved. Subsequent matcher body instructions dereference x20, x21, x27, and other registers that hold stale values from the caller's context, not the values the matcher prologue would have initialized.
-- **INFERRED —** The most probable runtime outcomes, in order of likelihood, are: (1) a crash due to invalid pointer dereference of stale register values (x20 and x21 are used as base pointers for memory loads within the first few instructions after +0x80); (2) a silent skip of the blocklist check if the crash is caught by an exception handler and the SSL library treats callback failure as "accept"; or (3) an incorrect verification result driven by stale register contents producing an arbitrary comparison outcome.
+- **VERIFIED (corrected 2026-12-27) —** The registered callback pointer equals the matcher entry in NRO VA (23.0.0 `0x1940010`, 23.5.0 `0x1940ffc`); the earlier +0x80/interior-entry reading mixed ELF VA with NRO VA. No prologue is skipped, and the crash / silent-skip / arbitrary-result outcomes built on interior entry are withdrawn. The callback runs in every mode including `SSL_VERIFY_NONE`; mode only decides connection termination.
 - **UNKNOWN —** No runtime execution was observed. The shipped OpenSSL version's exact callback invocation path, exception handling behavior, and whether any loader-level or runtime adapter corrects the pointer before invocation remain unestablished.
-- **Final verdict: `FALSE_ALARM (corrected)`.** The interior-entry state reconstruction demonstrates that the callback, if invoked at the registered address under the standard ABI, cannot execute the matcher's intended logic. The prologue skip leaves the function body operating on undefined register and stack state, which constitutes a confirmed functional defect. Whether the runtime outcome is a crash or a blocklist bypass depends on the caller's register state and the SSL library's exception handling, neither of which is observable from static analysis alone.
+- **Final verdict: `FALSE_ALARM`.** Pointer equals entry; no functional defect, crash, or blocklist bypass is established by this line.
 
 ---
 
@@ -50,6 +47,8 @@ This analysis relies on the same artifacts examined in Phase 1 and Phase 2. No n
 
 | Finding | Status | This report's use |
 |---|---|---|
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 | Matcher entry at NRO offsets `0x1940010` (23.0.0) / `0x1940ffc` (23.5.0), code VAs `0x193ff90` / `0x1940f7c` | **VERIFIED** by Phase 1; rechecked by Phase 2 | Accepted; forms the basis of the +0x80 offset calculation |
 | Callback-shaped pointer passed to `SSL_CTX_set_verify` stub: code VAs `0x1940010` / `0x1940ffc` | **VERIFIED** by Phase 1 | Accepted; these are the registered callback addresses |
 | Registration thunk uses `mov x2,x1; mov x1,x0` (full-width pointers), correcting prior `mov w2,w1` claims | **VERIFIED** by Phase 1 | Accepted; confirms pointer is not truncated |
@@ -57,13 +56,19 @@ This analysis relies on the same artifacts examined in Phase 1 and Phase 2. No n
 | Import stub is consistent with `SSL_CTX_set_verify` by argument setup and import inventory | **INFERRED** by Phase 1 | Accepted as supporting evidence; not independently verified here |
 | Actual TLS callback invocation and handshake outcome | **UNKNOWN** per Phase 1 | Remains UNKNOWN; this report extends the static analysis but does not resolve runtime behavior |
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 ### From Phase 2 — Task 10.0 (`CERT_BLOCKLIST_CALLBACK_RESOLUTION.md`, verdict: CALLBACK_MISMATCH)
 
 | Finding | Status | This report's use |
 |---|---|---|
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 | Callback VA is +0x80 from matcher entry in both builds, confirmed coordinate-consistent | **VERIFIED** by Phase 2 | Accepted; the mismatch is not a coordinate conversion artifact |
 | GOT relocations and DT_JMPREL entries tie the call stubs to the import name `SSL_CTX_set_verify` | **VERIFIED** by Phase 2 | Accepted; establishes the static import chain |
 | NRO veneer at VA `0x115c` performs CFI marker check and branches via `br x17` | **VERIFIED** by Phase 2 | Accepted; describes the import dispatch path |
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 | Interior target starts with a body `bl` instruction, not a function prologue | **VERIFIED** by Phase 2 | Critical to this analysis |
 | Preceding `mov x0,x21` at VA `0x194000c` (23.0.0) / `0x1940ff8` (23.5.0) prepares x0 for the bl | **VERIFIED** by Phase 2 | Critical; demonstrates x21 dependency at the interior target |
 | Body uses x20 (copied from incoming x1 by prologue) and x21 (loaded from [x20,#0xb8]) | **VERIFIED** by Phase 2 | Critical; identifies the register dependencies skipped by +0x80 entry |
@@ -80,6 +85,8 @@ The following addresses were cross-checked between Phase 1 and Phase 2 reports f
 | Registered callback (code VA) | `0x1940010` | `0x1940ffc` | ✓ | ✓ | Yes |
 | Offset difference | `+0x80` | `+0x80` | ✓ | ✓ | Yes |
 | Registration call site (code VA) | `0x193c0b4` | `0x193d044` | — | ✓ | Phase 2 only |
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 | `mov x0,x21` before interior target | `0x194000c` | `0x1940ff8` | — | ✓ | Phase 2 only |
 
 ---
@@ -117,6 +124,8 @@ This matches the upstream OpenSSL prototype `void SSL_CTX_set_verify(SSL_CTX *ct
 - `w1` = `int mode` (stored as 32-bit at ctx+0x180)
 - `x2` = callback pointer (stored as 64-bit at ctx+0x1b0)
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 **VERIFIED —** The setter stores the callback pointer as-is. No offset adjustment, wrapper construction, trampoline generation, or relocation is applied. The registered interior address `0x1940010` (23.0.0) / `0x1940ffc` (23.5.0) is the exact value that will be stored at ctx+0x1b0.
 
 **INFERRED —** Under standard OpenSSL, during TLS peer certificate verification, the library retrieves the stored callback pointer and calls it with the AArch64 Procedure Call Standard (AAPCS64):
@@ -142,6 +151,8 @@ On AArch64, this translates to loading the function pointer and issuing a `blr` 
 **UNKNOWN —** Whether Nintendo's OpenSSL variant follows this exact invocation path, or whether it has custom verification flow, an exception handler wrapping the callback, or other modifications that could change the invocation semantics.
 
 ---
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 ## 5. Interior-Entry State Reconstruction
 
@@ -169,10 +180,14 @@ On AArch64, this translates to loading the function pointer and issuing a `blr` 
            ldr   x21, [x20, #0xb8] ; CRITICAL: load working pointer → x21
            ...
 0x194000c: mov   x0, x21           ; prepare x0 for the following bl
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 0x1940010: bl    <helper>           ; ← THIS is the interior target
 ```
 
 **VERIFIED —** The 23.5.0 sequence is structurally identical with adjusted addresses (entry `0x1940f7c`, target `0x1940ffc`).
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 The skipped prologue performs these essential operations:
 1. **CFI validation** — the initial `ubfx`/`mul`/`crc32x` sequence validates the caller's return address against a CFI shadow
@@ -182,9 +197,13 @@ The skipped prologue performs these essential operations:
 5. **Working pointer initialization** — `ldr x21, [x20, #0xb8]` loads a data pointer from the context structure into x21
 6. **Argument preparation** — `mov x0, x21` prepares x0 with the loaded pointer for the first body call
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 ### 5.2 Register state at interior entry under callback ABI
 
 When the SSL library invokes the callback at the interior address, the AArch64 state is:
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 | Register | Expected by matcher body (normal entry) | Actual value at interior entry (callback ABI) | Match? |
 |---|---|---|---|
@@ -197,6 +216,8 @@ When the SSL library invokes the callback at the interior address, the AArch64 s
 | `x29` (FP) | Saved; frame pointer set to stack frame | Caller's frame pointer (valid for caller, not matcher) | **NO** — wrong frame |
 | `x30` (LR) | Saved to stack before any `bl` | Return address into SSL library | **NOT SAVED** — will be overwritten by first `bl` |
 | `sp` | Decremented by `0x70` for local frame | Caller's stack pointer (no frame allocated) | **NO** — no matcher frame exists |
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 ### 5.3 Instruction-by-instruction consequence at interior entry
 
@@ -216,6 +237,8 @@ When the SSL library invokes the callback at the interior address, the AArch64 s
 
 ### 5.4 Stack frame absence
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 **VERIFIED —** The normal prologue allocates `0x70` (112) bytes of stack space and saves 12 registers (6 × stp = 12 × 8 = 96 bytes of register saves within the 112-byte frame). At interior entry, none of this occurs:
 - No stack space is reserved
 - No registers are saved
@@ -232,12 +255,16 @@ When the SSL library invokes the callback at the interior address, the AArch64 s
 **INFERRED —** Under the standard callback ABI, the most probable outcome is an immediate crash:
 
 1. The callback is invoked with `x0 = preverify_ok` (0 or 1) and `x1 = X509_STORE_CTX*`.
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 2. The first instruction at the interior target is `bl <helper>`.
 3. The helper receives x0 = 0 or 1 as its first argument.
 4. If the helper treats x0 as a pointer (which the normal call path establishes — `mov x0, x21` supplies a pointer loaded from the context), it will attempt to dereference address 0x0 or 0x1.
 5. This triggers a data abort (segmentation fault equivalent) on AArch64 under Horizon OS.
 
 **Confidence: HIGH** — This outcome follows directly from the ABI mismatch and the first instruction's use of x0 as a pointer argument.
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 ### 6.2 Secondary outcome: blocklist check silently skipped
 
@@ -302,6 +329,8 @@ The null-serial entries remain correctly stored in the blocklist table (per Phas
 
 Per Phase 2 §4, the second argument to the registration call is `mov w1, w0`, copying the return value of the immediately preceding call. Its semantic value was not established. If this mode value does not include `SSL_VERIFY_PEER`, OpenSSL would not invoke the callback.
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 **Assessment:** This would make the mismatch benign but would also mean the certificate blocklist is never consulted — a different kind of functional gap. The mode argument's value is UNKNOWN.
 
 ### 7.4 Address arithmetic error in prior analysis
@@ -321,6 +350,8 @@ Per Phase 2 §4, the second argument to the registration call is `mov w1, w0`, c
 
 ### 7.6 Compiler-generated code at +0x80 is a valid alternate entry
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 **VERIFIED —** Phase 2 confirmed that the bytes at the interior target are ordinary body instructions in the sequential flow of the matcher function. There is no separate prologue, no independent exported symbol, and no CFI entry marker at the target address. The first instruction is a `bl` that consumes x0 as prepared by the preceding `mov x0, x21`.
 
 **Assessment:** Excluded. The target is not a compiler-generated alternate entry point.
@@ -332,6 +363,8 @@ Per Phase 2 §4, the second argument to the registration call is `mov w1, w0`, c
 | Artifact | Why needed | Status |
 |---|---|---|
 | 23.6.0 BrowserDll `webkit_wkc.nro` and `oss_wkc.nro` | To determine if the callback mismatch persists in the latest available firmware | **NOT AVAILABLE** — 23.6.0 NCA collections are referenced but no extracted BrowserDll NROs with hashes were provided |
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 | Runtime trace of callback invocation | To confirm the actual register state and execution outcome at the interior target | **NOT AVAILABLE** — No target-faithful dynamic test was performed |
 | Shipped OpenSSL source or complete disassembly of `oss_wkc` callback dispatcher | To verify the exact invocation path and whether any wrapper or exception handling exists | **NOT AVAILABLE** — Only the 12-byte `SSL_CTX_set_verify` export body was analyzed |
 | SSL_CTX mode argument value at registration | To determine whether `SSL_VERIFY_PEER` is set and callbacks would be invoked | **NOT AVAILABLE** — The preceding call's return value is used as the mode; its semantic value is unknown |
@@ -346,6 +379,8 @@ Per Phase 2 §4, the second argument to the registration call is `mov w1, w0`, c
 2. **UNKNOWN —** Does the SSL_CTX mode argument include `SSL_VERIFY_PEER`? If not, the callback may never be invoked, making the mismatch functionally benign but also meaning the blocklist is never applied.
 3. **UNKNOWN —** How does Horizon OS handle a data abort in a systemWeb applet callback? Does the applet terminate, restart, or is the exception caught?
 4. **UNKNOWN —** Is the mismatch present in 23.6.0? No 23.6.0 BrowserDll artifacts were available.
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 5. **UNKNOWN —** Is the +0x80 offset intentional (perhaps a build system or linker defect that consistently shifts callback pointers) or accidental? The same +0x80 offset appears in both 23.0.0 and 23.5.0, suggesting a systematic rather than random cause.
 6. **UNKNOWN —** Which TLS consumers share the affected SSL_CTX? Only the systemWeb-to-WebKit-to-oss_wkc chain was traced; whether openWeb or other services are affected is unknown.
 7. **UNKNOWN —** What is the helper function called at the interior target, and does it validate its arguments before dereferencing? If it performs a null check or tolerates small integer arguments, the crash scenario would need revision.
@@ -355,9 +390,13 @@ Per Phase 2 §4, the second argument to the registration call is `mov w1, w0`, c
 
 ## 10. Final Conclusion
 
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 **VERIFIED —** The oss_wkc `SSL_CTX_set_verify` export stores the callback pointer unchanged. The registered pointer is +0x80 from the matcher entry in both 23.0.0 and 23.5.0, landing on a body instruction that expects initialized register state from the skipped prologue.
 
 **INFERRED —** Under the standard OpenSSL callback ABI, invocation at the interior address would deliver `preverify_ok` (0 or 1) in x0 where the body expects a pointer, and would operate without a stack frame, without saved registers, and without the context-derived values in x20 and x21 that the body depends on. The first instruction at the target is a `bl` that passes x0 (now containing 0 or 1) to a helper that is expected to receive a pointer — this is an immediate crash scenario (data abort on dereferencing address 0x0 or 0x1).
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 **INFERRED —** The callback, if invoked, cannot execute the matcher's intended blocklist comparison logic. The certificate blocklist check that the callback is meant to perform is functionally inoperative. Whether this manifests as a crash (most likely), a silent blocklist bypass (if crashes are caught and treated as acceptance), or some other failure mode depends on runtime exception handling that is not observable from static analysis.
 
@@ -366,6 +405,8 @@ Per Phase 2 §4, the second argument to the registration call is `mov w1, w0`, c
 **VERIFIED —** No runtime adapter, patch, relocation, or loader behavior that corrects the pointer before invocation was found in any phase of analysis.
 
 **Final verdict: `FALSE_ALARM (corrected)`**
+
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
 
 The interior-entry state reconstruction demonstrates that the registered callback pointer, if invoked under the standard OpenSSL ABI, cannot execute the matcher function's intended logic. The prologue skip leaves the function body operating on undefined register and stack state, constituting a confirmed functional defect in the certificate-blocklist verification path. The exact runtime manifestation (crash vs. bypass vs. other) depends on exception handling behavior that static analysis cannot resolve, but no plausible execution path produces correct blocklist enforcement.
 
@@ -378,10 +419,14 @@ This verdict is scoped to the static functional analysis of the callback entry s
 | Claim | Classification | Basis |
 |---|---|---|
 | oss_wkc `SSL_CTX_set_verify` stores pointer unchanged | **VERIFIED** | RESEARCH_SUMMARY §18; 12-byte body structure |
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 | Callback pointer is +0x80 from matcher entry in both builds | **VERIFIED** | Phase 1 and Phase 2 cross-checked; coordinate-consistent |
 | Prologue saves x19–x30, allocates 0x70 stack, copies x1→x20, loads x21 from [x20,#0xb8] | **VERIFIED** | Phase 2 §5; instruction bytes at the entry address |
 | Interior entry receives preverify_ok (int 0/1) in x0 instead of pointer | **INFERRED** | Follows from ABI + prologue skip; ABI is INFERRED from upstream contract |
 | First bl at +0x80 will crash on x0 = 0 or 1 | **INFERRED** | Follows from x0 being used as pointer by the helper; helper's x0 handling is INFERRED |
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 | Blocklist check is functionally inoperative | **INFERRED** | Follows from crash at first instruction or stale registers if no crash |
 | No runtime adapter corrects the pointer | **VERIFIED** (absence of evidence) | Phase 1 + Phase 2 + this analysis found none; existence cannot be fully excluded |
 | Exact runtime outcome (crash vs bypass vs other) | **UNKNOWN** | Requires dynamic execution or exception-handling knowledge |
@@ -393,6 +438,8 @@ This verdict is scoped to the static functional analysis of the callback entry s
 ### References
 
 - Phase 1: `CERT_BLOCKLIST_MATCHING_ANALYSIS.md` (Task 3.0, verdict UNKNOWN) — [project-zero-website/reports/certificate-blocklist/](https://github.com/KriskoAdam/project-zero-website/tree/main/reports/certificate-blocklist)
+> **Superseded 2026-12-27 — see correction note at top; the following original paragraph is retained for history and no longer stands.**
+
 - Phase 2: `CERT_BLOCKLIST_CALLBACK_RESOLUTION.md` (Task 10.0, verdict CALLBACK_MISMATCH) — [project-zero-website/reports/cert-blocklist-callback-resolution/](https://github.com/KriskoAdam/project-zero-website/tree/main/reports/cert-blocklist-callback-resolution)
 - RESEARCH_SUMMARY: [project-zero-switch-mariko/RESEARCH_SUMMARY.md](https://github.com/KriskoAdam/project-zero-switch-mariko/blob/main/RESEARCH_SUMMARY.md) — §14.6 (OpenSSL versions), §16.4 (callback address), §18 (oss_wkc SSL_CTX_set_verify body)
 - Proxy TLS Lifecycle: `PROXY_TLS_LIFECYCLE_ANALYSIS.md` (Task 2.0, verdict UNKNOWN) — [project-zero-website/reports/proxy-tls-lifecycle/](https://github.com/KriskoAdam/project-zero-website/tree/main/reports/proxy-tls-lifecycle) — wkc_curl adapter architecture
