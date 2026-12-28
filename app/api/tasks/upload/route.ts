@@ -279,6 +279,79 @@ async function commitFiles(
   throw new Error('GitHub ref update conflict');
 }
 
+
+/** Latest submission folder for a task (reports/<id> or _vN), or null. */
+async function latestSubmissionFolder(taskId: string): Promise<string | null> {
+  const { status, data } = await githubJson<{ name: string; type: string }[]>(
+    `/repos/${GITHUB_REPO}/contents/reports?ref=${encodeURIComponent(GITHUB_BRANCH)}`,
+  );
+  if (status !== 200 || !Array.isArray(data)) throw new Error(`GitHub ${status}`);
+  let best: string | null = null;
+  let bestVersion = 0;
+  for (const entry of data) {
+    if (entry.type !== 'dir') continue;
+    const match = entry.name.match(new RegExp(`^${taskId}(?:_v(\\d+))?$`));
+    if (!match) continue;
+    const version = match[1] ? Number(match[1]) : 1;
+    if (version > bestVersion) { bestVersion = version; best = `reports/${entry.name}`; }
+  }
+  return best;
+}
+
+/** True when an upload commit for this folder names this Discord user. */
+async function folderUploadedBy(folder: string, name: string): Promise<boolean> {
+  const { status, data } = await githubJson<{ commit?: { message?: string } }[]>(
+    `/repos/${GITHUB_REPO}/commits?path=${encodeURIComponent(folder)}&sha=${encodeURIComponent(GITHUB_BRANCH)}&per_page=20`,
+  );
+  if (status !== 200 || !Array.isArray(data)) throw new Error(`GitHub ${status}`);
+  const needle = `by ${name.toLowerCase()} (discord)`;
+  return data.some((c) => (c.commit?.message ?? '').toLowerCase().includes(needle));
+}
+
+/** Delete every file under folder in one commit (Git Trees, sha: null). */
+async function deleteFolder(folder: string, message: string): Promise<number> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const ref = await githubJson<{ object?: { sha?: string } }>(
+      `/repos/${GITHUB_REPO}/git/ref/heads/${encodeURIComponent(GITHUB_BRANCH)}`,
+    );
+    const headSha = ref.data?.object?.sha;
+    if (ref.status !== 200 || !headSha) throw new Error(`GitHub ${ref.status}`);
+    const head = await githubJson<{ tree?: { sha?: string } }>(
+      `/repos/${GITHUB_REPO}/git/commits/${headSha}`,
+    );
+    const baseTree = head.data?.tree?.sha;
+    if (head.status !== 200 || !baseTree) throw new Error(`GitHub ${head.status}`);
+    const listing = await githubJson<{ tree?: { path: string; type: string }[]; truncated?: boolean }>(
+      `/repos/${GITHUB_REPO}/git/trees/${baseTree}?recursive=1`,
+    );
+    if (listing.status !== 200 || !listing.data?.tree || listing.data.truncated) {
+      throw new Error(`GitHub ${listing.status}`);
+    }
+    const paths = listing.data.tree
+      .filter((e) => e.type === 'blob' && e.path.startsWith(`${folder}/`))
+      .map((e) => e.path);
+    if (paths.length === 0) return 0;
+    const tree = await githubJson<{ sha?: string }>(
+      `/repos/${GITHUB_REPO}/git/trees`,
+      { method: 'POST', body: JSON.stringify({ base_tree: baseTree,
+        tree: paths.map((path) => ({ path, mode: '100644', type: 'blob', sha: null })) }) },
+    );
+    if (tree.status !== 201 || !tree.data?.sha) throw new Error(`GitHub ${tree.status}`);
+    const commit = await githubJson<{ sha?: string }>(
+      `/repos/${GITHUB_REPO}/git/commits`,
+      { method: 'POST', body: JSON.stringify({ message, tree: tree.data.sha, parents: [headSha] }) },
+    );
+    if (commit.status !== 201 || !commit.data?.sha) throw new Error(`GitHub ${commit.status}`);
+    const update = await githubJson(
+      `/repos/${GITHUB_REPO}/git/refs/heads/${encodeURIComponent(GITHUB_BRANCH)}`,
+      { method: 'PATCH', body: JSON.stringify({ sha: commit.data.sha, force: false }) },
+    );
+    if (update.status === 200) return paths.length;
+    if (update.status !== 422) throw new Error(`GitHub ${update.status}`);
+  }
+  throw new Error('GitHub ref update conflict');
+}
+
 export async function GET() {
   const submissions: Record<string, Submission> = {};
   if (kvConfigured) {
@@ -429,6 +502,68 @@ export async function POST(request: Request) {
       }
     }
     return NextResponse.json({ ok: true, ...submission });
+  } catch {
+    return NextResponse.json({ error: 'github_error' }, { status: 502 });
+  }
+}
+
+/**
+ * Delete own uploaded report files + reset the submission.
+ * Body: { taskId, name } where name is the Discord username used
+ * for the upload. Ownership is checked against the KV submission
+ * when present, otherwise against the upload commit message (so
+ * files can still be removed after an admin reset the submission).
+ * Only reports/<task-id>[_vN]/ is ever touched; the claim stays.
+ */
+export async function DELETE(request: Request) {
+  if (!GITHUB_TOKEN) {
+    return NextResponse.json({ error: 'not_configured' }, { status: 501 });
+  }
+  let body: { taskId?: unknown; name?: unknown };
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: 'bad_request' }, { status: 400 });
+  }
+  const taskId = String(body.taskId ?? '');
+  const name = String(body.name ?? '').trim().slice(0, 40);
+  const task = (await getTasks()).find((t) => t.id === taskId);
+  if (!task || !name) {
+    return NextResponse.json({ error: 'bad_request' }, { status: 400 });
+  }
+  try {
+    let folder: string | null = null;
+    let submission: Submission | null = null;
+    if (kvConfigured) {
+      try {
+        const raw = await kvHash(SUBMISSIONS_KEY);
+        if (raw[task.id]) submission = JSON.parse(raw[task.id]) as Submission;
+      } catch { /* fall back to commit-message check */ }
+    }
+    if (submission) {
+      if (submission.by.toLowerCase() !== name.toLowerCase()) {
+        return NextResponse.json({ error: 'not_owner' }, { status: 403 });
+      }
+      if (!new RegExp(`^reports/${task.id}(_v\\d+)?$`).test(submission.path)) {
+        return NextResponse.json({ error: 'bad_path' }, { status: 400 });
+      }
+      folder = submission.path;
+    } else {
+      folder = await latestSubmissionFolder(task.id);
+      if (!folder) {
+        return NextResponse.json({ error: 'no_submission' }, { status: 404 });
+      }
+      if (!(await folderUploadedBy(folder, name))) {
+        return NextResponse.json({ error: 'not_owner' }, { status: 403 });
+      }
+    }
+    const deleted = await deleteFolder(
+      folder,
+      `Delete report for Task ${task.number} (${task.title}) by ${name} (Discord)\n\n` +
+        'Removed via /tasks delete button; submission reset.',
+    );
+    if (kvConfigured && submission) {
+      try { await kv(['HDEL', SUBMISSIONS_KEY, task.id]); } catch { /* best-effort */ }
+    }
+    return NextResponse.json({ ok: true, path: folder, deleted });
   } catch {
     return NextResponse.json({ error: 'github_error' }, { status: 502 });
   }

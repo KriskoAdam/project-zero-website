@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ExternalLink,
   FolderUp,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ interface Props {
   labels: TaskUploadLabels;
   submission: TaskSubmission | null;
   onSubmitted: (submission: TaskSubmission) => void;
+  onDeleted: () => void;
 }
 
 interface PickedFile {
@@ -101,7 +103,7 @@ async function readEntry(
  * /api/tasks/upload; on success the task is marked completed for the
  * whole team and a thank-you message is shown.
  */
-export function TaskUpload({ taskId, labels, submission, onSubmitted }: Props) {
+export function TaskUpload({ taskId, labels, submission, onSubmitted, onDeleted }: Props) {
   const [name, setName] = useState('');
 
   useEffect(() => {
@@ -242,6 +244,40 @@ export function TaskUpload({ taskId, labels, submission, onSubmitted }: Props) {
     setBusy(false);
   }
 
+
+  async function deleteReport() {
+    const trimmed = name.trim();
+    if (!trimmed || busy) return;
+    if (submission && submission.by.toLowerCase() !== trimmed.toLowerCase()) {
+      setMessage({ kind: 'error', text: `Enter the Discord username that uploaded this report (${submission.by}) to delete it.` });
+      return;
+    }
+    if (!window.confirm('Delete your uploaded report files for this task from GitHub and reset the submission? This cannot be undone.')) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch('/api/tasks/upload', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ taskId, name: trimmed }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (res.ok && data.ok) {
+        onDeleted();
+        setMessage({ kind: 'ok', text: 'Your uploaded files were deleted and the submission was reset. You can upload again.' });
+      } else if (data.error === 'not_owner') {
+        setMessage({ kind: 'error', text: 'That Discord username did not upload the latest report for this task, so it was not deleted.' });
+      } else if (data.error === 'no_submission') {
+        setMessage({ kind: 'error', text: 'No uploaded report files found for this task.' });
+      } else {
+        setMessage({ kind: 'error', text: 'Delete failed. Please try again.' });
+      }
+    } catch {
+      setMessage({ kind: 'error', text: 'Delete failed. Please try again.' });
+    }
+    setBusy(false);
+  }
+
   return (
     <div className="task-upload">
       <span className="task-upload-title">
@@ -332,6 +368,15 @@ export function TaskUpload({ taskId, labels, submission, onSubmitted }: Props) {
           aria-label={labels.yourName}
           maxLength={40}
         />
+        <button
+          type="button"
+          className="task-upload-delete"
+          onClick={deleteReport}
+          disabled={busy || !name.trim()}
+          title="Delete my uploaded report files for this task"
+        >
+          <Trash2 size={14} /> Delete my files
+        </button>
         <button
           type="button"
           onClick={submit}

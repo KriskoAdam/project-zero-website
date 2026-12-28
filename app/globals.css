@@ -1217,6 +1217,10 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   background: color-mix(in srgb, var(--task-color) 18%, transparent); color: #ffffff;
 }
 .task-upload-actions > button:disabled { opacity: 0.45; cursor: default; }
+.task-upload-actions > button.task-upload-delete {
+  border-color: rgba(255, 143, 163, 0.55);
+  background: rgba(255, 80, 110, 0.12); color: #ffb3c1;
+}
 .task-upload-hint { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 .task-upload-message { font-weight: 600; line-height: 1.45; }
 .task-upload-message.is-ok { color: #3ddc97; }

@@ -131,6 +131,7 @@ export function TaskCard({ task, locale, ui }: Props) {
         taskId={task.id}
         submission={submission}
         onSubmitted={setSubmission}
+        onDeleted={() => setSubmission(null)}
         labels={{
           yourName: ui.yourName,
           uploadTitle: ui.uploadTitle,
