@@ -13,7 +13,9 @@ import {
  *
  * lib/tasks.ts is the seed (Phase 7 tasks 1.0-7.0; on
  * 2026-12-28 Task 1.0 was replaced with a new bsdsocket task
- * for Valtranx, all other current tasks unchanged). The admin panel (/admin)
+ * for Valtranx and Task 7.0 was replaced with an fsp-srv
+audit (WC-01 only in Discord #tests-and-results); other
+ * tasks unchanged). The admin panel (/admin)
  * edits a copy stored in KV under pz:tasks-data; /tasks reads
  * that copy, so changes apply immediately in all languages
  * without a redeploy. When KV has no copy (or KV is not
@@ -21,16 +23,17 @@ import {
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 11, tasks: [...] }. A version-10 copy is migrated
- * on read by replacing only Task 1.0
- * (settings-unchecked-value-use) with the new bsdsocket seed
- * task for Valtranx; every other task is kept exactly as
- * stored in KV, including its status and reviewed flag.
+ * { version: 12, tasks: [...] }. A version-10 or version-11
+ * copy is migrated on read by replacing Task 1.0 with the new
+ * bsdsocket seed task for Valtranx and Task 7.0
+ * (wc01-shutdown-open-console) with the new fsp-srv seed
+ * task; every other task is kept exactly as stored in KV,
+ * including its status and reviewed flag.
  * Older copies (legacy bare array or version <= 9) use the
  * Phase 7 migration below. Claims and submissions are
  * untouched; the new task id has no claim, so it starts Free.
  * The next admin save persists the migrated list in the
- * version-11 format, after which deletions are respected
+ * version-12 format, after which deletions are respected
  * exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -162,7 +165,7 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
  * listed.
  */
 const OLD_TASK_IDS = new Set([
-  'settings-unchecked-value-use','settings-value-range-internal','i18n-internal-codec-function','ipc-csrng-dispatch','ipc-nifm-client-comparison','ipc-ldn-handler-input-audit',
+  'wc01-shutdown-open-console','settings-unchecked-value-use','settings-value-range-internal','i18n-internal-codec-function','ipc-csrng-dispatch','ipc-nifm-client-comparison','ipc-ldn-handler-input-audit',
   'i18n-codec-proof-recheck','ipc-bsdsocket-dispatch','ipc-nifm-dispatch','ipc-ldn-dispatch','ipc-settings-dispatch','wc01-shutdown-phase','artifact-package2-kip1-extract',
   'cert-callback-mode-sweep','wc01-console-probe-completion','ipc-server-dispatch-decode','peer-wkc-pasteboard-null-dispatch','nfc-debug-dispatch-audit','i18n-codec-footprint-sweep','artifact-acquisition-236',
   'dhcp-vulnerability',
@@ -203,7 +206,7 @@ const PHASE7_TASK_IDS = new Set([
   'csrng-handler-output-audit',
   'nifm-client-artifact-acquisition',
   'lp2p-remaining-commands-wireless',
-  'wc01-shutdown-open-console',
+  'fsp-srv-three-path-handler-audit',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -220,10 +223,10 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 11
+            return record.version === 12
               ? parsed
-              : record.version === 10
-                ? replaceTask1ForValtranx(parsed)
+              : record.version === 10 || record.version === 11
+                ? replaceTasks1And7(parsed)
                 : migrateToPhase7(parsed);
           }
         }
@@ -250,22 +253,36 @@ function migrateToPhase7(tasks: ResearchTask[]): ResearchTask[] {
     .map((seed) => kept.get(seed.id) ?? seed);
 }
 
-/** Version 10 -> 11: replace only Task 1.0 with the new bsdsocket
- * seed task; keep every other KV task exactly as stored. */
-function replaceTask1ForValtranx(tasks: ResearchTask[]): ResearchTask[] {
-  const seed = researchTasks.find(
+/** Version 10/11 -> 12: replace Task 1.0 (new bsdsocket task for
+ * Valtranx) and Task 7.0 (new fsp-srv audit; WC-01 testing now
+ * lives only in Discord #tests-and-results). Every other KV task
+ * is kept exactly as stored. New task ids have no claims. */
+function replaceTasks1And7(tasks: ResearchTask[]): ResearchTask[] {
+  const seed1 = researchTasks.find(
     (t) => t.id === 'bsdsocket-three-handler-input-audit',
   );
-  if (!seed) return tasks;
-  let replaced = false;
+  const seed7 = researchTasks.find(
+    (t) => t.id === 'fsp-srv-three-path-handler-audit',
+  );
+  let replaced1 = false;
+  let replaced7 = false;
   const out = tasks.map((t) => {
-    if (t.id === 'settings-unchecked-value-use' || t.number === '1.0') {
-      replaced = true;
-      return ensurePromptOutput(seed);
+    if (
+      seed1 &&
+      (t.id === 'settings-unchecked-value-use' || t.number === '1.0')
+    ) {
+      replaced1 = true;
+      return ensurePromptOutput(seed1);
+    }
+    if (seed7 && (t.id === 'wc01-shutdown-open-console' || t.number === '7.0')) {
+      replaced7 = true;
+      return ensurePromptOutput(seed7);
     }
     return t;
   });
-  return replaced ? out : [ensurePromptOutput(seed), ...out];
+  if (seed1 && !replaced1) out.unshift(ensurePromptOutput(seed1));
+  if (seed7 && !replaced7) out.push(ensurePromptOutput(seed7));
+  return out;
 }
 
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
@@ -273,7 +290,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 11, tasks }),
+    JSON.stringify({ version: 12, tasks }),
   ]);
 }
 

@@ -9,8 +9,9 @@ import type { Locale } from '@/lib/content';
  *  the reset target in the admin panel.
  * ============================================================
  *  Phase 7 tasks 1.0-7.0. On 2026-12-28 Task 1.0 was replaced
- *  again with a new bsdsocket task for Valtranx; all other
- *  current tasks are unchanged.
+ *  again with a new bsdsocket task for Valtranx, and Task 7.0
+ *  was replaced with an fsp-srv audit (WC-01 testing now lives
+ *  only in Discord #tests-and-results); other tasks unchanged.
  *  Mark solved: status: 'active' -> 'done' (or 'in-progress').
  *  Claim: assignee: 'Name' (null = free); with KV connected,
  *  members claim/release on the page and everyone sees it.
@@ -139,23 +140,23 @@ export const researchTasks: ResearchTask[] = [
   },
 
   {
-    id: "wc01-shutdown-open-console", number: "7.0", icon: "lock", color: "#f472b6",
+    id: "fsp-srv-three-path-handler-audit", number: "7.0", icon: "ipc", color: "#f472b6",
     priority: "medium", status: 'active', assignee: null,
-    title: "WC-01 Shutdown Test on a Console Where the Page Opens", output: "WC01_SHUTDOWN_OPEN_CONSOLE.md",
-    prompt: "AI TASK 7.0 - WC-01 SHUTDOWN TEST ON A CONSOLE WHERE THE PAGE OPENS (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 6.0 was UNKNOWN: on 23.0.0 the browser never opened (update demanded, correctly cancelled). This task is only for a console owner whose probe page actually opens (probes survived on consoles listed as 23.6.0 and 23.5.0). Test only the shutdown moment.\nInputs: reports/wc01-shutdown-phase/WC01_SHUTDOWN_PHASE.md and reports/wc01-console-probe-completion/ in KriskoAdam/project-zero-website. NEVER update firmware for this task. If an update is demanded, stop, choose Cancel, and report that.\nSteps: 1) Note firmware (as listed) and model. 2) Open probe page, confirm it loaded (photo/log). 3) Close applet, record result. 4) Sleep and wake, record result. 5) HOME exit, record result. Attach all photos/logs. Say \"the probes survived\", do not claim WC-01 code was reached unless logs prove it.\nVerdict exactly one: SHUTDOWN_SURVIVED, CRASH_OBSERVED, UNKNOWN.",
+    title: "fsp-srv: Three Path Handler Input Audit", output: "FSP_SRV_THREE_PATH_HANDLER_AUDIT.md",
+    prompt: "AI TASK 7.0 - FSP-SRV: THREE PATH HANDLER INPUT AUDIT (NEW WEBSITE TASK)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a new website Task 7.0 replacing the old WC-01 website task; WC-01 console testing now lives only in Discord #tests-and-results and is NOT part of this task. All other current website tasks stay unchanged. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; the exact input path is given below. If that file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Ruben decoded fsp-srv dispatch: 135 accepted command IDs each bound to a handler, 1,165 rejected, plus fsp-pr/fsp-ldr {0,1,2}. Audit only THREE handlers, no more: from that table pick three fsp-srv handlers that take a client path, buffer or length, and name why you picked those three.\nInput: reports/ipc-fsp-srv-dispatch_v2/PHASE7_FSP_SRV_DISPATCH_DECODE.md in KriskoAdam/project-zero-website, plus the exact FS.kip1 artifact named in that report (state name, size, SHA-256 and firmware; if the binary is unavailable, stop at UNKNOWN and list exactly what is missing).\nSteps: 1) For each of the 3 handlers: command ID, service name, handler address. 2) List every client-controlled field (path, buffer, length, offset, flags) and every check on it, with instruction addresses; separate client-data checks from reply-buffer checks. 3) Trace path handling: length limit, termination, normalization or rejection of '..' and absolute paths, with evidence or UNKNOWN. 4) State retail caller reachability evidence or UNKNOWN. Do not claim a bug or jailbreak without the full chain.\nOUTPUT FILE (REQUIRED): Create the main report file named exactly FSP_SRV_THREE_PATH_HANDLER_AUDIT.md. Do not only answer in chat. Upload FSP_SRV_THREE_PATH_HANDLER_AUDIT.md together with all other generated files when you submit the task.\nVerdict exactly one: INPUT_CHECKS_VERIFIED, PARTIAL, CHECK_MISSING, UNKNOWN.",
     text: {
-      en: { description: "Shutdown test only where the probe page opens. Never update firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      sk: { description: "Shutdown test len tam, kde sa stránka otvorí. Nikdy neaktualizuj firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      es: { description: "Prueba de cierre solo donde la página abre. Nunca actualices el firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      de: { description: "Shutdown-Test nur, wo die Seite öffnet. Firmware nie aktualisieren.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      fr: { description: "Test de fermeture uniquement où la page s’ouvre. Ne jamais mettre à jour.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      pt: { description: "Teste de fecho apenas onde a página abre. Nunca atualizar firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      ja: { description: "ページが開く本体でのみ終了テスト。ファームウェアは更新しない。", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] }
+      en: { description: "Audit only three fsp-srv handlers that take client paths or buffers.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Path handling traced", "Reachability or UNKNOWN"] },
+      sk: { description: "Skontroluj len tri fsp-srv handlery s klientskými cestami alebo buffermi.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Path handling traced", "Reachability or UNKNOWN"] },
+      es: { description: "Audita solo tres handlers fsp-srv con rutas o buffers del cliente.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Path handling traced", "Reachability or UNKNOWN"] },
+      de: { description: "Nur drei fsp-srv-Handler mit Client-Pfaden oder Buffern prüfen.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Path handling traced", "Reachability or UNKNOWN"] },
+      fr: { description: "Auditer seulement trois handlers fsp-srv avec chemins ou buffers client.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Path handling traced", "Reachability or UNKNOWN"] },
+      pt: { description: "Auditar apenas três handlers fsp-srv com caminhos ou buffers do cliente.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Path handling traced", "Reachability or UNKNOWN"] },
+      ja: { description: "クライアントのパスやバッファを受けるfsp-srv handlerを3つだけ監査する。", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Path handling traced", "Reachability or UNKNOWN"] },
     },
   }
 ];
 
-export const noteEn = "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.";
+export const noteEn = "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.";
 
 export interface TasksUi {
   nav: string; heading: string; subheading: string; phase: string;
@@ -212,9 +213,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Common Requirements for All Tasks",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
+    note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   sk: {
     nav: "Úlohy",
@@ -257,7 +258,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Poznámka",
     note: "Tieto úlohy bežia paralelne s WC-01, ktorá zostáva samostatným vyšetrovaním s vysokou prioritou (XPath virtual dispatch).",
     metaTitle: "Výskumné úlohy — PROJECT ZERO | Bezpečnostný výskum Nintendo Switch Mariko",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   es: {
     nav: "Tareas",
@@ -298,9 +299,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comunes para todas las tareas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
+    note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   de: {
     nav: "Aufgaben",
@@ -341,9 +342,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Gemeinsame Anforderungen für alle Aufgaben",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Hinweis",
-    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
+    note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   fr: {
     nav: "Tâches",
@@ -384,9 +385,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Exigences communes à toutes les tâches",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
+    note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   pt: {
     nav: "Tarefas",
@@ -427,9 +428,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comuns a todas as tarefas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
+    note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   ja: {
     nav: "タスク",
@@ -470,8 +471,8 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "全タスク共通要件",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "注記",
-    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
+    note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
 };
