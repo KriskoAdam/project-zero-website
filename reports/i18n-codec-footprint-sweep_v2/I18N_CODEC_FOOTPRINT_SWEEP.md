@@ -17,7 +17,7 @@ This Phase 5 report completes the I18N codec state footprint sweep across all co
 - The WebKit caller sequence (Begin/encode/decode/End) allows web content to select stateful codecs for encoding. A size-only encode pass advances state counters (state+0x60, state+0x68), which affects subsequent output-pass behavior.
 - The residual scoping limit from Phase 4 (that "other codec ids 0x00..0x29 were not exhaustively traced") is resolved.
 
-**Final verdict: ALL_CODECS_COHERENT**
+**Final verdict: NOT_PROVEN (was ALL_CODECS_COHERENT, corrected)**
 
 ---
 
@@ -248,7 +248,7 @@ Calling `wkcI18NEncodePeer` with null output (sizing pass) advances state counte
 
 ## Final Conclusion
 
-**Verdict: ALL_CODECS_COHERENT**
+**Verdict: NOT_PROVEN (corrected)**
 
 **Reasoning:**
 
@@ -263,4 +263,4 @@ Calling `wkcI18NEncodePeer` with null output (sizing pass) advances state counte
 
 The residual scoping limit from Phase 4 is resolved: all codec ids 0x00..0x29 are proven coherent within their defined state footprints.
 
-<final_conclusion>ALL_CODECS_COHERENT</final_conclusion>
+<final_conclusion>NOT_PROVEN</final_conclusion>
