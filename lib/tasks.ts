@@ -8,9 +8,9 @@ import type { Locale } from '@/lib/content';
  *  and apply immediately. This file is the seed / fallback and
  *  the reset target in the admin panel.
  * ============================================================
- *  Phase 7 tasks 1.0-7.0. Tasks 1, 2, 4, 5 and 6 were done and
- *  reviewed 2026-12-28 and replaced with new tasks in the same
- *  slots; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged.
+ *  Phase 7 tasks 1.0-7.0. On 2026-12-28 Task 1.0 was replaced
+ *  again with a new bsdsocket task for Valtranx; all other
+ *  current tasks are unchanged.
  *  Mark solved: status: 'active' -> 'done' (or 'in-progress').
  *  Claim: assignee: 'Name' (null = free); with KV connected,
  *  members claim/release on the page and everyone sees it.
@@ -47,18 +47,18 @@ export interface ResearchTask {
 
 export const researchTasks: ResearchTask[] = [
   {
-    id: "settings-unchecked-value-use", number: "1.0", icon: "ipc", color: "#f472b6",
-    priority: "high", status: 'active', assignee: null,
-    title: "Settings Unchecked Values: Storage and Downstream Use", output: "SETTINGS_UNCHECKED_VALUE_USE.md",
-    prompt: "AI TASK 1.0 - SETTINGS UNCHECKED VALUES: STORAGE AND DOWNSTREAM USE (PHASE 7 REPLACEMENT)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 7 Tasks 1, 2, 4, 5 and 6 are done and reviewed; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged and still active. This is a new replacement task in the same slot. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 7 Task 1.0 verdict VALUE_NOT_CHECKED on all 3 paths, with no value-derived index found. Question: where are those unchecked values stored, who reads them later, and can an out-of-range value reach an index, size, enum switch or privileged action downstream?\nInputs: reports/settings-value-range-internal/SETTINGS_VALUE_RANGE_INTERNAL.md and reports/ipc-settings-dispatch/IPC_SETTINGS_DISPATCH.md in KriskoAdam/project-zero-website, and the exact settings binary named there.\nSteps: 1) For each of the 3 unchecked values, trace storage (field offset/address) and every reader you can prove. 2) Per reader, list comparisons, switches, indexing and size use with instruction addresses. 3) State who can call the setter (service name and any retail caller evidence) or UNKNOWN. 4) Separate a harmless stored value from a reachable unsafe use; do not claim a bug without the full chain.\nVerdict exactly one: DOWNSTREAM_GUARDED, UNSAFE_USE_FOUND, UNKNOWN.",
+    id: "bsdsocket-three-handler-input-audit", number: "1.0", icon: "network", color: "#38c8f0",
+    priority: "medium", status: 'active', assignee: null,
+    title: "bsdsocket: Three Handler Input Audit", output: "BSDSOCKET_THREE_HANDLER_INPUT_AUDIT.md",
+    prompt: "AI TASK 1.0 - BSDSOCKET: THREE HANDLER INPUT AUDIT (NEW TASK FOR VALTRANX)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a new Task 1.0 replacing the previous settings task in the same slot; all other current tasks stay unchanged. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; the exact input path is given below. If that file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 decoded bsdsocket dispatch (9 ProcessMessage functions, 114 handlers, no defect found), but the handlers themselves were not input-audited. Audit only THREE handlers, no more: from the dispatch table pick three handlers that take a client buffer, length, address or socket option, and name why you picked those three.\nInput: reports/ipc-bsdsocket-dispatch/IPC_BSDSOCKET_DISPATCH_DECODE.md in KriskoAdam/project-zero-website, plus the exact bsdsocket binary named in that report (state name, size, SHA-256 and firmware; if the binary is unavailable, stop at UNKNOWN and list exactly what is missing).\nSteps: 1) For each of the 3 handlers: command ID, service name, handler address. 2) List every client-controlled field (buffer, length, offset, option, address) and every check on it, with instruction addresses; separate client-data checks from reply-buffer checks. 3) Trace where each length/offset is used (copy, allocation, index) and whether the check happens before that use. 4) State retail caller reachability evidence or UNKNOWN. Do not claim a bug or jailbreak without the full chain.\nOUTPUT FILE (REQUIRED): Create the main report file named exactly BSDSOCKET_THREE_HANDLER_INPUT_AUDIT.md. Do not only answer in chat. Upload BSDSOCKET_THREE_HANDLER_INPUT_AUDIT.md together with all other generated files when you submit the task.\nVerdict exactly one: INPUT_CHECKS_VERIFIED, PARTIAL, CHECK_MISSING, UNKNOWN.",
     text: {
-      en: { description: "Trace unchecked settings values to storage and downstream readers.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
-      sk: { description: "Sleduj nekontrolované hodnoty settings do úložiska a k čitateľom.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
-      es: { description: "Sigue los valores settings sin validar hasta su uso posterior.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
-      de: { description: "Ungeprüfte Settings-Werte bis zu späteren Lesern verfolgen.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
-      fr: { description: "Suivre les valeurs settings non vérifiées jusqu’à leur usage.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
-      pt: { description: "Seguir valores settings não verificados até ao uso posterior.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
-      ja: { description: "未検証のsettings値の保存先と後段の利用を追跡する。", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] }
+      en: { description: "Audit only three bsdsocket handlers that take client buffers or options.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Length/offset use traced", "Reachability or UNKNOWN"] },
+      sk: { description: "Skontroluj len tri bsdsocket handlery s klientskými buffermi alebo voľbami.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Length/offset use traced", "Reachability or UNKNOWN"] },
+      es: { description: "Audita solo tres handlers bsdsocket con buffers u opciones del cliente.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Length/offset use traced", "Reachability or UNKNOWN"] },
+      de: { description: "Nur drei bsdsocket-Handler mit Client-Buffern oder Optionen prüfen.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Length/offset use traced", "Reachability or UNKNOWN"] },
+      fr: { description: "Auditer seulement trois handlers bsdsocket avec buffers ou options client.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Length/offset use traced", "Reachability or UNKNOWN"] },
+      pt: { description: "Auditar apenas três handlers bsdsocket com buffers ou opções do cliente.", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Length/offset use traced", "Reachability or UNKNOWN"] },
+      ja: { description: "クライアントのバッファやオプションを受けるbsdsocket handlerを3つだけ監査する。", checklist: ["3 handlers named with command IDs", "Client fields and checks listed", "Length/offset use traced", "Reachability or UNKNOWN"] },
     },
   },
   {
@@ -214,7 +214,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Note",
     note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   sk: {
     nav: "Úlohy",
@@ -257,7 +257,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Poznámka",
     note: "Tieto úlohy bežia paralelne s WC-01, ktorá zostáva samostatným vyšetrovaním s vysokou prioritou (XPath virtual dispatch).",
     metaTitle: "Výskumné úlohy — PROJECT ZERO | Bezpečnostný výskum Nintendo Switch Mariko",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   es: {
     nav: "Tareas",
@@ -300,7 +300,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Nota",
     note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   de: {
     nav: "Aufgaben",
@@ -343,7 +343,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Hinweis",
     note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   fr: {
     nav: "Tâches",
@@ -386,7 +386,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Note",
     note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   pt: {
     nav: "Tarefas",
@@ -429,7 +429,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Nota",
     note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   ja: {
     nav: "タスク",
@@ -472,6 +472,6 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "注記",
     note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
 };
