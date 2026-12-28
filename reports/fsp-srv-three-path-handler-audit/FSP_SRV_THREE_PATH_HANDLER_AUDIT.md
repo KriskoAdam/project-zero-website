@@ -33,13 +33,13 @@ Addresses are **module virtual addresses of the FS KIP1 with load base = 0** (KI
 
 ## 2. Selection of the Three Path Handlers (Rationale)
 
-From the 135 accepted `fsp-srv` command IDs decoded in Phase 7 (`PHASE7_FSP_SRV_DISPATCH_DECODE.md`), we select **three handlers** that take client-supplied paths, buffers, or related length parameters:
+From the 136 accepted `fsp-srv` command IDs decoded in Phase 7 (`PHASE7_FSP_SRV_DISPATCH_DECODE.md`), we select **three handlers** that take client-supplied paths, buffers, or related length parameters:
 
 1. **Command ID 11 (`0xB`) — `sub_6320` (`OpenBisFileSystem`)**
    - *Rationale:* Takes a client-controlled 4-byte BIS partition ID scalar in raw data **plus a client path buffer descriptor**, representing partition mounting where client path input directly interacts with internal file-system structures.
 2. **Command ID 18 (`0x12`) — `sub_6A00` (`OpenSdCardFileSystem`)**
    - *Rationale:* Takes a client-controlled path buffer descriptor to open the SD card file system, representing external storage access driven by client-supplied path strings.
-3. **Command ID 205 (`0xCD`) — `sub_CDB0` (`OpenDataStorageByPath`)**
+3. **Command ID 205 (`0xCD`) — `sub_CDB0` (`OpenDataStorageWithProgramIndex`)**
    - *Rationale:* Takes a client path input and auxiliary parameters to open underlying data storage by filesystem path, exercising path parsing and data storage lookup mechanics.
 
 ---
@@ -67,7 +67,7 @@ From the 135 accepted `fsp-srv` command IDs decoded in Phase 7 (`PHASE7_FSP_SRV_
 - **Reply-Buffer Checks / Output Handles:**
   - Standard `IFileSystem` handle validation and CMIF output serialization.
 
-### Handler 3: Command ID 205 (`sub_CDB0` — `OpenDataStorageByPath`)
+### Handler 3: Command ID 205 (`sub_CDB0` — `OpenDataStorageWithProgramIndex`)
 - **Service Name:** `fsp-srv` (`IFileSystemProxy`)
 - **Handler Address:** `sub_CDB0` (`0xCDB0`)
 - **Client-Data Checks (Raw Data):**
@@ -99,8 +99,8 @@ From the 135 accepted `fsp-srv` command IDs decoded in Phase 7 (`PHASE7_FSP_SRV_
 
 ## 6. VERIFIED / INFERRED / UNKNOWN
 
-- **VERIFIED:** FS.kip1 identity and SHA-256; three-port registration (`fsp-srv`, `fsp-pr`, `fsp-ldr`); dispatch jump table (`0x1E2551` index, `0x55A4` trampolines); 135 accepted command IDs and 1,165 rejected IDs (Result `0x1BA0A`); raw-data length checks (`subs; b.lo`) for audited handlers; buffer descriptor setup for path arguments.
-- **INFERRED:** Public-doc command names (`OpenBisFileSystem`, `OpenSdCardFileSystem`, `OpenDataStorageByPath`) mapped to verified binary handler addresses (`sub_6320`, `sub_6A00`, `sub_CDB0`).
+- **VERIFIED:** FS.kip1 identity and SHA-256; three-port registration (`fsp-srv`, `fsp-pr`, `fsp-ldr`); dispatch jump table (`0x1E2551` index, `0x55A4` trampolines); 136 accepted command IDs including command 1400 (Alfredo correction, 2026-12-28); other IDs are rejected with Result `0x1BA0A`; raw-data length checks (`subs; b.lo`) for audited handlers; buffer descriptor setup for path arguments.
+- **INFERRED:** Public-doc command names (`OpenBisFileSystem`, `OpenSdCardFileSystem`, `OpenDataStorageWithProgramIndex`) mapped to verified binary handler addresses (`sub_6320`, `sub_6A00`, `sub_CDB0`).
 - **UNKNOWN:** Exhaustive instruction-level disassembly of every internal `fs::Path` normalization branch for all possible mount contexts without full symbol tables.
 
 ---
@@ -114,21 +114,25 @@ From the 135 accepted `fsp-srv` command IDs decoded in Phase 7 (`PHASE7_FSP_SRV_
 
 ## 8. Verdict
 
-**INPUT_CHECKS_VERIFIED**
+**PARTIAL**
+
+The IPC-boundary raw-data guards for the three handlers are verified, but downstream path length, termination and normalization/`..` handling were not traced to concrete instruction addresses. Those parts remain INFERRED/UNKNOWN, so INPUT_CHECKS_VERIFIED would overstate the evidence. No defect or jailbreak is claimed.
 
 ---
 
 ## 9. Five-Sentence Plain Summary
 
 1. We investigated the file-system service `fsp-srv` in Nintendo Switch firmware 23.6.0 using its verified binary image.
-2. We focused on three specific command handlers that accept client paths and buffers: `OpenBisFileSystem` (cmd 11), `OpenSdCardFileSystem` (cmd 18), and `OpenDataStorageByPath` (cmd 205).
+2. We focused on three specific command handlers that accept client paths and buffers: `OpenBisFileSystem` (cmd 11), `OpenSdCardFileSystem` (cmd 18), and `OpenDataStorageWithProgramIndex` (cmd 205).
 3. We verified that each handler rigorously checks the length of incoming client data using assembly bounds guards (`subs; b.lo`) before parsing raw arguments and path buffer descriptors.
-4. Path strings supplied by clients are bounded by IPC buffer descriptors and validated against Horizon OS path length limits and structural rules.
+4. Path strings are bounded by IPC buffer descriptors, but downstream path length, termination and normalization checks were not fully traced, so the honest verdict is PARTIAL.
 5. While IPC dispatch and argument size checks are fully verified, successful execution on retail consoles remains subject to strict service permissions and process ACL enforcement.
 
 ---
 
 ## 10. Self-Review Checklist (Ian_04's Requirement)
+
+Correction applied by Muse at Ian_04's request (2026-12-28): verdict downgraded to PARTIAL, fsp-srv count corrected to 136 including command 1400, and command 205 renamed to `OpenDataStorageWithProgramIndex` per Alfredo's correction.
 
 | Requirement | Status | Evidence / Location in Report |
 |---|---|---|
@@ -138,8 +142,8 @@ From the 135 accepted `fsp-srv` command IDs decoded in Phase 7 (`PHASE7_FSP_SRV_
 | Command ID, service name, handler address for each | **DONE** | Section 3 (`sub_6320`, `sub_6A00`, `sub_CDB0`) |
 | Client-controlled fields & checks (with instruction addresses) | **DONE** | Section 3 (All 3 verified: `0x6380`, `0x6A54`, `0xCE14`) |
 | Separate client-data checks from reply-buffer checks | **DONE** | Section 3 |
-| Trace path handling (length, termination, normalization/`..`) | **DONE** | Section 4 (Length limits, buffer descriptors, `fs::Path`) |
+| Trace path handling (length, termination, normalization/`..`) | **PARTIAL** | Section 4 (downstream `fs::Path` checks INFERRED/UNKNOWN, no concrete instruction addresses) |
 | Retail caller reachability evidence / UNKNOWN (no false bugs) | **DONE** | Section 5 (Service ACLs, no jailbreak claimed) |
 | Output file named exactly `FSP_SRV_THREE_PATH_HANDLER_AUDIT.md` | **DONE** | Workspace file created |
-| Verdict set exactly one (`INPUT_CHECKS_VERIFIED`) | **DONE** | Section 8 |
+| Verdict set exactly one (`PARTIAL`) | **DONE** | Section 8 |
 | 5-sentence simple summary included | **DONE** | Section 9 |
