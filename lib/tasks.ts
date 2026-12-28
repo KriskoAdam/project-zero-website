@@ -8,9 +8,9 @@ import type { Locale } from '@/lib/content';
  *  and apply immediately. This file is the seed / fallback and
  *  the reset target in the admin panel.
  * ============================================================
- *  Phase 7 tasks 1.0-7.0, replacing the completed Phase 6 set
- *  (7/7 reviewed 2026-12-28, no jailbreak). Phase 7 tasks are
- *  smaller: one service, one question per task.
+ *  Phase 7 tasks 1.0-7.0. Tasks 1, 2, 4, 5 and 6 were done and
+ *  reviewed 2026-12-28 and replaced with new tasks in the same
+ *  slots; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged.
  *  Mark solved: status: 'active' -> 'done' (or 'in-progress').
  *  Claim: assignee: 'Name' (null = free); with KV connected,
  *  members claim/release on the page and everyone sees it.
@@ -47,35 +47,36 @@ export interface ResearchTask {
 
 export const researchTasks: ResearchTask[] = [
   {
-    id: "settings-value-range-internal", number: "1.0", icon: "ipc", color: "#f472b6",
+    id: "settings-unchecked-value-use", number: "1.0", icon: "ipc", color: "#f472b6",
     priority: "high", status: 'active', assignee: null,
-    title: "Settings Value Range: Internal Getter/Setter Check", output: "SETTINGS_VALUE_RANGE_INTERNAL.md",
-    prompt: "AI TASK 1.0 - SETTINGS VALUE RANGE: INTERNAL GETTER/SETTER CHECK (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 5.0 found settings IPC handlers check buffer bounds but pass setting values to internal getters/setters without range-checking the value at IPC level. Question: do the internal functions range-check the value, and what happens with an out-of-range value?\nInputs: reports/ipc-settings-dispatch/IPC_SETTINGS_DISPATCH.md in KriskoAdam/project-zero-website, and the exact settings binary named there (state name/size/SHA-256).\nSteps: 1) Take the 3 handlers audited in Phase 6 and follow each value into its internal getter/setter (vtable offset, target address). 2) For each, list every comparison/branch on the value with instruction addresses. 3) State the accepted range or UNKNOWN. 4) Check array indexing with the value: is the index bounded before use? Evidence per claim.\nVerdict exactly one: VALUE_RANGE_CHECKED, VALUE_NOT_CHECKED, UNKNOWN.",
+    title: "Settings Unchecked Values: Storage and Downstream Use", output: "SETTINGS_UNCHECKED_VALUE_USE.md",
+    prompt: "AI TASK 1.0 - SETTINGS UNCHECKED VALUES: STORAGE AND DOWNSTREAM USE (PHASE 7 REPLACEMENT)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 7 Tasks 1, 2, 4, 5 and 6 are done and reviewed; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged and still active. This is a new replacement task in the same slot. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 7 Task 1.0 verdict VALUE_NOT_CHECKED on all 3 paths, with no value-derived index found. Question: where are those unchecked values stored, who reads them later, and can an out-of-range value reach an index, size, enum switch or privileged action downstream?\nInputs: reports/settings-value-range-internal/SETTINGS_VALUE_RANGE_INTERNAL.md and reports/ipc-settings-dispatch/IPC_SETTINGS_DISPATCH.md in KriskoAdam/project-zero-website, and the exact settings binary named there.\nSteps: 1) For each of the 3 unchecked values, trace storage (field offset/address) and every reader you can prove. 2) Per reader, list comparisons, switches, indexing and size use with instruction addresses. 3) State who can call the setter (service name and any retail caller evidence) or UNKNOWN. 4) Separate a harmless stored value from a reachable unsafe use; do not claim a bug without the full chain.\nVerdict exactly one: DOWNSTREAM_GUARDED, UNSAFE_USE_FOUND, UNKNOWN.",
     text: {
-      en: { description: "Follow settings values into internal getters/setters: is the value range-checked there?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      sk: { description: "Sleduj hodnoty settings do interných funkcií: kontroluje sa tam rozsah?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      es: { description: "Sigue los valores de settings hasta las funciones internas: ¿se valida el rango?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      de: { description: "Settings-Werte in interne Funktionen verfolgen: wird der Bereich geprüft?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      fr: { description: "Suivre les valeurs settings dans les fonctions internes : la plage est-elle vérifiée ?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      pt: { description: "Seguir valores settings nas funções internas: o intervalo é verificado?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      ja: { description: "settings値を内部関数まで追跡し、範囲チェックがあるか確認する。", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] }
+      en: { description: "Trace unchecked settings values to storage and downstream readers.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
+      sk: { description: "Sleduj nekontrolované hodnoty settings do úložiska a k čitateľom.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
+      es: { description: "Sigue los valores settings sin validar hasta su uso posterior.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
+      de: { description: "Ungeprüfte Settings-Werte bis zu späteren Lesern verfolgen.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
+      fr: { description: "Suivre les valeurs settings non vérifiées jusqu’à leur usage.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
+      pt: { description: "Seguir valores settings não verificados até ao uso posterior.", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] },
+      ja: { description: "未検証のsettings値の保存先と後段の利用を追跡する。", checklist: ["3 values traced to storage", "Readers with addresses", "Caller reachability", "Unsafe use or UNKNOWN"] }
     },
   },
   {
-    id: "i18n-internal-codec-function", number: "2.0", icon: "i18n", color: "#a78bfa",
+    id: "i18n-codec-runtime-236-identity", number: "2.0", icon: "i18n", color: "#a78bfa",
     priority: "high", status: 'active', assignee: null,
-    title: "I18N Internal Codec Function 0x15c40 Per-Codec Audit", output: "I18N_INTERNAL_CODEC_FUNCTION.md",
-    prompt: "AI TASK 2.0 - I18N INTERNAL CODEC FUNCTION 0X15C40 PER-CODEC AUDIT (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 1.0 verdict NOT_PROVEN: save/restore copy looks structurally safe, but internal function 0x15c40 was not analysed per codec. Question: for each reachable codec id, does 0x15c40 stay inside the state buffer?\nInputs: reports/i18n-codec-proof-recheck/I18N_CODEC_PROOF_RECHECK.md and reports/i18n-codec-footprint-sweep_v2/I18N_CODEC_FOOTPRINT_SWEEP.md in KriskoAdam/project-zero-website, and the exact peer_wkc binary named there.\nSteps: 1) Decode 0x15c40 fully: frame, state pointer, every state offset read/written with addresses. 2) Per codec id reachable, give max state offset evidence or UNKNOWN. 3) Check length/offset arithmetic for overflow. 4) Compare against the 64-byte save/restore window from Phase 5/6.\nVerdict exactly one: ALL_CODECS_COHERENT_PROVEN, NOT_PROVEN, BUG_FOUND, UNKNOWN.",
+    title: "I18N Codec Runtime Selection and 23.6.0 Identity", output: "I18N_CODEC_RUNTIME_236_IDENTITY.md",
+    prompt: "AI TASK 2.0 - I18N CODEC RUNTIME SELECTION AND 23.6.0 IDENTITY (PHASE 7 REPLACEMENT)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 7 Tasks 1, 2, 4, 5 and 6 are done and reviewed; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged and still active. This is a new replacement task in the same slot. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 7 Task 2.0 proved ALL_CODECS_COHERENT_PROVEN only for the analysed 23.5.0 binary; only codec ID 0x21 held a state pointer, and runtime selection plus 23.6.0 identity stayed UNKNOWN. Question: is the 23.6.0 peer_wkc binary the same in the relevant functions, and which codec IDs can retail runtime actually select?\nInputs: reports/i18n-internal-codec-function/ (read the uploaded report there) and reports/i18n-codec-proof-recheck/I18N_CODEC_PROOF_RECHECK.md in KriskoAdam/project-zero-website; state exact artifact names, sizes and SHA-256 for both firmware versions, or name the missing artifact.\nSteps: 1) Compare function 0x15c40 (state your address convention; note NRO/ELF offset difference) and its callers between 23.5.0 and 23.6.0, instruction-level where possible. 2) Trace runtime codec selection: who supplies the codec ID, what values are reachable, with callsites. 3) Confirm or refute that only 0x21 holds state in 23.6.0. 4) If either binary is missing, stop at UNKNOWN and list exactly what is needed.\nVerdict exactly one: IDENTITY_AND_SELECTION_PROVEN, DIFFERENCE_FOUND, UNKNOWN.",
     text: {
-      en: { description: "Audit internal codec function 0x15c40 per codec id: max state offset evidence.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      sk: { description: "Audit internej funkcie 0x15c40 pre každý codec: dôkaz max offsetu.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      es: { description: "Audita la función interna 0x15c40 por códec: offset máximo con evidencia.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      de: { description: "Interne Funktion 0x15c40 je Codec prüfen: maximaler State-Offset mit Belegen.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      fr: { description: "Auditer la fonction interne 0x15c40 par codec : offset max avec preuves.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      pt: { description: "Auditar a função interna 0x15c40 por codec: offset máximo com evidência.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      ja: { description: "内部関数0x15c40をcodecごとに監査し、最大offsetの証拠を示す。", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] }
+      en: { description: "Verify 23.6.0 codec identity and which codec IDs runtime can select.", checklist: ["23.5.0 vs 23.6.0 compared", "Runtime selection traced", "0x21 state rechecked", "Missing artifacts named"] },
+      sk: { description: "Over identitu codecu v 23.6.0 a ktoré ID runtime vyberá.", checklist: ["23.5.0 vs 23.6.0 compared", "Runtime selection traced", "0x21 state rechecked", "Missing artifacts named"] },
+      es: { description: "Verifica la identidad 23.6.0 y los códecs seleccionables.", checklist: ["23.5.0 vs 23.6.0 compared", "Runtime selection traced", "0x21 state rechecked", "Missing artifacts named"] },
+      de: { description: "23.6.0-Identität und wählbare Codec-IDs prüfen.", checklist: ["23.5.0 vs 23.6.0 compared", "Runtime selection traced", "0x21 state rechecked", "Missing artifacts named"] },
+      fr: { description: "Vérifier l’identité 23.6.0 et les codecs sélectionnables.", checklist: ["23.5.0 vs 23.6.0 compared", "Runtime selection traced", "0x21 state rechecked", "Missing artifacts named"] },
+      pt: { description: "Verificar identidade 23.6.0 e codecs selecionáveis.", checklist: ["23.5.0 vs 23.6.0 compared", "Runtime selection traced", "0x21 state rechecked", "Missing artifacts named"] },
+      ja: { description: "23.6.0の同一性と選択可能なcodec IDを確認する。", checklist: ["23.5.0 vs 23.6.0 compared", "Runtime selection traced", "0x21 state rechecked", "Missing artifacts named"] }
     },
   },
+
   {
     id: "ipc-fsp-srv-dispatch", number: "3.0", icon: "ipc", color: "#38c8f0",
     priority: "medium", status: 'active', assignee: null,
@@ -92,50 +93,51 @@ export const researchTasks: ResearchTask[] = [
     },
   },
   {
-    id: "ipc-csrng-dispatch", number: "4.0", icon: "lock", color: "#34d399",
+    id: "csrng-handler-output-audit", number: "4.0", icon: "lock", color: "#34d399",
     priority: "medium", status: 'active', assignee: null,
-    title: "IPC One Service: csrng (spl.kip1) Dispatch Decode", output: "IPC_CSRNG_DISPATCH.md",
-    prompt: "AI TASK 4.0 - IPC ONE SERVICE: CSRNG (SPL.KIP1) DISPATCH DECODE (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: spl.kip1 was extracted in Phase 6 Task 7.0. Decode only csrng: bind its ProcessMessage functions to service names and list command ID to handler.\nInputs: reports/artifact-package2-kip1-extract/ARTIFACT_PACKAGE2_KIP1_EXTRACT.md in KriskoAdam/project-zero-website for the extraction chain and hashes; use the extracted spl.kip1 from that chain (state name/size/SHA-256).\nSteps: 1) Registration per service name with evidence. 2) Command ID to handler table. 3) Check 3 handlers for length/offset/handle checks, especially output buffer sizes. 4) Note any command returning randomness/key material sizes.\nVerdict exactly one: DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN.",
+    title: "csrng Command 0 Handler and Output Audit", output: "CSRNG_HANDLER_OUTPUT_AUDIT.md",
+    prompt: "AI TASK 4.0 - CSRNG COMMAND 0 HANDLER AND OUTPUT AUDIT (PHASE 7 REPLACEMENT)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 7 Tasks 1, 2, 4, 5 and 6 are done and reviewed; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged and still active. This is a new replacement task in the same slot. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 7 Task 4.0 decoded csrng: only command 0 exists, handler 0x1ef0, other IDs are rejected. Question: does that one handler check the client output buffer size correctly, and what exactly does it write?\nInputs: reports/ipc-csrng-dispatch_v2/IPC_CSRNG_DISPATCH.md in KriskoAdam/project-zero-website (use the latest version folder if a newer one exists) and the exact spl.kip1 artifact named there.\nSteps: 1) Decode handler 0x1ef0 fully (state address convention): inputs, size fields, every comparison with addresses. 2) Trace the output write: destination, length source, maximum bytes written. 3) Check error paths and the rejection of other command IDs. 4) List any retail caller evidence or UNKNOWN; do not invent key material claims.\nVerdict exactly one: OUTPUT_GUARDED, CHECK_MISSING, UNKNOWN.",
     text: {
-      en: { description: "Decode only csrng from spl.kip1: command ID to handler table.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      sk: { description: "Dekóduj len csrng zo spl.kip1: tabuľka command ID na handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      es: { description: "Decodifica solo csrng de spl.kip1: tabla comando a handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      de: { description: "Nur csrng aus spl.kip1 dekodieren: Command-ID zu Handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      fr: { description: "Décoder uniquement csrng de spl.kip1 : commande vers handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      pt: { description: "Decodificar apenas csrng do spl.kip1: comando para handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      ja: { description: "spl.kip1のcsrngのみを解読し、コマンドとhandlerの表を作る。", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] }
+      en: { description: "Audit the single csrng handler: output size checks and writes.", checklist: ["Handler fully decoded", "Size comparisons listed", "Write length traced", "Error paths checked"] },
+      sk: { description: "Audit jediného csrng handlera: kontroly veľkosti výstupu.", checklist: ["Handler fully decoded", "Size comparisons listed", "Write length traced", "Error paths checked"] },
+      es: { description: "Audita el único handler csrng: tamaño de salida.", checklist: ["Handler fully decoded", "Size comparisons listed", "Write length traced", "Error paths checked"] },
+      de: { description: "Den einzigen csrng-Handler und seine Ausgabe prüfen.", checklist: ["Handler fully decoded", "Size comparisons listed", "Write length traced", "Error paths checked"] },
+      fr: { description: "Auditer l’unique handler csrng et sa sortie.", checklist: ["Handler fully decoded", "Size comparisons listed", "Write length traced", "Error paths checked"] },
+      pt: { description: "Auditar o único handler csrng e a sua saída.", checklist: ["Handler fully decoded", "Size comparisons listed", "Write length traced", "Error paths checked"] },
+      ja: { description: "唯一のcsrng handlerと出力サイズを監査する。", checklist: ["Handler fully decoded", "Size comparisons listed", "Write length traced", "Error paths checked"] }
     },
   },
   {
-    id: "ipc-nifm-client-comparison", number: "5.0", icon: "network", color: "#38c8f0",
+    id: "nifm-client-artifact-acquisition", number: "5.0", icon: "network", color: "#38c8f0",
     priority: "medium", status: 'active', assignee: null,
-    title: "nifm Client vs Server Command Comparison", output: "IPC_NIFM_CLIENT_COMPARISON.md",
-    prompt: "AI TASK 5.0 - NIFM CLIENT VS SERVER COMMAND COMPARISON (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 3.0 decoded nifm server (98 commands) but client comparison was UNKNOWN: per-service client builders were not extracted. Question: which nifm commands do retail clients actually send, and do client/server command sets match?\nInputs: reports/ipc-nifm-dispatch/IPC_NIFM_DISPATCH.md in KriskoAdam/project-zero-website, plus the client artifacts named there or in reports/artifact-acquisition-236/ (state exact names/hashes; if a client binary is missing, say so).\nSteps: 1) Extract nifm client command builders from retail artifacts. 2) Table: command ID | client evidence | server handler. 3) List server commands with no retail client and client commands with no server handler. 4) Flag any mismatch with addresses.\nVerdict exactly one: CLIENT_SERVER_MATCH, MISMATCH_FOUND, UNKNOWN.",
+    title: "nifm Client Artifact Acquisition (systemWeb/openWeb)", output: "NIFM_CLIENT_ARTIFACT_ACQUISITION.md",
+    prompt: "AI TASK 5.0 - NIFM CLIENT ARTIFACT ACQUISITION (SYSTEMWEB/OPENWEB) (PHASE 7 REPLACEMENT)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 7 Tasks 1, 2, 4, 5 and 6 are done and reviewed; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged and still active. This is a new replacement task in the same slot. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 7 Task 5.0 verdict UNKNOWN because the 23.6.0 systemWeb/openWeb client binaries were missing and 0 nifm client builders were extracted. This task is only to locate and identify the right client artifacts, not to redo the comparison.\nInputs: reports/ipc-nifm-client-comparison/IPC_NIFM_CLIENT_COMPARISON.md and reports/artifact-acquisition-236/ in KriskoAdam/project-zero-website; read what was already searched so you do not repeat it blindly.\nSteps: 1) List every artifact source checked (exact paths/names) and what was found or missing. 2) For each candidate client binary: name, size, SHA-256, title/firmware origin, and evidence it contains nifm client code (service name strings or builder callsites with addresses). 3) Upload only hashes/manifests and analysis files, no copyrighted binaries. 4) State clearly whether the client-vs-server comparison can now be done, and by whom.\nVerdict exactly one: CLIENT_ARTIFACTS_FOUND, STILL_MISSING, UNKNOWN.",
     text: {
-      en: { description: "Compare nifm client commands with the decoded server table.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      sk: { description: "Porovnaj nifm klientské príkazy s dekódovanou serverovou tabuľkou.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      es: { description: "Compara los comandos cliente nifm con la tabla del servidor.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      de: { description: "nifm-Client-Kommandos mit der Server-Tabelle vergleichen.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      fr: { description: "Comparer les commandes client nifm avec la table serveur.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      pt: { description: "Comparar comandos cliente nifm com a tabela do servidor.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      ja: { description: "nifmクライアントのコマンドとサーバー表を比較する。", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] }
+      en: { description: "Locate the missing nifm client binaries and prove what they are.", checklist: ["Sources checked listed", "Hashes and origin given", "nifm evidence shown", "Next step stated"] },
+      sk: { description: "Nájdi chýbajúce nifm klientské binárky a dokáž ich pôvod.", checklist: ["Sources checked listed", "Hashes and origin given", "nifm evidence shown", "Next step stated"] },
+      es: { description: "Localiza los binarios cliente nifm que faltan.", checklist: ["Sources checked listed", "Hashes and origin given", "nifm evidence shown", "Next step stated"] },
+      de: { description: "Fehlende nifm-Client-Binaries finden und belegen.", checklist: ["Sources checked listed", "Hashes and origin given", "nifm evidence shown", "Next step stated"] },
+      fr: { description: "Localiser les binaires client nifm manquants.", checklist: ["Sources checked listed", "Hashes and origin given", "nifm evidence shown", "Next step stated"] },
+      pt: { description: "Localizar os binários cliente nifm em falta.", checklist: ["Sources checked listed", "Hashes and origin given", "nifm evidence shown", "Next step stated"] },
+      ja: { description: "不足しているnifmクライアントを探し、証拠を示す。", checklist: ["Sources checked listed", "Hashes and origin given", "nifm evidence shown", "Next step stated"] }
     },
   },
   {
-    id: "ipc-ldn-handler-input-audit", number: "6.0", icon: "network", color: "#fbbf24",
-    priority: "medium", status: 'active', assignee: null,
-    title: "ldn/lp2p Handler Input Audit (Network-Facing)", output: "IPC_LDN_HANDLER_INPUT_AUDIT.md",
-    prompt: "AI TASK 6.0 - LDN/LP2P HANDLER INPUT AUDIT (NETWORK-FACING) (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 4.0 decoded ldn/lp2p dispatch (13 ProcessMessage, 50 commands). Audit only the network-facing handlers: length, offset and count checks on data that can come from another console/network.\nInputs: reports/ipc-ldn-dispatch/IPC_LDN_DISPATCH.md in KriskoAdam/project-zero-website and the exact ldn binary named there. Background: DHCP one-byte over-read was NO_IMPACT (lp2p only) in Phase 4; do not revive it without new evidence.\nSteps: 1) Pick handlers reachable with network-supplied data, justify reachability. 2) Per handler: every length/offset/count check with instruction addresses. 3) Check copy destinations and sizes. 4) Separate VERIFIED checks from UNKNOWN.\nVerdict exactly one: INPUT_CHECKS_VERIFIED, CHECK_MISSING, UNKNOWN.",
+    id: "lp2p-remaining-commands-wireless", number: "6.0", icon: "network", color: "#fbbf24",
+    priority: "high", status: 'active', assignee: null,
+    title: "lp2p Remaining Commands and Wireless Packet Path", output: "LP2P_REMAINING_COMMANDS_WIRELESS.md",
+    prompt: "AI TASK 6.0 - LP2P REMAINING COMMANDS AND WIRELESS PACKET PATH (PHASE 7 REPLACEMENT)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 7 Tasks 1, 2, 4, 5 and 6 are done and reviewed; Tasks 3 (fsp-srv) and 7 (WC-01) are unchanged and still active. This is a new replacement task in the same slot. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Alfredo corrected Phase 7 Task 6.0: INPUT_CHECKS_VERIFIED was too strong. Only 11 of 28 lp2p commands were listed, several quoted checks were reply-buffer checks rather than client-data checks, and wireless packets were not covered, so the honest verdict is PARTIAL. This task finishes the missing part.\nInputs: reports/ipc-ldn-handler-input-audit/ (read the uploaded report there) and reports/ipc-ldn-dispatch/IPC_LDN_DISPATCH.md in KriskoAdam/project-zero-website, and the exact ldn binary named there.\nSteps: 1) List all 28 lp2p commands and mark the 17 not covered before. 2) For each, give handler address and separate client-data checks from reply-buffer checks, with instruction addresses. 3) Trace whether wireless/network packet data can reach these handlers, with evidence or UNKNOWN; do not call a handler network-facing without that chain. 4) Re-state the combined verdict honestly, including what remains UNKNOWN.\nVerdict exactly one: INPUT_CHECKS_VERIFIED, PARTIAL, CHECK_MISSING, UNKNOWN.",
     text: {
-      en: { description: "Audit network-facing ldn/lp2p handlers for input checks.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      sk: { description: "Audit sieťových ldn/lp2p handlerov: kontroly vstupov.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      es: { description: "Audita handlers ldn/lp2p de red: controles de entrada.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      de: { description: "Netzwerk-Handler von ldn/lp2p auf Eingabeprüfungen auditieren.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      fr: { description: "Auditer les handlers réseau ldn/lp2p : contrôles d’entrée.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      pt: { description: "Auditar handlers de rede ldn/lp2p: controlos de entrada.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      ja: { description: "ネットワーク向けldn/lp2p handlerの入力チェックを監査する。", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] }
+      en: { description: "Finish lp2p: remaining commands, client vs reply checks, wireless path.", checklist: ["All 28 commands listed", "17 missing covered", "Client vs reply checks split", "Wireless reachability proven or UNKNOWN"] },
+      sk: { description: "Dokonči lp2p: zvyšné príkazy a wireless cesta.", checklist: ["All 28 commands listed", "17 missing covered", "Client vs reply checks split", "Wireless reachability proven or UNKNOWN"] },
+      es: { description: "Completa lp2p: comandos restantes y ruta wireless.", checklist: ["All 28 commands listed", "17 missing covered", "Client vs reply checks split", "Wireless reachability proven or UNKNOWN"] },
+      de: { description: "lp2p vervollständigen: restliche Kommandos, Wireless-Pfad.", checklist: ["All 28 commands listed", "17 missing covered", "Client vs reply checks split", "Wireless reachability proven or UNKNOWN"] },
+      fr: { description: "Terminer lp2p : commandes restantes, chemin wireless.", checklist: ["All 28 commands listed", "17 missing covered", "Client vs reply checks split", "Wireless reachability proven or UNKNOWN"] },
+      pt: { description: "Completar lp2p: comandos restantes, caminho wireless.", checklist: ["All 28 commands listed", "17 missing covered", "Client vs reply checks split", "Wireless reachability proven or UNKNOWN"] },
+      ja: { description: "lp2pの残りコマンドと無線経路を完成させる。", checklist: ["All 28 commands listed", "17 missing covered", "Client vs reply checks split", "Wireless reachability proven or UNKNOWN"] }
     },
   },
+
   {
     id: "wc01-shutdown-open-console", number: "7.0", icon: "lock", color: "#f472b6",
     priority: "medium", status: 'active', assignee: null,
@@ -153,7 +155,7 @@ export const researchTasks: ResearchTask[] = [
   }
 ];
 
-export const noteEn = "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.";
+export const noteEn = "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.";
 
 export interface TasksUi {
   nav: string; heading: string; subheading: string; phase: string;
@@ -210,9 +212,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Common Requirements for All Tasks",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   sk: {
     nav: "Úlohy",
@@ -255,7 +257,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Poznámka",
     note: "Tieto úlohy bežia paralelne s WC-01, ktorá zostáva samostatným vyšetrovaním s vysokou prioritou (XPath virtual dispatch).",
     metaTitle: "Výskumné úlohy — PROJECT ZERO | Bezpečnostný výskum Nintendo Switch Mariko",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   es: {
     nav: "Tareas",
@@ -296,9 +298,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comunes para todas las tareas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   de: {
     nav: "Aufgaben",
@@ -339,9 +341,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Gemeinsame Anforderungen für alle Aufgaben",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Hinweis",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   fr: {
     nav: "Tâches",
@@ -382,9 +384,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Exigences communes à toutes les tâches",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   pt: {
     nav: "Tarefas",
@@ -425,9 +427,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comuns a todas as tarefas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
   ja: {
     nav: "タスク",
@@ -468,8 +470,8 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "全タスク共通要件",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "注記",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Tasks 3 and 7 are unchanged; the other slots are new. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings unchecked values, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, WC-01 shutdown.",
   },
 };
