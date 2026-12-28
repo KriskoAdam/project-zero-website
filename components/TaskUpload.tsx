@@ -54,11 +54,15 @@ interface PickedFile {
 
 const MAX_FILES = 50;
 const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+// Binary executables/installers only. Scripts (py, sh, bat, ps1,
+// js, ts, ...) are accepted as text evidence and never executed;
+// the server rejects script/text files with binary content.
 const BLOCKED = new Set([
-  'exe', 'dll', 'so', 'dylib', 'com', 'scr', 'msi', 'bat', 'cmd',
-  'ps1', 'sh', 'bash', 'zsh', 'vbs', 'js', 'mjs', 'cjs', 'ts', 'tsx',
-  'jsx', 'py', 'rb', 'pl', 'php', 'html', 'htm', 'svg', 'jar', 'apk',
-  'dmg', 'pkg', 'deb', 'rpm', 'bin', 'elf', 'lnk', 'reg', 'hta',
+  'exe', 'dll', 'so', 'dylib', 'com', 'scr', 'msi', 'msix', 'appx',
+  'jar', 'war', 'class', 'apk', 'ipa', 'dmg', 'pkg', 'deb', 'rpm',
+  'bin', 'elf', 'o', 'a', 'lib', 'sys', 'drv', 'ocx', 'cpl', 'pyc',
+  'lnk', 'reg', 'url', 'gadget', 'inf', 'ins', 'isp', 'jnlp',
+  'workflow',
 ]);
 
 function extensionOf(name: string): string {
