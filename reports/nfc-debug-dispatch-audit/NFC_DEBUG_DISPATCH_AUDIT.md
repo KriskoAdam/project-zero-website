@@ -1,3 +1,5 @@
+> **Closure 2026-12-28 (alfredo36101):** Debug only. One static path in 23.6.0: nfp:dbg > DebugManager > IDebug > command 200 > 0xfbaf0 > 0x570c0 > 0x53850 > 0x54c18 > 0x594e0 > 0x557b0 > 0x58330 > 0x5fb00. 0x570c0 stored once, in IDebug table. nfp:user stops at command 25, nfp:sys at 106, neither reaches it. Verdict: DBG_ONLY_BOUNDED, closed.
+
 # NFC DEBUG DISPATCH AND COMMAND ID AUDIT
 
 **PROJECT ZERO — Phase 5 Report**

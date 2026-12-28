@@ -1,3 +1,5 @@
+> **Correction 2026-12-28 (alfredo36101):** fsp-srv/csrng are in firmware as FS.kip1/spl.kip1 inside INI1 in package2 (title 0100000000000819), no own NCAs; 23.0.0 has them too. "Missing in all builds" below means missing as NCAs in the searched set, not absent from firmware.
+
 # ARTIFACT_ACQUISITION_236.md
 
 **PROJECT ZERO — Nintendo Switch Mariko / Horizon OS**

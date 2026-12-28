@@ -20,13 +20,13 @@ import {
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 7, tasks: [...] }. Older copies (legacy bare array
+ * { version: 8, tasks: [...] }. Older copies (legacy bare array
  * or version <= 6, from when Phase 1-5 tasks were still
  * listed) are migrated on read: Phase 1-5 tasks are
  * dropped and any missing Phase 6 seed tasks are appended, so
  * /tasks and the admin panel show only Phase 6. Claims and
  * submissions are untouched. The next admin save persists the
- * migrated list in the version-7 format, after which deletions
+ * migrated list in the version-8 format, after which deletions
  * are respected exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -180,13 +180,13 @@ const OLD_TASK_IDS = new Set([
 
 /** Phase 6 seed task ids, appended to older KV copies on read. */
 const PHASE6_TASK_IDS = new Set([
-  'nfc-nfp-variant-binding',
+  'i18n-codec-proof-recheck',
   'ipc-bsdsocket-dispatch',
   'ipc-nifm-dispatch',
   'ipc-ldn-dispatch',
   'ipc-settings-dispatch',
   'wc01-shutdown-phase',
-  'artifact-missing-fsp-csrng',
+  'artifact-package2-kip1-extract',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -203,7 +203,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 7 ? parsed : migrateToPhase6(parsed);
+            return record.version === 8 ? parsed : migrateToPhase6(parsed);
           }
         }
       }
@@ -216,7 +216,8 @@ export async function getTasks(): Promise<ResearchTask[]> {
 
 /** Drop Phase 1-5 tasks and append any missing Phase 6 seed tasks. */
 function migrateToPhase6(tasks: ResearchTask[]): ResearchTask[] {
-  const kept = tasks.filter((t) => !OLD_TASK_IDS.has(t.id));
+  const replaced = new Set(['nfc-nfp-variant-binding','artifact-missing-fsp-csrng']);
+  const kept = tasks.filter((t) => !OLD_TASK_IDS.has(t.id) && !replaced.has(t.id));
   const present = new Set(kept.map((t) => t.id));
   const missing = researchTasks.filter(
     (t) => PHASE6_TASK_IDS.has(t.id) && !present.has(t.id),
@@ -229,7 +230,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 7, tasks }),
+    JSON.stringify({ version: 8, tasks }),
   ]);
 }
 

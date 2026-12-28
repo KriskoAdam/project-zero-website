@@ -1,0 +1,529 @@
+2026-12-16 20:59:42 DNS listening on <ip>:53 (targets: conntest.nintendowifi.net, ctest.cdn.nintendo.net -> <ip>, upstream: <ip>)
+2026-12-16 20:59:42 ============================================================
+2026-12-16 20:59:42 WC-01 DNS lab running (v2.7, Phase 12 mode + crash probes).
+2026-12-16 20:59:42 Portal mode: ON (NO response carries X-Organization: Nintendo, so the Switch should detect a captive portal and open the web applet; use --no-portal for the v2.1 behaviour)
+2026-12-16 20:59:42 Upstream DNS for other queries: <ip> (ipconfig /all)
+2026-12-16 20:59:42 Set the Switch connection DNS (primary) to: <ip>
+2026-12-16 20:59:42 Then on the Switch: Settings > Internet > Internet Settings >
+2026-12-16 20:59:42 your network > Connect to This Network (NOT Test Connection).
+2026-12-16 20:59:42 Wait for the 'registration required' message, tap Next.
+2026-12-16 20:59:42 If the applet still does not open, run Test Connection once.
+2026-12-16 20:59:42 The web applet should open the test page from this laptop.
+2026-12-16 20:59:42 Logs are written to C:\Users\bayram kanoun\Downloads\switchdns\wc01-dns-lab-v2.7\wc01-dns-lab-v2.7\wc01_lab.log
+2026-12-16 20:59:42 Stop with Ctrl+C. One console at a time. Baseline first.
+2026-12-16 20:59:42 ============================================================
+2026-12-16 21:00:28 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:00:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:00:34 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:00:34 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:00:34 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:00:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:00:35 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /baseline.html HTTP/1.1" 200 -
+2026-12-16 21:00:35 BEACON <ip> step=baseline-loaded baseline page rendered
+2026-12-16 21:00:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=baseline-loaded&detail=baseline%20page%20rendered HTTP/1.1" 204 -
+2026-12-16 21:00:37 HTTP <ip> host=ctest.cdn.nintendo.net "GET /index.html HTTP/1.1" 200 -
+2026-12-16 21:00:38 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:39 HTTP <ip> host=ctest.cdn.nintendo.net "GET /xpath_probe.html HTTP/1.1" 200 -
+2026-12-16 21:00:40 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probe.js HTTP/1.1" 200 -
+2026-12-16 21:00:40 BEACON <ip> step=probe-loaded xpath probe page rendered
+2026-12-16 21:00:40 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=probe-loaded&detail=xpath%20probe%20page%20rendered HTTP/1.1" 204 -
+2026-12-16 21:00:40 BEACON <ip> step=step-1-simple-start Step 1: simple path //div
+2026-12-16 21:00:40 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-1-simple-start&detail=Step%201%3A%20simple%20path%20%2F%2Fdiv HTTP/1.1" 204 -
+2026-12-16 21:00:41 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:41 BEACON <ip> step=step-1-simple-done ok nodes=4
+2026-12-16 21:00:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-1-simple-done&detail=ok%20nodes%3D4 HTTP/1.1" 204 -
+2026-12-16 21:00:42 BEACON <ip> step=step-2-predicate-start Step 2: predicate //div[@id='b']
+2026-12-16 21:00:42 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-2-predicate-start&detail=Step%202%3A%20predicate%20%2F%2Fdiv%5B%40id%3D%27b%27%5D HTTP/1.1" 204 -
+2026-12-16 21:00:43 BEACON <ip> step=step-2-predicate-done ok nodes=1
+2026-12-16 21:00:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-2-predicate-done&detail=ok%20nodes%3D1 HTTP/1.1" 204 -
+2026-12-16 21:00:44 BEACON <ip> step=step-3-evaluator-start Step 3: XPathEvaluator createExpression
+2026-12-16 21:00:44 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-3-evaluator-start&detail=Step%203%3A%20XPathEvaluator%20createExpression HTTP/1.1" 204 -
+2026-12-16 21:00:44 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:00:44 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:00:44 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:44 BEACON <ip> step=step-3-evaluator-done ok nodes=3
+2026-12-16 21:00:44 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-3-evaluator-done&detail=ok%20nodes%3D3 HTTP/1.1" 204 -
+2026-12-16 21:00:45 BEACON <ip> step=step-4-function-start Step 4: count() function
+2026-12-16 21:00:45 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-4-function-start&detail=Step%204%3A%20count()%20function HTTP/1.1" 204 -
+2026-12-16 21:00:46 BEACON <ip> step=step-4-function-done ok nodes=4
+2026-12-16 21:00:46 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-4-function-done&detail=ok%20nodes%3D4 HTTP/1.1" 204 -
+2026-12-16 21:00:47 BEACON <ip> step=step-5-axes-start Step 5: axes descendant-or-self
+2026-12-16 21:00:47 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-5-axes-start&detail=Step%205%3A%20axes%20descendant-or-self HTTP/1.1" 204 -
+2026-12-16 21:00:47 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:48 BEACON <ip> step=step-5-axes-done ok nodes=4
+2026-12-16 21:00:48 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=step-5-axes-done&detail=ok%20nodes%3D4 HTTP/1.1" 204 -
+2026-12-16 21:00:48 BEACON <ip> step=probe-finished all steps completed
+2026-12-16 21:00:48 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=probe-finished&detail=all%20steps%20completed HTTP/1.1" 204 -
+2026-12-16 21:00:50 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:53 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:54 HTTP <ip> host=ctest.cdn.nintendo.net "GET /index.html HTTP/1.1" 200 -
+2026-12-16 21:00:56 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes.html HTTP/1.1" 200 -
+2026-12-16 21:00:56 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/01-detach-during-mutation-callback.html HTTP/1.1" 200 -
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/probe-common.js HTTP/1.1" 200 -
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 0: page loaded
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 1: start
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 7: observer attached, triggering mutation
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 2: mutation callback fired :: 2 records
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=7%3A%20observer%20attached%2C%20triggering%20mutation HTTP/1.1" 204 -
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=2%3A%20mutation%20callback%20fired%20%3A%3A%202%20records HTTP/1.1" 204 -
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 3: record target still reachable? :: true
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 4: removed rec.target from DOM
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=3%3A%20record%20target%20still%20reachable%3F%20%3A%3A%20true HTTP/1.1" 204 -
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=4%3A%20removed%20rec.target%20from%20DOM HTTP/1.1" 204 -
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 5: forced reflow after removal
+2026-12-16 21:00:57 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 6: re-mutated victim from inside callback
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=5%3A%20forced%20reflow%20after%20removal HTTP/1.1" 204 -
+2026-12-16 21:00:57 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=6%3A%20re-mutated%20victim%20from%20inside%20callback HTTP/1.1" 204 -
+2026-12-16 21:00:58 BEACON <ip> step=crashprobe-01-detach-during-mutation-callback 8: survived 500ms after trigger
+2026-12-16 21:00:58 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-01-detach-during-mutation-callback&detail=8%3A%20survived%20500ms%20after%20trigger HTTP/1.1" 204 -
+2026-12-16 21:00:59 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:02 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:05 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/02-detach-during-event-dispatch.html HTTP/1.1" 200 -
+2026-12-16 21:01:07 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 0: page loaded
+2026-12-16 21:01:07 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch PREVIOUS RUN last checkpoint was :: [20:00:57.145] 8: survived 500ms after trigger
+2026-12-16 21:01:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:01:07 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 1: start
+2026-12-16 21:01:07 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 8: dispatching synthetic click
+2026-12-16 21:01:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A00%3A57.145%5D%208%3A%20survived%20500ms%20after%20trigger HTTP/1.1" 204 -
+2026-12-16 21:01:07 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 2: capture at outer, phase :: 1
+2026-12-16 21:01:07 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 3: capture at middle, removing outer->middle link
+2026-12-16 21:01:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:01:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=8%3A%20dispatching%20synthetic%20click HTTP/1.1" 204 -
+2026-12-16 21:01:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=2%3A%20capture%20at%20outer%2C%20phase%20%3A%3A%201 HTTP/1.1" 204 -
+2026-12-16 21:01:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=3%3A%20capture%20at%20middle%2C%20removing%20outer-%3Emiddle%20link HTTP/1.1" 204 -
+2026-12-16 21:01:08 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 4: middle detached, dispatch should still be walking old path
+2026-12-16 21:01:08 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 5: reached target listener after mid-dispatch detach
+2026-12-16 21:01:08 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=4%3A%20middle%20detached%2C%20dispatch%20should%20still%20be%20walking%20old%20path HTTP/1.1" 204 -
+2026-12-16 21:01:08 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 6: composedPath length :: 7
+2026-12-16 21:01:08 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 7: bubble at outer reached (should be unreachable if detach worked)
+2026-12-16 21:01:08 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=5%3A%20reached%20target%20listener%20after%20mid-dispatch%20detach HTTP/1.1" 204 -
+2026-12-16 21:01:08 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=6%3A%20composedPath%20length%20%3A%3A%207 HTTP/1.1" 204 -
+2026-12-16 21:01:08 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=7%3A%20bubble%20at%20outer%20reached%20(should%20be%20unreachable%20if%20detach%20worked) HTTP/1.1" 204 -
+2026-12-16 21:01:08 BEACON <ip> step=crashprobe-02-detach-during-event-dispatch 9: survived 500ms after dispatch
+2026-12-16 21:01:08 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-02-detach-during-event-dispatch&detail=9%3A%20survived%20500ms%20after%20dispatch HTTP/1.1" 204 -
+2026-12-16 21:01:08 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:12 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/03-revoked-objecturl-reuse.html HTTP/1.1" 200 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 0: page loaded
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse PREVIOUS RUN last checkpoint was :: [20:01:07.424] 9: survived 500ms after dispatch
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 1: start
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 2: created object url :: blob:http://ctest.cdn.nintendo.net/3f196ae1-eca2-4b09-8f98-e6401c0d65b3
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 3: assigned src, revoking immediately while load may be in flight
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A01%3A07.424%5D%209%3A%20survived%20500ms%20after%20dispatch HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 4: revoked url
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=2%3A%20created%20object%20url%20%3A%3A%20blob%3Ahttp%3A%2F%2Fctest.cdn.nintendo.net%2F3f196ae1-eca2-4b09-8f98-e6401c0d65b3 HTTP/1.1" 204 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=3%3A%20assigned%20src%2C%20revoking%20immediately%20while%20load%20may%20be%20in%20flight HTTP/1.1" 204 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=4%3A%20revoked%20url HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 5: reassigned same (revoked) url to trigger reload path
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=5%3A%20reassigned%20same%20(revoked)%20url%20to%20trigger%20reload%20path HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 7: revoke-loop iteration :: 400
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 7: revoke-loop iteration :: 800
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=7%3A%20revoke-loop%20iteration%20%3A%3A%20400 HTTP/1.1" 204 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=7%3A%20revoke-loop%20iteration%20%3A%3A%20800 HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 7: revoke-loop iteration :: 1200
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=7%3A%20revoke-loop%20iteration%20%3A%3A%201200 HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 7: revoke-loop iteration :: 1600
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=7%3A%20revoke-loop%20iteration%20%3A%3A%201600 HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 8: revoke-loop finished
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse A-error: image error fired (expected)
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=8%3A%20revoke-loop%20finished HTTP/1.1" 204 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=A-error%3A%20image%20error%20fired%20(expected) HTTP/1.1" 204 -
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 6: second img element also pointed at revoked url
+2026-12-16 21:01:14 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 7: revoke-loop iteration :: 0
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=6%3A%20second%20img%20element%20also%20pointed%20at%20revoked%20url HTTP/1.1" 204 -
+2026-12-16 21:01:14 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=7%3A%20revoke-loop%20iteration%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:15 BEACON <ip> step=crashprobe-03-revoked-objecturl-reuse 9: survived 500ms after loop
+2026-12-16 21:01:15 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-03-revoked-objecturl-reuse&detail=9%3A%20survived%20500ms%20after%20loop HTTP/1.1" 204 -
+2026-12-16 21:01:17 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:20 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/04-detached-arraybuffer-race.html HTTP/1.1" 200 -
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 0: page loaded
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race PREVIOUS RUN last checkpoint was :: [20:01:14.121] 9: survived 500ms after loop
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 2: buffer filled, length :: 4096
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 3: 3 views created over same buffer
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 1: start
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A01%3A14.121%5D%209%3A%20survived%20500ms%20after%20loop HTTP/1.1" 204 -
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=2%3A%20buffer%20filled%2C%20length%20%3A%3A%204096 HTTP/1.1" 204 -
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=3%3A%203%20views%20created%20over%20same%20buffer HTTP/1.1" 204 -
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 4: detach attempted via :: structuredClone-transfer
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=4%3A%20detach%20attempted%20via%20%3A%3A%20structuredClone-transfer HTTP/1.1" 204 -
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 5: buf.byteLength after detach :: 0
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=5%3A%20buf.byteLength%20after%20detach%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 7: allocated/dropped GC pressure batch
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=7%3A%20allocated%2Fdropped%20GC%20pressure%20batch HTTP/1.1" 204 -
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 8.0: stale view length now :: 0
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=8.0%3A%20stale%20view%20length%20now%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 9.1: read-through-stale-view sum :: 0
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 8.1: stale view length now :: 0
+2026-12-16 21:01:23 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 9.0: read-through-stale-view sum :: 0
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=9.1%3A%20read-through-stale-view%20sum%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=8.1%3A%20stale%20view%20length%20now%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:23 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=9.0%3A%20read-through-stale-view%20sum%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:24 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 8.2: stale view length now :: 0
+2026-12-16 21:01:24 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=8.2%3A%20stale%20view%20length%20now%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:24 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 9.2: read-through-stale-view sum :: 0
+2026-12-16 21:01:24 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=9.2%3A%20read-through-stale-view%20sum%20%3A%3A%200 HTTP/1.1" 204 -
+2026-12-16 21:01:24 BEACON <ip> step=crashprobe-04-detached-arraybuffer-race 11: survived 500ms after stale-view touch
+2026-12-16 21:01:24 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-04-detached-arraybuffer-race&detail=11%3A%20survived%20500ms%20after%20stale-view%20touch HTTP/1.1" 204 -
+2026-12-16 21:01:26 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/05-iframe-destroy-pending-callback.html HTTP/1.1" 200 -
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 0: page loaded
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback PREVIOUS RUN last checkpoint was :: [20:01:23.470] 11: survived 500ms after stale-view touch
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A01%3A23.470%5D%2011%3A%20survived%20500ms%20after%20stale-view%20touch HTTP/1.1" 204 -
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 2: iframe attached
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 1: start
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=2%3A%20iframe%20attached HTTP/1.1" 204 -
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 3: iframe loaded, scheduling pending work inside it
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 8: removing iframe from DOM while timer+fetch pending
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 9: iframe.remove() returned normally
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=3%3A%20iframe%20loaded%2C%20scheduling%20pending%20work%20inside%20it HTTP/1.1" 204 -
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 6err: child fetch rejected (expected/safe) :: Load failed
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=8%3A%20removing%20iframe%20from%20DOM%20while%20timer%2Bfetch%20pending HTTP/1.1" 204 -
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=9%3A%20iframe.remove()%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=6err%3A%20child%20fetch%20rejected%20(expected%2Fsafe)%20%3A%3A%20Load%20failed HTTP/1.1" 204 -
+2026-12-16 21:01:28 BEACON <ip> step=crashprobe-05-iframe-destroy-pending-callback 10: parent survived 300ms after iframe removal
+2026-12-16 21:01:28 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-05-iframe-destroy-pending-callback&detail=10%3A%20parent%20survived%20300ms%20after%20iframe%20removal HTTP/1.1" 204 -
+2026-12-16 21:01:29 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:32 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:35 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:37 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/06-timer-into-removed-node.html HTTP/1.1" 200 -
+2026-12-16 21:01:37 BEACON <ip> step=crashprobe-06-timer-into-removed-node 0: page loaded
+2026-12-16 21:01:37 BEACON <ip> step=crashprobe-06-timer-into-removed-node PREVIOUS RUN last checkpoint was :: [20:01:27.750] 10: parent survived 300ms after iframe removal
+2026-12-16 21:01:37 BEACON <ip> step=crashprobe-06-timer-into-removed-node 1: start
+2026-12-16 21:01:37 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:01:37 BEACON <ip> step=crashprobe-06-timer-into-removed-node 6: starting rAF loop
+2026-12-16 21:01:37 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A01%3A27.750%5D%2010%3A%20parent%20survived%20300ms%20after%20iframe%20removal HTTP/1.1" 204 -
+2026-12-16 21:01:37 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:01:37 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=6%3A%20starting%20rAF%20loop HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 3 style+rect touch ok, top=8
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%203%20style%2Brect%20touch%20ok%2C%20top%3D8 HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 4 style+rect touch ok, top=8
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%204%20style%2Brect%20touch%20ok%2C%20top%3D8 HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 2: removing child at frame :: 5
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 1 style+rect touch ok, top=8
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 3: child removed, node reference still held by closure
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=2%3A%20removing%20child%20at%20frame%20%3A%3A%205 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%201%20style%2Brect%20touch%20ok%2C%20top%3D8 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=3%3A%20child%20removed%2C%20node%20reference%20still%20held%20by%20closure HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 2 style+rect touch ok, top=8
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 6 style+rect touch ok, top=0
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 5 style+rect touch ok, top=0
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 7: interval tick 10 offsetWidth read ok
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 7 style+rect touch ok, top=0
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%202%20style%2Brect%20touch%20ok%2C%20top%3D8 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%206%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%205%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=7%3A%20interval%20tick%2010%20offsetWidth%20read%20ok HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%207%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 10 style+rect touch ok, top=0
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%2010%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 7: interval tick 20 offsetWidth read ok
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 20 style+rect touch ok, top=0
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 30 style+rect touch ok, top=0
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 7: interval tick 30 offsetWidth read ok
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=7%3A%20interval%20tick%2020%20offsetWidth%20read%20ok HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 7: interval tick 40 offsetWidth read ok
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 40 style+rect touch ok, top=0
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%2020%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%2030%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=7%3A%20interval%20tick%2030%20offsetWidth%20read%20ok HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=7%3A%20interval%20tick%2040%20offsetWidth%20read%20ok HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%2040%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 7: interval tick 50 offsetWidth read ok
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 50 style+rect touch ok, top=0
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=7%3A%20interval%20tick%2050%20offsetWidth%20read%20ok HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 7: interval tick 60 offsetWidth read ok
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 8: interval loop finished
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%2050%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 4: frame 60 style+rect touch ok, top=0
+2026-12-16 21:01:38 BEACON <ip> step=crashprobe-06-timer-into-removed-node 5: survived 60 frames
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=7%3A%20interval%20tick%2060%20offsetWidth%20read%20ok HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=8%3A%20interval%20loop%20finished HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=4%3A%20frame%2060%20style%2Brect%20touch%20ok%2C%20top%3D0 HTTP/1.1" 204 -
+2026-12-16 21:01:38 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-06-timer-into-removed-node&detail=5%3A%20survived%2060%20frames HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/07-listener-removed-during-dispatch.html HTTP/1.1" 200 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 6 fired (call #4)
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 9: first dispatch returned, calls=4
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%206%20fired%20(call%20%234) HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 10: dispatching second synthetic click (checks state after mutation)
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 1 fired (call #5)
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=9%3A%20first%20dispatch%20returned%2C%20calls%3D4 HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 2 fired (call #6)
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 6 fired (call #7)
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=10%3A%20dispatching%20second%20synthetic%20click%20(checks%20state%20after%20mutation) HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%201%20fired%20(call%20%235) HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%202%20fired%20(call%20%236) HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%206%20fired%20(call%20%237) HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener new-2 fired (call #8)
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%20new-2%20fired%20(call%20%238) HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch PREVIOUS RUN last checkpoint was :: [20:01:37.189] 5: survived 60 frames
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A01%3A37.189%5D%205%3A%20survived%2060%20frames HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 11: second dispatch returned, calls=8
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 0: page loaded
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 1: start
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=11%3A%20second%20dispatch%20returned%2C%20calls%3D8 HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 7: attached 6 listeners
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 8: dispatching first synthetic click
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=7%3A%20attached%206%20listeners HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 5 fired (call #3)
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=8%3A%20dispatching%20first%20synthetic%20click HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%205%20fired%20(call%20%233) HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 3: listener 2 removed listener 3
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=3%3A%20listener%202%20removed%20listener%203 HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 1 fired (call #1)
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%201%20fired%20(call%20%231) HTTP/1.1" 204 -
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 2 fired (call #2)
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 4: listener 2 removed listener 4
+2026-12-16 21:01:41 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 5: listener 2 added a new listener mid-dispatch
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%202%20fired%20(call%20%232) HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=4%3A%20listener%202%20removed%20listener%204 HTTP/1.1" 204 -
+2026-12-16 21:01:41 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=5%3A%20listener%202%20added%20a%20new%20listener%20mid-dispatch HTTP/1.1" 204 -
+2026-12-16 21:01:42 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 6: listener 5 removed itself mid-invocation
+2026-12-16 21:01:42 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=6%3A%20listener%205%20removed%20itself%20mid-invocation HTTP/1.1" 204 -
+2026-12-16 21:01:42 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 12: survived 500ms after dispatches
+2026-12-16 21:01:42 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=12%3A%20survived%20500ms%20after%20dispatches HTTP/1.1" 204 -
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 1 fired (call #9)
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 2 fired (call #10)
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 3: listener 2 removed listener 3
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 4: listener 2 removed listener 4
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%201%20fired%20(call%20%239) HTTP/1.1" 204 -
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 5: listener 2 added a new listener mid-dispatch
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%202%20fired%20(call%20%2310) HTTP/1.1" 204 -
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 6 fired (call #11)
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=3%3A%20listener%202%20removed%20listener%203 HTTP/1.1" 204 -
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=4%3A%20listener%202%20removed%20listener%204 HTTP/1.1" 204 -
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=5%3A%20listener%202%20added%20a%20new%20listener%20mid-dispatch HTTP/1.1" 204 -
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%206%20fired%20(call%20%2311) HTTP/1.1" 204 -
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener new-2 fired (call #12)
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%20new-2%20fired%20(call%20%2312) HTTP/1.1" 204 -
+2026-12-16 21:01:43 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener new-6 fired (call #13)
+2026-12-16 21:01:43 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%20new-6%20fired%20(call%20%2313) HTTP/1.1" 204 -
+2026-12-16 21:01:44 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:01:44 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:01:44 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:47 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:50 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:01:50 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:50 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:01:53 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:56 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:01:59 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:02 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:05 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 1 fired (call #14)
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 2 fired (call #15)
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%201%20fired%20(call%20%2314) HTTP/1.1" 204 -
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 3: listener 2 removed listener 3
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 4: listener 2 removed listener 4
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%202%20fired%20(call%20%2315) HTTP/1.1" 204 -
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 5: listener 2 added a new listener mid-dispatch
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener 6 fired (call #16)
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=3%3A%20listener%202%20removed%20listener%203 HTTP/1.1" 204 -
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=4%3A%20listener%202%20removed%20listener%204 HTTP/1.1" 204 -
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=5%3A%20listener%202%20added%20a%20new%20listener%20mid-dispatch HTTP/1.1" 204 -
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%206%20fired%20(call%20%2316) HTTP/1.1" 204 -
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener new-2 fired (call #17)
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener new-6 fired (call #18)
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%20new-2%20fired%20(call%20%2317) HTTP/1.1" 204 -
+2026-12-16 21:02:07 BEACON <ip> step=crashprobe-07-listener-removed-during-dispatch 2: listener new-10 fired (call #19)
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%20new-6%20fired%20(call%20%2318) HTTP/1.1" 204 -
+2026-12-16 21:02:07 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-07-listener-removed-during-dispatch&detail=2%3A%20listener%20new-10%20fired%20(call%20%2319) HTTP/1.1" 204 -
+2026-12-16 21:02:08 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:11 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:14 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:17 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/08-gc-pressure-stale-reference.html HTTP/1.1" 200 -
+2026-12-16 21:02:17 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:18 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 0: page loaded
+2026-12-16 21:02:18 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference PREVIOUS RUN last checkpoint was :: [20:02:06.479] 2: listener new-10 fired (call #19)
+2026-12-16 21:02:18 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 1: start
+2026-12-16 21:02:18 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:02:18 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A02%3A06.479%5D%202%3A%20listener%20new-10%20fired%20(call%20%2319) HTTP/1.1" 204 -
+2026-12-16 21:02:18 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 2: child frame loaded
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 3: exported 4 cross-realm objects to parent scope
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=2%3A%20child%20frame%20loaded HTTP/1.1" 204 -
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 4: destroying child frame now
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 5: iframe.remove() returned
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=3%3A%20exported%204%20cross-realm%20objects%20to%20parent%20scope HTTP/1.1" 204 -
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 7: GC pressure batch complete
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 8: exported.arr.length :: 5
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=4%3A%20destroying%20child%20frame%20now HTTP/1.1" 204 -
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=5%3A%20iframe.remove()%20returned HTTP/1.1" 204 -
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=7%3A%20GC%20pressure%20batch%20complete HTTP/1.1" 204 -
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=8%3A%20exported.arr.length%20%3A%3A%205 HTTP/1.1" 204 -
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 9: exported.arr.push succeeded, new length :: 6
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 10: exported.obj.tag :: from-child-realm
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 11: exported.fn() result :: 42
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 12: exported.err.message :: child-realm error
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=9%3A%20exported.arr.push%20succeeded%2C%20new%20length%20%3A%3A%206 HTTP/1.1" 204 -
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 13: closureHolder() result :: 6number
+2026-12-16 21:02:19 BEACON <ip> step=crashprobe-08-gc-pressure-stale-reference 14: survived 500ms after cross-realm touch
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=10%3A%20exported.obj.tag%20%3A%3A%20from-child-realm HTTP/1.1" 204 -
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=11%3A%20exported.fn()%20result%20%3A%3A%2042 HTTP/1.1" 204 -
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=12%3A%20exported.err.message%20%3A%3A%20child-realm%20error HTTP/1.1" 204 -
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=13%3A%20closureHolder()%20result%20%3A%3A%206number HTTP/1.1" 204 -
+2026-12-16 21:02:19 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-08-gc-pressure-stale-reference&detail=14%3A%20survived%20500ms%20after%20cross-realm%20touch HTTP/1.1" 204 -
+2026-12-16 21:02:21 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:24 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/09-worker-transfer-race.html HTTP/1.1" 200 -
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 2: worker created
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 1: start
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 4: posting large buffer to worker with transfer
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=2%3A%20worker%20created HTTP/1.1" 204 -
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 5: terminating worker immediately after transfer-post
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=5%3A%20terminating%20worker%20immediately%20after%20transfer-post HTTP/1.1" 204 -
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=4%3A%20posting%20large%20buffer%20to%20worker%20with%20transfer HTTP/1.1" 204 -
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 6: worker.terminate() returned
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 7: second worker created from same blob url
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=6%3A%20worker.terminate()%20returned HTTP/1.1" 204 -
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=7%3A%20second%20worker%20created%20from%20same%20blob%20url HTTP/1.1" 204 -
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 8: second worker posted+terminated immediately
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 9: revoked worker blob url after use
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=8%3A%20second%20worker%20posted%2Bterminated%20immediately HTTP/1.1" 204 -
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=9%3A%20revoked%20worker%20blob%20url%20after%20use HTTP/1.1" 204 -
+2026-12-16 21:02:25 BEACON <ip> step=crashprobe-09-worker-transfer-race 10: survived 500ms after worker race
+2026-12-16 21:02:25 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=10%3A%20survived%20500ms%20after%20worker%20race HTTP/1.1" 204 -
+2026-12-16 21:02:26 BEACON <ip> step=crashprobe-09-worker-transfer-race 0: page loaded
+2026-12-16 21:02:26 BEACON <ip> step=crashprobe-09-worker-transfer-race PREVIOUS RUN last checkpoint was :: [20:02:18.343] 14: survived 500ms after cross-realm touch
+2026-12-16 21:02:26 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:02:26 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-09-worker-transfer-race&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A02%3A18.343%5D%2014%3A%20survived%20500ms%20after%20cross-realm%20touch HTTP/1.1" 204 -
+2026-12-16 21:02:26 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:29 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:32 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /probes/10-media-element-teardown-race.html HTTP/1.1" 200 -
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 0: page loaded
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race PREVIOUS RUN last checkpoint was :: [20:02:24.904] 10: survived 500ms after worker race
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 1: start
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=0%3A%20page%20loaded HTTP/1.1" 204 -
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.1: audio element created+attached
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.1: src assigned, load starting
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=PREVIOUS%20RUN%20last%20checkpoint%20was%20%3A%3A%20%5B20%3A02%3A24.904%5D%2010%3A%20survived%20500ms%20after%20worker%20race HTTP/1.1" 204 -
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=1%3A%20start HTTP/1.1" 204 -
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.1%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.1%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.1: event 'error' fired
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.1%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.1: tearing down (from 'error' handler)
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.1: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:33 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.1: event 'emptied' fired
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.1%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.1%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:33 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.1%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.2: audio element created+attached
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.2%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.2: src assigned, load starting
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.2%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.2: event 'error' fired
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.2: tearing down (from 'error' handler)
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.2: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.2: event 'emptied' fired
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.2%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.2%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.2%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.2%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.3: audio element created+attached
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.3: src assigned, load starting
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.3: event 'error' fired
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.3: tearing down (from 'error' handler)
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.3%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.3: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.3: event 'emptied' fired
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.3%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.3%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.3%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.3%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.3%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.4: audio element created+attached
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.4: src assigned, load starting
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.4%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.4: event 'error' fired
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.4: tearing down (from 'error' handler)
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.4%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.4: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.4: event 'emptied' fired
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.4%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.4%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.4%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.4%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.5: audio element created+attached
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.5%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.5: src assigned, load starting
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.5: tearing down (from 'error' handler)
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.5: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.5: event 'error' fired
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.5%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:34 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.5: event 'emptied' fired
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.5%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.5%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.5%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:34 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.5%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.6: audio element created+attached
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.6: src assigned, load starting
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.6: event 'error' fired
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.6%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.6: tearing down (from 'error' handler)
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.6: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.6%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.6: event 'emptied' fired
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.6%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.6%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.6%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.6%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.7: audio element created+attached
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.7: src assigned, load starting
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.7%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.7: event 'error' fired
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.7: tearing down (from 'error' handler)
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.7%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.7: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.7: event 'emptied' fired
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.7%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.7%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.7%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.7%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 2.8: audio element created+attached
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 6.8: src assigned, load starting
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=2.8%3A%20audio%20element%20created%2Battached HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=6.8%3A%20src%20assigned%2C%20load%20starting HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.8: event 'error' fired
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 3.8: tearing down (from 'error' handler)
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 4.8: pause/removeAttr/load/remove all returned normally
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 5.8: event 'emptied' fired
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.8%3A%20event%20%27error%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=3.8%3A%20tearing%20down%20(from%20%27error%27%20handler) HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=4.8%3A%20pause%2FremoveAttr%2Fload%2Fremove%20all%20returned%20normally HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=5.8%3A%20event%20%27emptied%27%20fired HTTP/1.1" 204 -
+2026-12-16 21:02:35 BEACON <ip> step=crashprobe-10-media-element-teardown-race 7: completed 8 rounds
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "GET /log?step=crashprobe-10-media-element-teardown-race&detail=7%3A%20completed%208%20rounds HTTP/1.1" 204 -
+2026-12-16 21:02:35 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:38 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:41 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:44 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:45 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:02:47 HTTP <ip> host=ctest.cdn.nintendo.net "HEAD / HTTP/1.1" 200 -
+2026-12-16 21:02:48 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:02:48 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:02:48 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:02:48 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:02:48 DNS <ip> A ctest.cdn.nintendo.net -> ANSWERED <ip>
+2026-12-16 21:02:48 HTTP <ip> host=ctest.cdn.nintendo.net "GET / HTTP/1.1" 200 -
+2026-12-16 21:02:51 Stopped by user.

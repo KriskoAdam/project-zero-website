@@ -1,3 +1,5 @@
+> **Correction 2026-12-28 (alfredo36101):** Guarded verdict stands; all 9 functions check null, including IsFormatAvailable (0xe174 in core_3) — the 0xe16c ret-only listing below is wrong/incomplete. The two core_0 files are NOT identical (different SHA-256 in table); "byte-identical/identical" claims below are withdrawn.
+
 # PEER_WKC_PASTEBOARD_NULL_DISPATCH.md
 
 ## 1. Executive Summary

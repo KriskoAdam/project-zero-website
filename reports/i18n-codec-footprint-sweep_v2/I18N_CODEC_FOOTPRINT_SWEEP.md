@@ -1,3 +1,5 @@
+> **Correction 2026-12-28 (alfredo36101):** ALL_CODECS_COHERENT is NOT proven. In 23.5.0 [x29,#0x68] in EncodePeer is a stack argument, not codec state; save/restore are swapped (save copies state+4 to state+0x44); table is per function, nothing per codec id. No bug claimed; verdict downgraded to UNKNOWN/NOT_PROVEN pending Phase 6 Task 1.0.
+
 # I18N Codec Footprint Sweep (Phase 5)
 
 ## Executive Summary

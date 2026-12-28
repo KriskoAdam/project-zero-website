@@ -47,50 +47,25 @@ export interface ResearchTask {
 
 export const researchTasks: ResearchTask[] = [
   {
-    id: "nfc-nfp-variant-binding",
+    id: "i18n-codec-proof-recheck",
     number: "1.0",
     icon: "nfc",
     color: "#a78bfa",
     priority: "high",
     status: 'active',
     assignee: null,
-    title: "NFC: Which Service Variant Reaches the Debug Read-All?",
-    output: "NFC_NFP_VARIANT_BINDING.md",
-    prompt: `CODEX TASK 1.0 - NFC NFP VARIANT BINDING (PHASE 6)
-
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
-
-Objective
-Phase 5 Task 5.0 found a debug read-all function (work function 0x5fb00, wrapper 0x58330) that copies the whole 0x298-byte NFC tag record without the access-ID gate [ctx+0x353]&1 that normal paths check. Verdict was UNKNOWN because nobody proved which service variant reaches it: nfp:user (bad), nfp:sys (medium) or nfp:dbg only (expected, debug-only). Answer only that question.
-
-Inputs (use only these)
-- reports/nfc-debug-dispatch-audit/NFC_DEBUG_DISPATCH_AUDIT.md (Phase 5, Johnny)
-- The nfp server binary from switch.zip / the 23.6.0 artifact set named in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State the exact file name, size and SHA-256 you used.
-
-Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
-1. Find where the strings nfp:user, nfp:sys, nfp:dbg are registered; record each registration callsite and the object/vtable passed.
-2. For each variant, list its vtable entries (command ID -> handler address) with evidence.
-3. Trace the computed dispatch that reaches wrapper 0x58330: find the switch/jump table, its base, index range and the entry that lands on 0x58330.
-4. State for each variant: can it reach 0x58330 -> 0x5fb00? YES / NO / UNKNOWN, with the chain of addresses.
-5. Re-check the three gates (mounted, mount-type, access-ID) on that path only.
-
-Required output
-One table: variant | registration address | vtable address | command count | reaches debug read-all YES/NO/UNKNOWN | evidence addresses. Then the dispatch chain in order.
-
-Common rules for all Phase 6 tasks
-- This is ONE small task about ONE service only. Do not audit other services.
-- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
-- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
-- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
-- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
-- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
-- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
-
-Verdict (pick exactly one): DBG_ONLY_BOUNDED, USER_REACHABLE, SYS_REACHABLE, UNKNOWN
-`,
+    title: "I18N Codec Proof Recheck (Alfredo Corrections)",
+    output: "I18N_CODEC_PROOF_RECHECK.md",
+    prompt: `CODEX TASK 1.0 - I18N CODEC PROOF RECHECK (PHASE 6)
+Phase 5 Task 6.0 verdict ALL_CODECS_COHERENT was corrected by alfredo36101: not proven. NFC debug read-all is closed debug-only, so this replaces the old Task 1.0.
+Objective: prove or refute codec state coherence correctly.
+Known corrections to verify: in 23.5.0 [x29,#0x68] in EncodePeer is a stack argument, not codec state; save/restore were swapped (save copies state+4 to state+0x44); dispatch table is per function, nothing per codec id.
+Inputs: reports/i18n-codec-footprint-sweep_v2/I18N_CODEC_FOOTPRINT_SWEEP.md and the exact 23.5.0 peer_wkc binary named there (state name/size/SHA-256).
+Steps: 1) Identify EncodePeer frame layout, prove what [x29,#0x68] is. 2) Re-derive save and restore direction with addresses/instructions. 3) List per-function table entries; state what is/is not per codec id. 4) For each codec id reachable, give max state offset evidence or UNKNOWN. Never invent addresses. Upload ALL files.
+Verdict exactly one: ALL_CODECS_COHERENT_PROVEN, NOT_PROVEN, BUG_FOUND, UNKNOWN. Plus 5-sentence simple summary.`,
     text: {
       en: {
-        description: "Prove which NFC service variant (nfp:user, nfp:sys or nfp:dbg) can reach the debug read-all that skips the access-ID gate.",
+        description: "Recheck I18N codec proof: stack argument, save/restore direction, per-function table.",
         checklist: [
           "Register nfp:user/sys/dbg callsites",
           "Vtable per variant with evidence",
@@ -99,7 +74,7 @@ Verdict (pick exactly one): DBG_ONLY_BOUNDED, USER_REACHABLE, SYS_REACHABLE, UNK
         ],
       },
       sk: {
-        description: "Dokáž, ktorý variant NFC služby (nfp:user, nfp:sys alebo nfp:dbg) dosiahne debug read-all bez access-ID kontroly.",
+        description: "Prekontroluj I18N dôkaz: stack argument, smer save/restore, tabuľka per funkcia.",
         checklist: [
           "Registrácie nfp:user/sys/dbg",
           "Vtable pre každý variant s dôkazom",
@@ -597,7 +572,7 @@ Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
 You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
 
 Objective
-Phase 5 Task 2.0: WC-01 probes 1-12 survived on firmware 23.6.0. The only untested moment is shutdown: what happens if the browser/applet is closed or the console sleeps while a probe page is active? Test ONLY that moment. This is the one Phase 6 task that may run on a real console, and only by the console owner, voluntarily.
+Phase 5 Task 2.0: Browser probes 1-12 survived on 23.6.0 and 1-11 on 23.5.0; logs do not prove WC-01 code was reached. The only untested moment is shutdown: what happens if the browser/applet is closed or the console sleeps while a probe page is active? Test ONLY that moment. This is the one Phase 6 task that may run on a real console, and only by the console owner, voluntarily.
 
 Inputs (use only these)
 - reports/wc01-console-probe-completion/ (Phase 5) for probe pages and prior logs.
@@ -691,49 +666,22 @@ Verdict (pick exactly one): SHUTDOWN_CLEAN, SHUTDOWN_ANOMALY, UNKNOWN
     },
   },
   {
-    id: "artifact-missing-fsp-csrng",
+    id: "artifact-package2-kip1-extract",
     number: "7.0",
     icon: "i18n",
     color: "#f472b6",
     priority: "low",
     status: 'active',
     assignee: null,
-    title: "Missing Artifacts Only: fsp-srv and csrng Provenance",
-    output: "ARTIFACT_MISSING_FSP_CSRNG.md",
-    prompt: `CODEX TASK 7.0 - MISSING ARTIFACTS FSP-SRV AND CSRNG (PHASE 6)
-
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
-
-Objective
-Phase 5 Task 7.0 acquired 39 of 45 services for 23.6.0; fsp-srv and csrng were missing in every build checked. Answer only: where do fsp-srv and csrng live, and can their 23.6.0 binaries be obtained from the same sources as the other 39? Do not redo the whole manifest.
-
-Inputs (use only these)
-- reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md (Phase 5, Ian) - use its extraction chains and sources.
-- switch.zip if you have it; list its top-level contents with sizes.
-
-Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
-1. From the Phase 5 manifest, copy the extraction chain used for a similar service (one example) so your method is comparable.
-2. Search the same sources for fsp-srv and csrng: exact paths checked, found or not found.
-3. If found: file size, SHA-256, build/firmware evidence inside the file. If not found: state which title/partition they most likely live in, with evidence, or UNKNOWN.
-4. Check the applet ACLs: do systemWeb/openWeb acquire fsp-srv and csrng? Quote the NPDM evidence from Phase 5 reports, do not re-derive all ACLs.
-
-Required output
-Table: service | searched where | found YES/NO | size | SHA-256 | firmware evidence. Plus one paragraph: what is still missing and why.
-
-Common rules for all Phase 6 tasks
-- This is ONE small task about ONE service only. Do not audit other services.
-- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
-- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
-- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
-- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
-- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
-- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
-
-Verdict (pick exactly one): ACQUIRED_BOTH, ACQUIRED_ONE, STILL_MISSING, UNKNOWN
-`,
+    title: "Extract FS.kip1 and spl.kip1 from package2 INI1",
+    output: "ARTIFACT_PACKAGE2_KIP1_EXTRACT.md",
+    prompt: `CODEX TASK 7.0 - PACKAGE2 KIP1 EXTRACTION (PHASE 6)
+Alfredo correction: fsp-srv and csrng are in firmware as FS.kip1 and spl.kip1 inside INI1 in package2 (title 0100000000000819), no own NCAs; 23.0.0 has them too. Do not search for missing NCAs.
+Objective: extract/hash FS.kip1 and spl.kip1 for 23.6.0 (and 23.0.0 if available), document chain package2 title 0100000000000819 > INI1 > KIP1 entries, sizes, SHA-256, build evidence. If package2 unavailable, state exact source checked and UNKNOWN. Inputs: reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. Upload ALL files, no copyrighted binaries if not allowed - hashes/manifest only.
+Verdict exactly one: EXTRACTED_BOTH, EXTRACTED_ONE, SOURCE_UNAVAILABLE, UNKNOWN. Plus 5-sentence simple summary.`,
     text: {
       en: {
-        description: "Find only the two missing 23.6.0 services, fsp-srv and csrng, using the same sources as Phase 5. Do not redo the whole manifest.",
+        description: "Extract/hash FS.kip1 (fsp-srv) and spl.kip1 (csrng) from package2 INI1, title 0100000000000819.",
         checklist: [
           "Copy one Phase 5 extraction chain",
           "Search same sources for both",
@@ -742,7 +690,7 @@ Verdict (pick exactly one): ACQUIRED_BOTH, ACQUIRED_ONE, STILL_MISSING, UNKNOWN
         ],
       },
       sk: {
-        description: "Nájdi len dve chýbajúce služby 23.6.0, fsp-srv a csrng, z rovnakých zdrojov ako Phase 5. Nerob celý manifest znova.",
+        description: "Extrahuj/hashuj FS.kip1 a spl.kip1 z package2 INI1, title 0100000000000819.",
         checklist: [
           "Skopíruj jeden extraction chain z Phase 5",
           "Prehľadaj rovnaké zdroje pre obe",
@@ -866,7 +814,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Note",
     note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   sk: {
     nav: "Úlohy",
@@ -909,7 +857,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Poznámka",
     note: "Tieto úlohy bežia paralelne s WC-01, ktorá zostáva samostatným vyšetrovaním s vysokou prioritou (XPath virtual dispatch).",
     metaTitle: "Výskumné úlohy — PROJECT ZERO | Bezpečnostný výskum Nintendo Switch Mariko",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   es: {
     nav: "Tareas",
@@ -952,7 +900,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Nota",
     note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   de: {
     nav: "Aufgaben",
@@ -995,7 +943,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Hinweis",
     note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   fr: {
     nav: "Tâches",
@@ -1038,7 +986,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Note",
     note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   pt: {
     nav: "Tarefas",
@@ -1081,7 +1029,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Nota",
     note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   ja: {
     nav: "タスク",
@@ -1124,6 +1072,6 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "注記",
     note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
 };
