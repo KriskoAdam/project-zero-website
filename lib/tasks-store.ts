@@ -49,6 +49,17 @@ const ICONS: TaskIcon[] = [
 const STATUSES: TaskStatus[] = ['active', 'in-progress', 'done'];
 const PRIORITIES: TaskPriority[] = ['high', 'medium', 'low'];
 
+/** Phase 5 tasks already reviewed/accepted by Muse (⭐). Applied
+ * only when KV data has no explicit reviewed flag yet; admin can
+ * toggle it afterwards and the explicit value wins. */
+const REVIEWED_SEED_IDS = new Set([
+  'cert-callback-mode-sweep',
+  'wc01-console-probe-completion',
+  'peer-wkc-pasteboard-null-dispatch',
+  'i18n-codec-footprint-sweep',
+  'artifact-acquisition-236',
+]);
+
 function str(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : '';
 }
@@ -119,6 +130,10 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
       status: STATUSES.includes(t.status as TaskStatus)
         ? (t.status as TaskStatus)
         : 'active',
+      reviewed:
+        typeof t.reviewed === 'boolean'
+          ? t.reviewed
+          : REVIEWED_SEED_IDS.has(id),
       assignee: str(t.assignee, 40).trim() || null,
       title,
       output:

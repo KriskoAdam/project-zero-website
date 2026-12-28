@@ -134,6 +134,7 @@ function emptyTask(number: string): ResearchTask {
     color: '#38c8f0',
     priority: 'medium',
     status: 'active',
+    reviewed: false,
     assignee: null,
     title: 'New Task',
     output: 'REPORT.md',
@@ -365,7 +366,7 @@ export function AdminPanel({
                     aria-hidden="true"
                   />
                   <span>
-                    {t.number} — {t.title}
+                    {t.number} — {t.title}{t.reviewed ? ' ⭐' : ''}
                     <small>
                       {t.status === 'done' || submissions[t.id]
                         ? 'hotová'
@@ -445,6 +446,14 @@ export function AdminPanel({
                 <option value="in-progress">Prebieha</option>
                 <option value="done">Hotová</option>
               </select>
+            </label>
+            <label>
+              Skontrolovaná Museom ⭐ (reviewed)
+              <input
+                type="checkbox"
+                checked={task.reviewed === true}
+                onChange={(e) => update({ reviewed: e.target.checked })}
+              />
             </label>
             <label>
               Výstupný súbor (output)

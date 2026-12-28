@@ -82,7 +82,7 @@ export function TaskCard({ task, locale, ui }: Props) {
           <Icon size={30} strokeWidth={1.7} />
         </span>
         <div>
-          <h2>{task.title}{done ? ' ⭐' : ''}</h2>
+          <h2>{task.title}{task.reviewed ? ' ⭐' : ''}</h2>
           <p>{text.description}</p>
         </div>
       </div>

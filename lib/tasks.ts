@@ -34,6 +34,8 @@ export interface ResearchTask {
   color: string;
   priority: TaskPriority;
   status: TaskStatus;
+  /** ⭐ shown only after Muse/Adam reviewed and accepted the report. */
+  reviewed?: boolean;
   assignee: string | null;
   title: string;
   output: string;
@@ -49,6 +51,7 @@ export const researchTasks: ResearchTask[] = [
     color: "#34d399",
     priority: "high",
     status: 'active',
+    reviewed: true,
     assignee: null,
     title: "Certificate Callback Mode and Registration Enumeration",
     output: "CERT_CALLBACK_MODE_SWEEP.md",
@@ -212,6 +215,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: "#fb7185",
     priority: "high",
     status: 'active',
+    reviewed: true,
     assignee: null,
     title: "WC-01 Console Probe Completion",
     output: "WC01_CONSOLE_PROBE_COMPLETION.md",
@@ -531,6 +535,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: "#2dd4bf",
     priority: "medium",
     status: 'active',
+    reviewed: true,
     assignee: null,
     title: "Peer_WKC Pasteboard Null-Dispatch and Callback Semantics",
     output: "PEER_WKC_PASTEBOARD_NULL_DISPATCH.md",
@@ -843,6 +848,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: "#f472b6",
     priority: "low",
     status: 'active',
+    reviewed: true,
     assignee: null,
     title: "I18N Codec State Footprint Sweep",
     output: "I18N_CODEC_FOOTPRINT_SWEEP.md",
@@ -997,6 +1003,7 @@ The priority is technical correctness and reproducibility, not producing a posit
     color: "#fbbf24",
     priority: "medium",
     status: 'active',
+    reviewed: true,
     assignee: null,
     title: "23.6.0 Artifact Acquisition and Provenance",
     output: "ARTIFACT_ACQUISITION_236.md",
