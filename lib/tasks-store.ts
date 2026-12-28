@@ -91,6 +91,10 @@ const ALFREDO_CORRECTIONS: Record<string, string> = {
     'bsdsocket has 143 handlers, not 114/116. Missing from the old report tables: 0x6ff00: 0; 0x71e60: 200, 201; 0xb50b0: 0; 0xd1560: 0, 1, 4; 0xe8e70: 12, 13, 15, 30, 31, 40-43, 50-52, 60-64, 100-102. PM 0xe8e70 serves both nsd:a and nsd:u.',
   'fsp-srv-three-path-handler-audit':
     'fsp-srv has 136 accepted command IDs, not 135: command 1400 also reaches 0x13620. Corrected names: 205 OpenDataStorageWithProgramIndex, 510 OpenSystemDataUpdateEventNotifier, 520 SimulateDeviceDetectionEvent; 502 is not in Atmosphere\'s list.',
+  'bsdsocket-handler-input-audit':
+    'bsdsocket has 143 handlers, not 114/116. Missing from the old report tables: 0x6ff00: 0; 0x71e60: 200, 201; 0xb50b0: 0; 0xd1560: 0, 1, 4; 0xe8e70: 12, 13, 15, 30, 31, 40-43, 50-52, 60-64, 100-102. PM 0xe8e70 serves both nsd:a and nsd:u.',
+  'fsp-srv-handler-input-audit':
+    'fsp-srv has 136 accepted command IDs, not 135: command 1400 also reaches 0x13620. Corrected names: 205 OpenDataStorageWithProgramIndex, 510 OpenSystemDataUpdateEventNotifier, 520 SimulateDeviceDetectionEvent; 502 is not in Atmosphere\'s list.',
   'nifm-client-artifact-acquisition':
     'Every handler address in the old nifm tables is 0x100 too high (subtract 0x100). PM2 is 0x81e50, not 0x81f50. The 98 total stands.',
 };
@@ -253,20 +257,23 @@ export async function getTasks(): Promise<ResearchTask[]> {
         const data: unknown = JSON.parse(raw);
         if (Array.isArray(data)) {
           const parsed = sanitizeTasks(data);
-          if (parsed) return migrateToPhase7(parsed);
+          if (parsed) return activateChatGpt10(migrateToPhase7(parsed));
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 15
-              ? parsed
-              : record.version === 14 || record.version === 13
-                ? dropDeletedUnclaimedTasks(parsed)
-                : record.version === 12
-                  ? appendNewTasks(parsed)
-                  : record.version === 10 || record.version === 11
-                    ? appendNewTasks(replaceTasks1And7(parsed))
-                    : migrateToPhase7(parsed);
+            if (record.version === 16) return parsed;
+            const migrated =
+              record.version === 15
+                ? parsed
+                : record.version === 14 || record.version === 13
+                  ? dropDeletedUnclaimedTasks(parsed)
+                  : record.version === 12
+                    ? appendNewTasks(parsed)
+                    : record.version === 10 || record.version === 11
+                      ? appendNewTasks(replaceTasks1And7(parsed))
+                      : migrateToPhase7(parsed);
+            return activateChatGpt10(migrated);
           }
         }
       }
@@ -287,9 +294,10 @@ function migrateToPhase7(tasks: ResearchTask[]): ResearchTask[] {
       .filter((t) => !OLD_TASK_IDS.has(t.id) && !replaced.has(t.id))
       .map((t) => [t.id, t]),
   );
-  return researchTasks
+  const seeded = researchTasks
     .filter((t) => PHASE7_TASK_IDS.has(t.id))
     .map((seed) => kept.get(seed.id) ?? seed);
+  return seeded.length > 0 ? seeded : [...kept.values()];
 }
 
 /** Version 10/11 -> 12: replace Task 1.0 (new bsdsocket task for
@@ -355,12 +363,37 @@ function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
   return [...kept, ...added.map(ensurePromptOutput)];
 }
 
+
+/** ChatGPT's ten evidence-driven tasks (seed in lib/tasks.ts),
+ * activated 2026-12-28 WITHOUT resetting KV: existing tasks are
+ * kept exactly as stored (status, reviewed flag, assignee;
+ * claims/submissions are separate hashes and untouched, reports
+ * stay on GitHub) and the ten new tasks are appended renumbered
+ * 8.0-17.0 so nobody loses claimed or reviewed work. */
+function activateChatGpt10(tasks: ResearchTask[]): ResearchTask[] {
+  const have = new Set(tasks.map((t) => t.id));
+  const added = researchTasks
+    .filter((t) => !have.has(t.id))
+    .map((seed, i) => {
+      const number = `${8 + i}.0`;
+      return ensurePromptOutput({
+        ...seed,
+        number,
+        prompt: seed.prompt.replace(
+          `AI TASK ${seed.number}`,
+          `AI TASK ${number}`,
+        ),
+      });
+    });
+  return [...tasks, ...added];
+}
+
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 15, tasks }),
+    JSON.stringify({ version: 16, tasks }),
   ]);
 }
 
