@@ -64,6 +64,17 @@ Length check occurs at 0x75c20–0x75c28, **after** the vtable dispatch at 0x75b
 
 4. **Length cap of 0xd8 (216 bytes)** enforced before any `memcpy`. Weaker paths omit the `state[0x353]&1` guard but keep the 0xd8 cap.
 
+
+## Correction (review, 2026-12-29) — verdict UNKNOWN/PARTIAL
+
+The original SAFE_BY_CONTRACT conclusion is withdrawn as an overclaim. Corrected verdict: **UNKNOWN/PARTIAL**.
+
+- Descriptor issue: x2 is the message-context object, not directly the client buffer descriptor. The client descriptor is obtained separately through the context vtable +0x10 and passed to the implementation; therefore ldr x8,[x2] at 0x75978 and 0x75b5c must not be interpreted as reading a client descriptor.
+- First-byte reads: prior handler audit identifies handler 0x1d loads pointer/length at 0x6b81c, normalises zero length at 0x6b830, then reads first byte with ldrb w8,[x23] at 0x6b868; handler 0x1e loads at 0x6bea0, normalises at 0x6bebc, then ldrb w8,[x23] at 0x6bee0. Both reads precede relevant length/count validation and contradict a simple safe-by-contract conclusion.
+- Transport contract and retail reachability for zero-length/null descriptors remain UNKNOWN; cross-service NFC/CS RNG/DHCP evidence does not prove the bsdsocket contract.
+- No out-of-bounds read, crash, or memory-safety violation is claimed without pointer-provenance and reachability evidence.
+- Remaining work: reconstruct both implementation paths via vtable +0x10 descriptor, reconcile ldrb reads, prove or mark UNKNOWN zero-length pointer/mapping contract, complete binary byte size and explicit address convention.
+
 5. **Minimum length check**: `len >= 0x10` (16) or `len >= 0xc` (12) depending on service. Below minimum → error branch.
 
 **Pointer validity rules (verified across multiple services):**
