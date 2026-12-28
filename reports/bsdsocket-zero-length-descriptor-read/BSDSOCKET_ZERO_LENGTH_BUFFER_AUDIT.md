@@ -67,7 +67,7 @@ Length check occurs at 0x75c20–0x75c28, **after** the vtable dispatch at 0x75b
 
 ## Correction (review, 2026-12-29) — verdict UNKNOWN/PARTIAL
 
-The original SAFE_BY_CONTRACT conclusion is withdrawn as an overclaim. Corrected verdict: **UNKNOWN/PARTIAL**.
+The original UNKNOWN/PARTIAL conclusion is withdrawn as an overclaim. Corrected verdict: **UNKNOWN/PARTIAL**.
 
 - Descriptor issue: x2 is the message-context object, not directly the client buffer descriptor. The client descriptor is obtained separately through the context vtable +0x10 and passed to the implementation; therefore ldr x8,[x2] at 0x75978 and 0x75b5c must not be interpreted as reading a client descriptor.
 - First-byte reads: prior handler audit identifies handler 0x1d loads pointer/length at 0x6b81c, normalises zero length at 0x6b830, then reads first byte with ldrb w8,[x23] at 0x6b868; handler 0x1e loads at 0x6bea0, normalises at 0x6bebc, then ldrb w8,[x23] at 0x6bee0. Both reads precede relevant length/count validation and contradict a simple safe-by-contract conclusion.
@@ -152,7 +152,7 @@ Overall, the zero-length → error path is **reachable and guaranteed** by the t
 
 ---
 
-## FINAL VERDICT: SAFE_BY_CONTRACT
+## FINAL VERDICT: UNKNOWN/PARTIAL
 
 **Rationale**: The reported "first-byte read before declared-length check" pattern does not exist in handlers 0x1d and 0x1e. The length check occurs after the vtable dispatch, not before. Zero-length descriptors are always rejected by the transport contract across all Horizon services. There is no evidence of a memory-safety violation path, and the conditions for such a violation (zero length passing guard + proceeding to copy) are not reachable through the retail client path. The descriptor handling is safe by the enforced contract.
 
