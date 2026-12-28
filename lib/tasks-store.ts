@@ -24,11 +24,12 @@ audit (WC-01 only in Discord #tests-and-results); other
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 17, tasks: [...] }. Version 17 is exactly the ten
- * evidence-driven tasks numbered 8.0-17.0: on read, any copy
- * older than 17 is migrated by dropping only the seven obsolete
- * tasks 1.0-7.0 (PHASE7_TASK_IDS) and adding any of the ten new
- * seed tasks that are missing, renumbered 8.0-17.0. Existing
+ * { version: 18, tasks: [...] }. Version 18 is exactly the ten
+ * evidence-driven tasks displayed as 1.0-10.0: on read, any copy
+ * older than 18 is migrated by dropping only the seven obsolete
+ * tasks (PHASE7_TASK_IDS), adding any of the ten new
+ * seed tasks that are missing, and renumbering the ten by seed
+ * order to 1.0-10.0. Task IDs are unchanged. Existing
  * copies of the ten are kept exactly as stored (status,
  * reviewed flag, assignee); claims and submissions are separate
  * hashes and are never touched, and old reports stay on GitHub.
@@ -46,7 +47,7 @@ audit (WC-01 only in Discord #tests-and-results); other
  * Phase 7 migration below. Claims and submissions are
  * untouched; the new task id has no claim, so it starts Free.
  * The next admin save persists the migrated list in the
- * version-17 format, after which deletions are respected
+ * version-18 format, after which deletions are respected
  * exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -266,15 +267,15 @@ export async function getTasks(): Promise<ResearchTask[]> {
         if (Array.isArray(data)) {
           const parsed = sanitizeTasks(data);
           if (parsed) {
-            return dropObsoleteTasks(
-              activateChatGpt10(migrateToPhase7(parsed)),
+            return renumberTasks(
+              dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed))),
             );
           }
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            if (record.version === 17) return parsed;
+            if (record.version === 18) return renumberTasks(parsed);
             const migrated =
               record.version === 16 || record.version === 15
                 ? parsed
@@ -285,7 +286,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
                     : record.version === 10 || record.version === 11
                       ? appendNewTasks(replaceTasks1And7(parsed))
                       : migrateToPhase7(parsed);
-            return dropObsoleteTasks(activateChatGpt10(migrated));
+            return renumberTasks(dropObsoleteTasks(activateChatGpt10(migrated)));
           }
         }
       }
@@ -294,7 +295,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
     }
   }
   // Seed fallback (no KV copy / reset): the ten seed tasks,
-  // renumbered 8.0-17.0 to match production numbering.
+  // displayed as 1.0-10.0.
   return activateChatGpt10([]);
 }
 
@@ -383,11 +384,11 @@ function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
  * kept exactly as stored (status, reviewed flag, assignee;
  * claims/submissions are separate hashes and untouched, reports
  * stay on GitHub) and the ten new tasks are appended renumbered
- * 8.0-17.0 so nobody loses claimed or reviewed work. */
+ * 1.0-10.0 so nobody loses claimed or reviewed work. */
 function activateChatGpt10(tasks: ResearchTask[]): ResearchTask[] {
   const have = new Set(tasks.map((t) => t.id));
   const added = researchTasks
-    .map((seed, i) => ({ seed, number: `${8 + i}.0` }))
+    .map((seed, i) => ({ seed, number: `${1 + i}.0` }))
     .filter(({ seed }) => !have.has(seed.id))
     .map(({ seed, number }) =>
       ensurePromptOutput({
@@ -402,16 +403,40 @@ function activateChatGpt10(tasks: ResearchTask[]): ResearchTask[] {
   return [...tasks, ...added];
 }
 
-/** Production cleanup 2026-12-28 (KV v17): remove only the seven
- * obsolete tasks 1.0-7.0. The ten evidence-driven tasks 8.0-17.0
+/** Production cleanup 2026-12-28 (KV v17/v18): remove only the seven
+ * obsolete tasks. The ten evidence-driven tasks
  * are kept exactly as stored. Claims (pz:task-claims),
  * submissions (pz:task-submissions) and report files on GitHub
  * are separate and untouched, so old claims/reports remain
  * accessible even though their tasks are no longer listed. This
  * also removes the duplicate "bsdsocket: Three Handler Input
- * Audit" title (old Task 1.0 vs new Task 13.0). */
+ * Audit" title (old task vs new Task 6.0). */
 function dropObsoleteTasks(tasks: ResearchTask[]): ResearchTask[] {
   return tasks.filter((t) => !PHASE7_TASK_IDS.has(t.id));
+}
+
+/** Display renumbering 2026-12-28 (KV v18): the ten tasks are
+ * shown as 1.0-10.0 in seed order. Only the display number (and
+ * the AI TASK number inside the prompt) changes; task IDs,
+ * status, reviewed flag, assignee, claims, submissions and
+ * reports are all preserved exactly. */
+function renumberTasks(tasks: ResearchTask[]): ResearchTask[] {
+  const order = new Map(researchTasks.map((seed, i) => [seed.id, i]));
+  return [...tasks]
+    .sort(
+      (a, b) =>
+        (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+        (order.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+    )
+    .map((task, i) => {
+      const number = `${i + 1}.0`;
+      if (task.number === number) return task;
+      return {
+        ...task,
+        number,
+        prompt: task.prompt.replace(/AI TASK \d+\.0/, `AI TASK ${number}`),
+      };
+    });
 }
 
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
@@ -419,7 +444,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 17, tasks }),
+    JSON.stringify({ version: 18, tasks }),
   ]);
 }
 
