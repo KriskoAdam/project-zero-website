@@ -1,0 +1,113 @@
+﻿adrp+add xrefs to charset names: 90
+  region 0xd56c08..0xd56ec0  refs=11 distinct_names=11: ['EUC-JP', 'EUC-KR', 'ISO-2022-JP', 'ISO-2022-KR', 'ISO-8859-1', 'ISO-8859-2', 'ISO-8859-5', 'ISO-8859-7', 'KOI8-R', 'Shift_JIS', 'UTF-8']
+  region 0xd55908..0xd55ffc  refs=11 distinct_names=11: ['EUC-JP', 'EUC-KR', 'GBK', 'HZ-GB-2312', 'ISO-2022-JP', 'ISO-2022-KR', 'ISO-8859-1', 'ISO-8859-2', 'KOI8-R', 'Shift_JIS', 'UTF-8']
+  region 0xd56044..0xd56554  refs=10 distinct_names=10: ['EUC-JP', 'EUC-KR', 'GBK', 'ISO-2022-JP', 'ISO-2022-KR', 'ISO-8859-5', 'ISO-8859-7', 'KOI8-R', 'Shift_JIS', 'windows-1251']
+  region 0x982204..0x9826ec  refs=7 distinct_names=4: ['UTF-16', 'UTF-16BE', 'UTF-16LE', 'UTF-8']
+  region 0x9812c4..0x981540  refs=6 distinct_names=3: ['ISO-8859-1', 'US-ASCII', 'windows-1252']
+  region 0xd54830..0xd54ce0  refs=5 distinct_names=5: ['ISO-8859-1', 'ISO-8859-2', 'ISO-8859-5', 'ISO-8859-7', 'UTF-8']
+  region 0x7d9278..0x7d9398  refs=5 distinct_names=5: ['EUC-JP', 'ISO-2022-JP', 'Shift_JIS', 'windows-1252', 'x-user-defined']
+  region 0x984058..0x9844d4  refs=5 distinct_names=3: ['UTF-16BE', 'UTF-16LE', 'UTF-8']
+  region 0x983ab4..0x983e00  refs=5 distinct_names=3: ['EUC-KR', 'UTF-16BE', 'UTF-16LE']
+  region 0x985014..0x985230  refs=2 distinct_names=2: ['ISO-2022-JP', 'Shift_JIS']
+  region 0x7d867c..0x7d8700  refs=2 distinct_names=2: ['windows-1252', 'x-user-defined']
+  region 0x7335e4..0x733614  refs=2 distinct_names=2: ['ISO-8859-1', 'UTF-8']
+  region 0x981d00..0x981d24  refs=2 distinct_names=1: ['x-user-defined']
+  region 0x7190a4..0x719114  refs=2 distinct_names=1: ['UTF-8']
+  region 0xe2bdf8..0xe2bdf8  refs=1 distinct_names=1: ['UTF-8']
+  region 0xe25884..0xe25884  refs=1 distinct_names=1: ['UTF-8']
+  region 0xe24398..0xe24398  refs=1 distinct_names=1: ['UTF-8']
+  region 0xdcf668..0xdcf668  refs=1 distinct_names=1: ['UTF-8']
+  region 0xdcc368..0xdcc368  refs=1 distinct_names=1: ['UTF-8']
+  region 0xd984fc..0xd984fc  refs=1 distinct_names=1: ['UTF-8']
+
+All hits (addr -> name):
+  code 0x7190a4 (add 0x7190a8) -> UTF-8
+  code 0x719114 (add 0x719118) -> UTF-8
+  code 0x7335e4 (add 0x7335e8) -> UTF-8
+  code 0x733614 (add 0x733618) -> ISO-8859-1
+  code 0x78bb94 (add 0x78bb98) -> UTF-8
+  code 0x7b835c (add 0x7b8360) -> UTF-8
+  code 0x7b8928 (add 0x7b892c) -> UTF-8
+  code 0x7ccbe4 (add 0x7ccbe8) -> UTF-8
+  code 0x7d867c (add 0x7d8680) -> x-user-defined
+  code 0x7d8700 (add 0x7d8704) -> windows-1252
+  code 0x7d9278 (add 0x7d927c) -> x-user-defined
+  code 0x7d92ec (add 0x7d92f0) -> windows-1252
+  code 0x7d934c (add 0x7d9350) -> ISO-2022-JP
+  code 0x7d9370 (add 0x7d9374) -> EUC-JP
+  code 0x7d9398 (add 0x7d939c) -> Shift_JIS
+  code 0x8319a8 (add 0x8319ac) -> UTF-8
+  code 0x832304 (add 0x832308) -> UTF-8
+  code 0x95ac78 (add 0x95ac7c) -> US-ASCII
+  code 0x9812c4 (add 0x9812c8) -> windows-1252
+  code 0x9812e0 (add 0x9812e4) -> ISO-8859-1
+  code 0x9812f8 (add 0x9812fc) -> US-ASCII
+  code 0x98150c (add 0x981510) -> windows-1252
+  code 0x981524 (add 0x981528) -> ISO-8859-1
+  code 0x981540 (add 0x981544) -> US-ASCII
+  code 0x981d00 (add 0x981d04) -> x-user-defined
+  code 0x981d24 (add 0x981d28) -> x-user-defined
+  code 0x982204 (add 0x982208) -> UTF-16LE
+  code 0x982220 (add 0x982224) -> UTF-16BE
+  code 0x982260 (add 0x982264) -> UTF-16
+  code 0x9822e0 (add 0x9822e4) -> UTF-16LE
+  code 0x982300 (add 0x982304) -> UTF-16BE
+  code 0x982670 (add 0x982674) -> UTF-8
+  code 0x9826ec (add 0x9826f0) -> UTF-8
+  code 0x983ab4 (add 0x983ab8) -> EUC-KR
+  code 0x983d40 (add 0x983d44) -> UTF-16LE
+  code 0x983d8c (add 0x983d90) -> UTF-16LE
+  code 0x983dd8 (add 0x983ddc) -> UTF-16BE
+  code 0x983e00 (add 0x983e04) -> UTF-16BE
+  code 0x984058 (add 0x98405c) -> UTF-16LE
+  code 0x984104 (add 0x984108) -> UTF-16BE
+  code 0x984324 (add 0x984328) -> UTF-8
+  code 0x9843d4 (add 0x9843d8) -> UTF-8
+  code 0x9844d4 (add 0x9844d8) -> UTF-8
+  code 0x984fd0 (add 0x984fd4) -> EUC-JP
+  code 0x985014 (add 0x985018) -> ISO-2022-JP
+  code 0x985230 (add 0x985234) -> Shift_JIS
+  code 0xd54830 (add 0xd54834) -> UTF-8
+  code 0xd54848 (add 0xd5484c) -> ISO-8859-1
+  code 0xd54930 (add 0xd54934) -> ISO-8859-2
+  code 0xd54b20 (add 0xd54b24) -> ISO-8859-5
+  code 0xd54ce0 (add 0xd54ce4) -> ISO-8859-7
+  code 0xd55634 (add 0xd55638) -> windows-1251
+  code 0xd55908 (add 0xd5590c) -> KOI8-R
+  code 0xd55a08 (add 0xd55a0c) -> Shift_JIS
+  code 0xd55ac0 (add 0xd55ac4) -> EUC-JP
+  code 0xd55b3c (add 0xd55b40) -> ISO-2022-JP
+  code 0xd55cf8 (add 0xd55cfc) -> ISO-2022-KR
+  code 0xd55d8c (add 0xd55d90) -> EUC-KR
+  code 0xd55db8 (add 0xd55dbc) -> GBK
+  code 0xd55e24 (add 0xd55e28) -> HZ-GB-2312
+  code 0xd55f5c (add 0xd55f60) -> UTF-8
+  code 0xd55f78 (add 0xd55f7c) -> ISO-8859-1
+  code 0xd55ffc (add 0xd56000) -> ISO-8859-2
+  code 0xd56044 (add 0xd56048) -> ISO-8859-5
+  code 0xd56074 (add 0xd56078) -> ISO-8859-7
+  code 0xd56284 (add 0xd56288) -> windows-1251
+  code 0xd5638c (add 0xd56390) -> KOI8-R
+  code 0xd56434 (add 0xd56438) -> Shift_JIS
+  code 0xd5644c (add 0xd56450) -> EUC-JP
+  code 0xd56464 (add 0xd56468) -> ISO-2022-JP
+  code 0xd5650c (add 0xd56510) -> ISO-2022-KR
+  code 0xd5653c (add 0xd56540) -> EUC-KR
+  code 0xd56554 (add 0xd56558) -> GBK
+  code 0xd56c08 (add 0xd56c0c) -> UTF-8
+  code 0xd56c14 (add 0xd56c18) -> ISO-8859-1
+  code 0xd56c20 (add 0xd56c24) -> EUC-JP
+  code 0xd56c38 (add 0xd56c3c) -> EUC-KR
+  code 0xd56c50 (add 0xd56c54) -> Shift_JIS
+  code 0xd56cd4 (add 0xd56cd8) -> KOI8-R
+  code 0xd56cf8 (add 0xd56cfc) -> ISO-8859-7
+  code 0xd56d7c (add 0xd56d80) -> ISO-8859-5
+  code 0xd56d88 (add 0xd56d8c) -> ISO-8859-2
+  code 0xd56e84 (add 0xd56e88) -> ISO-2022-KR
+  code 0xd56ec0 (add 0xd56ec4) -> ISO-2022-JP
+  code 0xd984fc (add 0xd98500) -> UTF-8
+  code 0xdcc368 (add 0xdcc36c) -> UTF-8
+  code 0xdcf668 (add 0xdcf66c) -> UTF-8
+  code 0xe24398 (add 0xe2439c) -> UTF-8
+  code 0xe25884 (add 0xe25888) -> UTF-8
+  code 0xe2bdf8 (add 0xe2bdfc) -> UTF-8

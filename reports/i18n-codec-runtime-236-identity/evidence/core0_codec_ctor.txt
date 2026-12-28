@@ -1,0 +1,13 @@
+﻿--- 0xd565d0 (12) ---
+0xd565d0  str        w2, [x0, #8]
+0xd565d4  adrp       x8, #0x1250000
+0xd565d8  strh       wzr, [x0, #0x30]
+0xd565dc  ldr        x8, [x8, #0x6d0]
+0xd565e0  add        x8, x8, #0x10
+0xd565e4  str        wzr, [x0, #0x50]
+0xd565e8  stp        xzr, xzr, [x0, #0x10]
+0xd565ec  strb       wzr, [x0, #0x20]
+0xd565f0  str        x8, [x0]
+0xd565f4  ret        
+0xd565f8  udf        #0
+0xd565fc  udf        #0

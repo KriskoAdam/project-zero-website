@@ -1,0 +1,71 @@
+﻿--- 0x190c374 (70) ---
+0x190c374  sub        sp, sp, #0x70
+0x190c378  stp        x29, x30, [sp, #0x20]
+0x190c37c  stp        x26, x25, [sp, #0x30]
+0x190c380  stp        x24, x23, [sp, #0x40]
+0x190c384  stp        x22, x21, [sp, #0x50]
+0x190c388  stp        x20, x19, [sp, #0x60]
+0x190c38c  add        x29, sp, #0x20
+0x190c390  mov        x19, x0
+0x190c394  ldr        x0, [x0, #0x10]
+0x190c398  mov        x24, x5
+0x190c39c  mov        w25, w4
+0x190c3a0  mov        w20, w3
+0x190c3a4  mov        x22, x2
+0x190c3a8  mov        x23, x1
+0x190c3ac  mov        x21, x8
+0x190c3b0  cbnz       x0, #0x190c3c4
+0x190c3b4  ldr        w0, [x19, #8]
+0x190c3b8  bl         #0x1a9eaa0
+0x190c3bc  str        x0, [x19, #0x10]
+0x190c3c0  cbz        x0, #0x190c4e0
+0x190c3c4  bl         #0x1a9eab0
+0x190c3c8  ldr        x0, [x19, #0x10]
+0x190c3cc  and        w26, w25, #1
+0x190c3d0  sub        x3, x29, #0xc
+0x190c3d4  add        x6, sp, #0x10
+0x190c3d8  and        w7, w20, #1
+0x190c3dc  stur       wzr, [x29, #-0xc]
+0x190c3e0  mov        x1, x23
+0x190c3e4  mov        w2, w22
+0x190c3e8  str        wzr, [sp, #0x10]
+0x190c3ec  mov        x4, xzr
+0x190c3f0  mov        w5, wzr
+0x190c3f4  str        w26, [sp]
+0x190c3f8  bl         #0x1a9eac0
+0x190c3fc  mov        w25, w0
+0x190c400  ldr        x0, [x19, #0x10]
+0x190c404  bl         #0x1a9ead0
+0x190c408  cbz        w25, #0x190c414
+0x190c40c  mov        w8, #1
+0x190c410  strb       w8, [x24]
+0x190c414  ldr        w24, [sp, #0x10]
+0x190c418  sub        x8, x29, #8
+0x190c41c  add        x1, sp, #8
+0x190c420  mov        w0, w24
+0x190c424  bl         #0x1990974
+0x190c428  ldur       x25, [x29, #-8]
+0x190c42c  sub        x3, x29, #0xc
+0x190c430  add        x6, sp, #0x10
+0x190c434  ldr        x0, [x19, #0x10]
+0x190c438  and        w7, w20, #1
+0x190c43c  mov        x1, x23
+0x190c440  ldr        x4, [sp, #8]
+0x190c444  mov        w2, w22
+0x190c448  mov        w5, w24
+0x190c44c  str        w26, [sp]
+0x190c450  str        x25, [x21]
+0x190c454  bl         #0x1a9eac0
+0x190c458  ldr        w8, [x19, #8]
+0x190c45c  cmp        w8, #0x26
+0x190c460  b.hi       #0x190c484
+0x190c464  mov        w9, #1
+0x190c468  lsl        x8, x9, x8
+0x190c46c  mov        x9, #1
+0x190c470  movk       x9, #0x60, lsl #32
+0x190c474  tst        x8, x9
+0x190c478  b.eq       #0x190c484
+0x190c47c  ldrb       w8, [x19, #0x20]
+0x190c480  tbz        w8, #0, #0x190c498
+0x190c484  tbz        w20, #0, #0x190c4e4
+0x190c488  ldr        x0, [x19, #0x10]

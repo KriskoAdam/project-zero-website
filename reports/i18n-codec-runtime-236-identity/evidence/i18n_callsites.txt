@@ -1,0 +1,47 @@
+﻿
+===== webkit_c0_236
+  wkcI18NDecodePeer: stub 0xe36360
+  wkcI18NBeginDecodePeer: stub 0xe36370
+  wkcI18NBeginEncodePeer: stub 0xe363b0
+  wkcI18NEncodePeer: stub 0xe363c0
+  CALLSITES: 10
+    0xd56780 bl wkcI18NDecodePeer        w0: x0, [x19, #0x10] [ldr]
+    0xd5682c bl wkcI18NDecodePeer        w0: UNRESOLVED
+    0xd5690c bl wkcI18NBeginDecodePeer   w0: w0, [x23, #8] [ldr]
+    0xd56a60 bl wkcI18NBeginEncodePeer   w0: w0, [x20, #8] [ldr]
+    0xd56a84 bl wkcI18NEncodePeer        w0: x0, #0xd56b04 [cbz]
+    0xd56adc bl wkcI18NEncodePeer        w0: x0, [x20, #0x18] [ldr]
+    0xd56b58 bl wkcI18NBeginDecodePeer   w0: w0, [x19, #8] [ldr]
+    0xe1a924 bl wkcI18NBeginDecodePeer   w0: w0, wzr [reg-mov]
+    0xe1a960 bl wkcI18NDecodePeer        w0: x0, x19 [reg-mov]
+    0xe1a9b0 bl wkcI18NDecodePeer        w0: x0, x19 [reg-mov]
+
+===== webkit_c3_235
+  wkcI18NBeginDecodePeer: stub 0x1a9eaa0
+  wkcI18NDecodePeer: stub 0x1a9eac0
+  wkcI18NBeginEncodePeer: stub 0x1a9eaf0
+  wkcI18NEncodePeer: stub 0x1a9eb20
+  CALLSITES: 8
+    0x190c3b8 bl wkcI18NBeginDecodePeer   w0: w0, [x19, #8] [ldr]
+    0x190c3f8 bl wkcI18NDecodePeer        w0: x0, [x19, #0x10] [ldr]
+    0x190c454 bl wkcI18NDecodePeer        w0: x0, [x19, #0x10] [ldr]
+    0x190c57c bl wkcI18NBeginEncodePeer   w0: w0, [x19, #8] [ldr]
+    0x190c638 bl wkcI18NEncodePeer        w0: x0, [x19, #0x18] [ldr]
+    0x190c684 bl wkcI18NEncodePeer        w0: x0, [x19, #0x18] [ldr]
+    0x190c748 bl wkcI18NBeginDecodePeer   w0: w0, [x19, #8] [ldr]
+    0x190c78c bl wkcI18NDecodePeer        w0: x0, [x19, #0x10] [ldr]
+
+===== webkit_c3_236
+  wkcI18NBeginDecodePeer: stub 0x1a9ff70
+  wkcI18NDecodePeer: stub 0x1a9ff90
+  wkcI18NBeginEncodePeer: stub 0x1a9ffc0
+  wkcI18NEncodePeer: stub 0x1a9fff0
+  CALLSITES: 8
+    0x190d88c bl wkcI18NBeginDecodePeer   w0: w0, [x19, #8] [ldr]
+    0x190d8cc bl wkcI18NDecodePeer        w0: x0, [x19, #0x10] [ldr]
+    0x190d928 bl wkcI18NDecodePeer        w0: x0, [x19, #0x10] [ldr]
+    0x190da50 bl wkcI18NBeginEncodePeer   w0: w0, [x19, #8] [ldr]
+    0x190db0c bl wkcI18NEncodePeer        w0: x0, [x19, #0x18] [ldr]
+    0x190db58 bl wkcI18NEncodePeer        w0: x0, [x19, #0x18] [ldr]
+    0x190dc1c bl wkcI18NBeginDecodePeer   w0: w0, [x19, #8] [ldr]
+    0x190dc60 bl wkcI18NDecodePeer        w0: x0, [x19, #0x10] [ldr]

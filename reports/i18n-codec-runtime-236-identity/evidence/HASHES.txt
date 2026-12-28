@@ -1,0 +1,13 @@
+﻿a88fbfd34f4cc2d6a7b8a9dac2e8334255cd572db5a9eb8e1cb1cf7627f7af2f      586941  23.6.0 firmware NCA  core_0 peer_wkc.nro.lz4
+794974db893099d417f9c42e594bd5d8c9966496af60962efc17fe41b795b080      401810  23.6.0 firmware NCA  core_3 peer_wkc.nro.lz4
+a88fbfd34f4cc2d6a7b8a9dac2e8334255cd572db5a9eb8e1cb1cf7627f7af2f      586941  23.6.0 BrowserDll    core_0 peer_wkc.nro.lz4
+794974db893099d417f9c42e594bd5d8c9966496af60962efc17fe41b795b080      401810  23.6.0 BrowserDll    core_3 peer_wkc.nro.lz4
+a88fbfd34f4cc2d6a7b8a9dac2e8334255cd572db5a9eb8e1cb1cf7627f7af2f      586941  23.5.0 BrowserDll    core_0 peer_wkc.nro.lz4
+794974db893099d417f9c42e594bd5d8c9966496af60962efc17fe41b795b080      401810  23.5.0 BrowserDll    core_3 peer_wkc.nro.lz4
+a1d7365f928f89a4aa90daa5ec661803885aa0fbd91bba93f981b4bd1a346938     1064960  23.5.0 decompressed  core_0 peer_wkc.nro
+c4426f6fd99db8a3d7db2b1dc55fa537e5a68ea30f310c3b48599a3e87168e8a      798720  23.5.0 decompressed  core_3 peer_wkc.nro
+a1d7365f928f89a4aa90daa5ec661803885aa0fbd91bba93f981b4bd1a346938     1064960  23.6.0 decompressed  core_0 peer_wkc.nro (regen)
+c4426f6fd99db8a3d7db2b1dc55fa537e5a68ea30f310c3b48599a3e87168e8a      798720  23.6.0 decompressed  core_3 peer_wkc.nro (regen)
+fb7d856a36a3958ed11b6d64995922895490df34c9da7254a4ddd1e586b13892    34684928  23.5.0 webkit_wkc core_3 (decompressed)
+40cd225a745a5c05d1e36520d8d25aa367362c944dc6efae8fc84088d39a40f3    34689024  23.6.0 webkit_wkc core_3 (decompressed)
+75e12c89ac08037d2476c0805eed0f5ef74d5fc5f31591f13b4198de69914e80    19296256  23.6.0 webkit_wkc core_0 (decompressed)

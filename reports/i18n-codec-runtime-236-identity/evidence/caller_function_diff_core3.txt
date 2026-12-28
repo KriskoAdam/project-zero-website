@@ -1,0 +1,11 @@
+﻿235 insns 95  236 insns 95
+DIFF @idx 6: 235='bl #rel0x1926e8'                        236='bl #rel0x1926e4'
+DIFF @idx 9: 235='bl #rel0x1926ec'                        236='bl #rel0x1926e8'
+DIFF @idx 22: 235='bl #rel0x1926c8'                        236='bl #rel0x1926c4'
+DIFF @idx 25: 235='bl #rel0x1926cc'                        236='bl #rel0x1926c8'
+DIFF @idx 33: 235='bl #rel0x84550'                         236='bl #rel0x8454c'
+DIFF @idx 45: 235='bl #rel0x19266c'                        236='bl #rel0x192668'
+DIFF @idx 60: 235='bl #rel0x192650'                        236='bl #rel0x19264c'
+DIFF @idx 78: 235='bl #rel0x903ec'                         236='bl #rel0x903e8'
+total diffs 8 of 95
+NOT fully identical (see diffs)
