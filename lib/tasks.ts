@@ -1,8 +1,9 @@
 import type { Locale } from '@/lib/content';
 
-/** PROJECT ZERO research task seed.
- * The live /tasks page uses the KV copy until an administrator resets it
- * from /admin. Activated 2026-12-28 by KV migration v16 as tasks 8.0-17.0, appended after the existing tasks so claims, reviewed flags and reports are preserved.
+/** PROJECT ZERO Research Phase 2 task seed.
+ * The public /tasks page displays only these ten new tasks (1.0-10.0).
+ * Earlier task records, claims, submissions and report files are retained
+ * in storage/repository history and are not deleted by this phase switch.
  */
 export type TaskStatus = 'active' | 'in-progress' | 'done';
 export type TaskPriority = 'high' | 'medium' | 'low';
@@ -414,7 +415,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Note",
     note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   sk: {
     nav: "Úlohy",
@@ -457,7 +458,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Poznámka",
     note: "Tieto úlohy bežia paralelne s WC-01, ktorá zostáva samostatným vyšetrovaním s vysokou prioritou (XPath virtual dispatch).",
     metaTitle: "Výskumné úlohy — PROJECT ZERO | Bezpečnostný výskum Nintendo Switch Mariko",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   es: {
     nav: "Tareas",
@@ -500,7 +501,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Nota",
     note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   de: {
     nav: "Aufgaben",
@@ -543,7 +544,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Hinweis",
     note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   fr: {
     nav: "Tâches",
@@ -586,7 +587,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Note",
     note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   pt: {
     nav: "Tarefas",
@@ -629,7 +630,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Nota",
     note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   ja: {
     nav: "タスク",
@@ -672,6 +673,6 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "注記",
     note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
 };
