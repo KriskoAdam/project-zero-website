@@ -1312,9 +1312,15 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   .task-upload-file, .task-dropzone-buttons button,
   .task-copy, .task-upload-clear {
     width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
-    margin-left: 0; justify-content: center; text-align: center;
-    white-space: normal; overflow-wrap: anywhere;
+    flex: none; height: 44px; min-height: 44px; max-height: 44px;
+    padding: 0 16px; margin-left: 0; justify-content: center; text-align: center;
+    font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .task-claim input, .task-upload-actions > input { text-align: left; }
+  .task-upload { gap: 10px; padding: 14px; }
+  .task-claim { gap: 10px; padding: 14px; }
+  .task-dropzone { padding: 16px 14px; gap: 10px; }
+  .task-dropzone-buttons { width: 100%; }
 }
 
 /* ---------- Admin panel (/admin) ---------- */
