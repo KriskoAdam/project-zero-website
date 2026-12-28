@@ -1162,16 +1162,16 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
 .task-claim-state { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #eef3fb; }
 .task-claim.is-free .task-claim-state { color: #3ddc97; }
 .task-claim.is-taken .task-claim-state { color: #ffb454; }
-.task-claim-actions { display: inline-flex; gap: 7px; margin-left: auto; }
+.task-claim-actions { display: inline-flex; gap: 8px; margin-left: auto; flex: 1 1 260px; max-width: 420px; }
 .task-claim input {
-  width: 110px; padding: 7px 10px; border-radius: 999px; font: inherit; font-size: 12.5px;
+  flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 13px; box-sizing: border-box;
   border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: #ffffff;
 }
 .task-claim button {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
-  border-radius: 999px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px;
+  border-radius: 10px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
   border: 1px solid color-mix(in srgb, var(--task-color) 65%, transparent);
-  background: color-mix(in srgb, var(--task-color) 18%, transparent); color: #ffffff;
+  background: color-mix(in srgb, var(--task-color) 22%, transparent); color: #ffffff;
 }
 .task-claim button:disabled { opacity: 0.45; cursor: default; }
 .task-claim-release { margin-left: auto; }
@@ -1196,10 +1196,11 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   color: #7dd3fc; font-weight: 600; text-decoration: none;
 }
 .task-upload-submitted a:hover, .task-upload-message a:hover { text-decoration: underline; }
-.task-upload-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.task-upload-actions { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: stretch; }
+.task-upload-actions:has(> button:only-of-type) { grid-template-columns: 1fr auto; }
 .task-upload-actions > input {
-  flex: 1 1 110px; min-width: 0; padding: 7px 10px; border-radius: 999px;
-  font: inherit; font-size: 12.5px;
+  min-width: 0; height: 42px; padding: 0 12px; border-radius: 10px; box-sizing: border-box;
+  font: inherit; font-size: 13px;
   border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: #ffffff;
 }
 .task-upload-file {
@@ -1211,11 +1212,12 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
 .task-upload-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .task-upload-file input { display: none; }
 .task-upload-actions > button {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
-  border-radius: 999px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 16px;
+  border-radius: 10px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
   border: 1px solid color-mix(in srgb, var(--task-color) 65%, transparent);
   background: color-mix(in srgb, var(--task-color) 18%, transparent); color: #ffffff;
 }
+.task-upload-actions > button.task-upload-submit { background: color-mix(in srgb, var(--task-color) 38%, transparent); }
 .task-upload-actions > button:disabled { opacity: 0.45; cursor: default; }
 .task-upload-actions > button.task-upload-delete {
   border-color: rgba(255, 143, 163, 0.55);
@@ -1239,12 +1241,16 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   background: color-mix(in srgb, var(--task-color) 18%, transparent);
   border-color: var(--task-color);
 }
-.task-dropzone-buttons { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.task-dropzone-buttons { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .task-dropzone-buttons button {
-  padding: 7px 13px; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 12.5px; font-weight: 700;
+  height: 40px; padding: 0 20px; border-radius: 10px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 700;
   border: 1px solid color-mix(in srgb, var(--task-color) 65%, transparent);
-  background: color-mix(in srgb, var(--task-color) 14%, transparent); color: #ffffff;
+  background: color-mix(in srgb, var(--task-color) 24%, transparent); color: #ffffff;
+}
+.task-dropzone-buttons button.task-folder-link {
+  height: auto; padding: 2px 6px; border: 0; background: none;
+  font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
 }
 .task-upload-selected { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: #d7e1ef; }
 .task-upload-selected ul {
@@ -1301,24 +1307,22 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   .task-card, .task-card:nth-child(n + 5) { grid-column: span 12; min-width: 0; }
   .tasks-bottom { grid-template-columns: 1fr; }
   .tasks-common ul { grid-template-columns: 1fr; }
-  /* 4 buttons side by side, equal width, normal height */
-  .task-claim, .task-upload { min-width: 0; }
-  .task-claim-actions { display:grid; grid-template-columns:1fr 1fr; width:100%; margin-left:0; gap:8px; }
-  .task-upload-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; margin-left:0; gap:6px; }
-  .task-upload-actions > input { grid-column:1 / -1; }
+  /* Fewer, clearer task actions: name on top, then Upload (+ Delete only when submitted) */
+  .task-claim, .task-upload { min-width: 0; gap: 10px; padding: 14px; }
+  .task-claim-actions { display: grid; grid-template-columns: 1fr auto; width: 100%; max-width: none; margin-left: 0; gap: 8px; }
+  .task-upload-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .task-upload-actions:has(> button:only-of-type) { grid-template-columns: 1fr; }
+  .task-upload-actions > input { grid-column: 1 / -1; }
   .task-claim input, .task-claim button,
-  .task-upload-actions > input, .task-upload-actions > button,
-  .task-copy, .task-upload-clear {
-    width:100%; max-width:100%; min-width:0; box-sizing:border-box; flex:none;
-    height:44px; min-height:44px; max-height:44px; padding:0 6px; margin-left:0;
-    justify-content:center; text-align:center; font-size:11px; line-height:1.15;
-    white-space:normal; overflow:hidden;
+  .task-upload-actions > input, .task-upload-actions > button {
+    width: 100%; min-width: 0; box-sizing: border-box; height: 46px; margin-left: 0;
+    border-radius: 12px; justify-content: center; font-size: 13.5px; white-space: nowrap;
   }
-  .task-claim input, .task-upload-actions > input { text-align:left; padding:0 14px; font-size:14px; }
-  .task-upload-actions > button svg { display:none; }
-  .task-upload { gap:10px; padding:14px; }
-  .task-claim { gap:10px; padding:14px; }
-  .task-dropzone { padding:16px 14px; gap:10px; }
+  .task-claim input, .task-upload-actions > input { text-align: left; padding: 0 14px; font-size: 14px; }
+  .task-claim button { padding: 0 14px; }
+  .task-dropzone { padding: 18px 14px; gap: 10px; }
+  .task-dropzone-buttons { width: 100%; }
+  .task-dropzone-buttons button:not(.task-folder-link) { width: 100%; height: 46px; border-radius: 12px; font-size: 14px; }
 }
 
 /* ---------- Admin panel (/admin) ---------- */
