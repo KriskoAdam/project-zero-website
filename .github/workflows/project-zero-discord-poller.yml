@@ -1,0 +1,40 @@
+name: Project Zero Discord poller
+on:
+  schedule:
+    - cron: "*/35 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: project-zero-discord-poller
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore polling cursor
+        uses: actions/cache/restore@v4
+        with:
+          path: .bot-state
+          key: project-zero-discord-cursor-${{ github.run_id }}
+          restore-keys: project-zero-discord-cursor-
+      - run: python -m pip install httpx
+      - name: Poll Discord
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_MAIN_CHANNEL_ID: ${{ secrets.DISCORD_MAIN_CHANNEL_ID }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+        run: python discord-bot/poller.py
+      - name: Save polling cursor
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .bot-state
+          key: project-zero-discord-cursor-${{ github.run_id }}
