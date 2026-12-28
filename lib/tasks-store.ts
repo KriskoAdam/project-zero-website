@@ -147,7 +147,7 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
  * listed.
  */
 const OLD_TASK_IDS = new Set([
-  ['cert-callback-mode-sweep','wc01-console-probe-completion','ipc-server-dispatch-decode','peer-wkc-pasteboard-null-dispatch','nfc-debug-dispatch-audit','i18n-codec-footprint-sweep','artifact-acquisition-236',
+  'cert-callback-mode-sweep','wc01-console-probe-completion','ipc-server-dispatch-decode','peer-wkc-pasteboard-null-dispatch','nfc-debug-dispatch-audit','i18n-codec-footprint-sweep','artifact-acquisition-236',
   'dhcp-vulnerability',
   'proxy-tls-lifecycle',
   'certificate-blocklist',
