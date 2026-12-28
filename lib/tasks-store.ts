@@ -72,12 +72,25 @@ function str(value: unknown, max: number): string {
 /** Every copied AI prompt must explicitly name its required output
  * file. Older seed/KV prompts listed it only in the task card, so
  * some AIs never created the report file (Ian_04, 2026-12-28). */
+const GLOBAL_SELF_REVIEW = `
+
+GLOBAL SELF-REVIEW (REQUIRED, Ian_04's idea): Before you finish, review your own work against this original prompt, point by point:
+1. Re-read every requirement, scope limit, input file and required output above. Make a checklist and mark each item DONE, PARTIAL or MISSING with evidence (file, address, hash or section).
+2. Verify every address, hash, count and quoted instruction in your report against the actual binary/files you analyzed. If you did not analyze the binary yourself, say so honestly instead of copying claims.
+3. Check your verdict matches your evidence: no defect, bug or jailbreak claim without proof; use UNKNOWN/PARTIAL when evidence is missing.
+4. Fix anything wrong or missing that you can still fix. For anything you cannot fix, list it openly in the report as missing/unknown - never hide it.
+5. Add a short "Self-review" section at the end of the main report with the checklist result, then only finish.`;
+
 function ensurePromptOutput(task: ResearchTask): ResearchTask {
-  if (!task.output || task.prompt.includes(task.output)) return task;
-  return {
-    ...task,
-    prompt: `${task.prompt}\n\nOUTPUT FILE (REQUIRED): Create the main report file named exactly ${task.output}. Do not only answer in chat. Upload ${task.output} together with all other generated files when you submit the task.`,
-  };
+  let prompt = task.prompt;
+  if (task.output && !prompt.includes(task.output)) {
+    prompt = `${prompt}\n\nOUTPUT FILE (REQUIRED): Create the main report file named exactly ${task.output}. Do not only answer in chat. Upload ${task.output} together with all other generated files when you submit the task.`;
+  }
+  if (!prompt.includes('GLOBAL SELF-REVIEW')) {
+    prompt = `${prompt}${GLOBAL_SELF_REVIEW}`;
+  }
+  if (prompt === task.prompt) return task;
+  return { ...task, prompt };
 }
 
 /**
