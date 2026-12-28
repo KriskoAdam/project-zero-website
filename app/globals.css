@@ -215,7 +215,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 .nav-dropdown.is-open .nav-dropdown-chevron { transform: rotate(180deg); }
 .nav-dropdown-menu {
   position: absolute; left: 50%; top: calc(100% + 14px);
-  transform: translate(-50%, 6px);
+  transform: translate(-50%, 0);
   min-width: 230px; padding: 8px;
   display: flex; flex-direction: column; gap: 2px;
   border-radius: 16px; border: 1px solid var(--line-strong);
@@ -228,6 +228,14 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 .nav-dropdown.is-open .nav-dropdown-menu {
   opacity: 1; visibility: visible; pointer-events: auto;
   transform: translate(-50%, 0);
+}
+/* Invisible bridge over the 14px gap between toggle and menu, so moving
+   the pointer down to an item does not trigger mouse-leave and close it. */
+@media (hover: hover) and (min-width: 1081px) {
+  .nav-dropdown-menu::before {
+    content: ""; position: absolute; left: 0; right: 0;
+    top: -14px; height: 14px;
+  }
 }
 .nav-dropdown-menu a {
   white-space: nowrap; padding: 9px 12px; border-radius: 10px;
