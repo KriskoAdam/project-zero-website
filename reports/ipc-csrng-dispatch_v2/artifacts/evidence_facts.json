@@ -1,0 +1,211 @@
+{
+  "hashes": {
+    "spl.kip1": {
+      "size": 69908,
+      "sha256": "1ad1131e9bbd10305069f4f0223a3f8da56c3e5c91c94f7d959d750eb0e207e5"
+    },
+    "spl_mem_correct.bin": {
+      "size": 225280,
+      "sha256": "0b8e06c0434acc06a1fe6733422b1fc48cad0f64531785c9fb3d623861025d98"
+    },
+    "spl_uncomp.bin": {
+      "size": 225280,
+      "sha256": "5ca48d97b69dd5bde196f6e9e7c1af3a319b7c7d0a10aef4a11ea5203194a916",
+      "superseded": true,
+      "differs_from_corrected": {
+        "count": 17,
+        "first_offset": "0x0",
+        "last_offset": "0x14"
+      }
+    }
+  },
+  "header": {
+    "magic": 827345227,
+    "name": "spl",
+    "title_id": 72057594037927976,
+    "priority": 27,
+    "core": 3,
+    "flags": 127,
+    "segments": [
+      {
+        "index": 0,
+        "out_offset": 0,
+        "out_size": 98776,
+        "comp_size": 55000,
+        "align": 0
+      },
+      {
+        "index": 1,
+        "out_offset": 102400,
+        "out_size": 26476,
+        "comp_size": 12656,
+        "align": 4096
+      },
+      {
+        "index": 2,
+        "out_offset": 131072,
+        "out_size": 8400,
+        "comp_size": 1996,
+        "align": 0
+      },
+      {
+        "index": 3,
+        "out_offset": 143360,
+        "out_size": 81920,
+        "comp_size": 0,
+        "align": 0
+      }
+    ]
+  },
+  "service_strings": {
+    "spl:": {
+      "address": 102720,
+      "value": "spl:"
+    },
+    "csrng": {
+      "address": 102725,
+      "value": "csrng"
+    },
+    "spl:mig": {
+      "address": 102731,
+      "value": "spl:mig"
+    },
+    "spl:fs": {
+      "address": 102739,
+      "value": "spl:fs"
+    },
+    "spl:ssl": {
+      "address": 102746,
+      "value": "spl:ssl"
+    },
+    "spl:es": {
+      "address": 102754,
+      "value": "spl:es"
+    },
+    "spl:manu": {
+      "address": 102761,
+      "value": "spl:manu"
+    }
+  },
+  "registration_table_slots": {
+    "0x21088": {
+      "table_pointer": 132776,
+      "handler_pointer": 5456
+    },
+    "0x21090": {
+      "table_pointer": 132784,
+      "handler_pointer": 7920
+    },
+    "0x21098": {
+      "table_pointer": 132792,
+      "handler_pointer": 8576
+    },
+    "0x210a0": {
+      "table_pointer": 132800,
+      "handler_pointer": 12656
+    },
+    "0x210a8": {
+      "table_pointer": 132808,
+      "handler_pointer": 15088
+    },
+    "0x210b0": {
+      "table_pointer": 132816,
+      "handler_pointer": 16736
+    },
+    "0x210b8": {
+      "table_pointer": 132824,
+      "handler_pointer": 20672
+    }
+  },
+  "csrng_object": {
+    "object_address": "0x33e70",
+    "vtable_address": "0x20100",
+    "vtable_slots": [
+      1072,
+      1072,
+      2000,
+      2000,
+      2080
+    ],
+    "init_array_0x20018": 21488,
+    "data_qwords": {
+      "0x211d0": 131136,
+      "0x211d8": 131208,
+      "0x211e0": 131312,
+      "0x211e8": 131160
+    },
+    "vtable_base_0x211e0": 131312
+  },
+  "handler_instructions": 72,
+  "helper_instructions": 92,
+  "runtime_state_init": {
+    "global_state": "0x34788",
+    "registration_tail_callsite_0x5840": "0x72c",
+    "init_0x10bc0_callsite_0x104b0": "0x10c7c",
+    "direct_refs_0x104b0": [
+      "0x10c7c"
+    ]
+  },
+  "control_flow": {
+    "direct_refs": {
+      "0x440": [
+        "0x7cc0"
+      ],
+      "0x7c70": [
+        "0x88"
+      ],
+      "0x5840": [
+        "0x72c"
+      ],
+      "0x1ef0": [],
+      "0x10550": [
+        "0x824"
+      ],
+      "0x2010": [
+        "0x1f94"
+      ],
+      "0xc630": [
+        "0x490",
+        "0x4f4",
+        "0x558",
+        "0x5bc",
+        "0x620",
+        "0x684",
+        "0x6e8"
+      ],
+      "0xc720": [
+        "0xdc30"
+      ],
+      "0xc580": [
+        "0xc6e8"
+      ],
+      "0x14010": [
+        "0x104dc",
+        "0x105dc"
+      ],
+      "0x10bc0": [
+        "0x584c"
+      ],
+      "0x104b0": [
+        "0x10c7c"
+      ]
+    },
+    "svc_0x7f_sites": [
+      "0x14358"
+    ],
+    "aes_instruction_count": 19,
+    "aesimc_instruction_count": 9
+  },
+  "xor_loop_0x1085c": {
+    "ldrb": 64,
+    "eor": 32,
+    "strb": 32
+  },
+  "rodata_descriptor": {
+    "pointer": "0x193f0",
+    "data_qword_references": [
+      "0x210f8"
+    ],
+    "bytes": "1000100000010000000006000000000000000000000000000000000000000000"
+  }
+}

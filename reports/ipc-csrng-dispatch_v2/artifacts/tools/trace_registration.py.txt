@@ -1,0 +1,76 @@
+from capstone import *
+import struct
+
+data = open('spl_mem_correct.bin','rb').read()
+md = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
+md.detail = True
+md.skipdata = True
+text = data[0:0x181d8]
+insns = list(md.disasm(text, 0))
+idx_by_addr = {ins.address: i for i, ins in enumerate(insns)}
+
+def dump_mem(addr, n, label):
+    print(f'\n{label} @ {addr:#x}:')
+    for off in range(0, n, 16):
+        row = data[addr+off:addr+off+16]
+        qs = ' '.join(f'{struct.unpack_from("<Q", row, j)[0]:#018x}' for j in range(0, len(row), 8))
+        print(f'  {addr+off:#08x}: {row.hex()}  qwords: {qs}')
+
+dump_mem(0x21060, 0x80, '.data GOT-like')
+dump_mem(0x330e40, 0xa0, '.bss objects')
+dump_mem(0x33e40, 0x60, '.bss objects2')
+
+# compute ADRP page + next ADD/LDR
+def adrp_target_at(i):
+    if i >= len(insns): return None
+    ins = insns[i]
+    if ins.mnemonic == 'adrp':
+        try: return ins.operands[1].imm
+        except Exception: return None
+    return None
+
+print('\nCode around 0xc630:')
+for ins in insns:
+    if 0xc5c0 <= ins.address < 0xc720:
+        print(f'  {ins.address:#06x}: {ins.mnemonic} {ins.op_str}')
+
+print('\nRefs to 0x330e00..0x330f00:')
+for i, ins in enumerate(insns):
+    if ins.mnemonic == 'adrp':
+        try: tgt = ins.operands[1].imm
+        except Exception: continue
+        if tgt == 0x33000:
+            # look next few for add/ldr offset
+            for j in range(i+1, min(i+6, len(insns))):
+                nxt = insns[j]
+                if nxt.mnemonic == 'add' and nxt.operands[2].type == 2: # imm
+                    t = 0x33000 + nxt.operands[2].imm
+                    if 0x330e00 <= t < 0x330f00:
+                        print(f'  {ins.address:#06x}: adrp {ins.op_str} + {nxt.address:#06x}: {nxt.mnemonic} {nxt.op_str} -> {t:#x}')
+                        for k in range(max(0,i-4), min(len(insns), j+8)):
+                            print(f'      {insns[k].address:#06x}: {insns[k].mnemonic} {insns[k].op_str}')
+                        break
+
+print('\nRefs to 0x21060..0x210c0:')
+for i, ins in enumerate(insns):
+    if ins.mnemonic == 'adrp':
+        try: tgt = ins.operands[1].imm
+        except Exception: continue
+        if tgt == 0x21000:
+            for j in range(i+1, min(i+4, len(insns))):
+                nxt = insns[j]
+                if nxt.mnemonic in ('ldr','add','str') and nxt.operands[1].type == 3: # mem
+                    disp = nxt.operands[1].mem.disp
+                    if 0x60 <= disp <= 0xc0:
+                        print(f'  {ins.address:#06x}: {ins.mnemonic} {ins.op_str}; {nxt.address:#06x}: {nxt.mnemonic} {nxt.op_str}')
+                        break
+
+print('\nAll calls to 0xc630:')
+for ins in insns:
+    if ins.mnemonic == 'bl' and ins.op_str.startswith('#0xc630'):
+        print(f'  {ins.address:#06x}: {ins.mnemonic} {ins.op_str}')
+
+print('\nFunctions/refs using 0x23000:')
+for i, ins in enumerate(insns):
+    if ins.mnemonic == 'adr' and ins.operands[1].imm == 0x23000:
+        print(f'  {ins.address:#06x}: adr {ins.op_str}')
