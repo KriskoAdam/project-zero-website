@@ -8,14 +8,14 @@ import type { Locale } from '@/lib/content';
  *  and apply immediately. This file is the seed / fallback and
  *  the reset target in the admin panel.
  * ============================================================
- *  Phase 7 tasks 1.0-7.0, replacing the completed Phase 6 set
- *  (7/7 reviewed 2026-12-28, no jailbreak). Phase 7 tasks are
+ *  Phase 6 tasks 1.0-7.0, replacing the completed Phase 5 set
+ *  (7/7 reviewed 2026-12-28, no jailbreak). Phase 6 tasks are
  *  smaller: one service, one question per task.
  *  Mark solved: status: 'active' -> 'done' (or 'in-progress').
  *  Claim: assignee: 'Name' (null = free); with KV connected,
  *  members claim/release on the page and everyone sees it.
  *  Output upload on the page commits to reports/<task-id>/.
- *  Each task carries its own full AI prompt in `prompt`,
+ *  Each task carries its own full Codex prompt in `prompt`,
  *  copied verbatim; it is NOT generated from the checklist.
  * ============================================================
  */
@@ -47,113 +47,715 @@ export interface ResearchTask {
 
 export const researchTasks: ResearchTask[] = [
   {
-    id: "settings-value-range-internal", number: "1.0", icon: "ipc", color: "#f472b6",
-    priority: "high", status: 'active', assignee: null,
-    title: "Settings Value Range: Internal Getter/Setter Check", output: "SETTINGS_VALUE_RANGE_INTERNAL.md",
-    prompt: "AI TASK 1.0 - SETTINGS VALUE RANGE: INTERNAL GETTER/SETTER CHECK (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 5.0 found settings IPC handlers check buffer bounds but pass setting values to internal getters/setters without range-checking the value at IPC level. Question: do the internal functions range-check the value, and what happens with an out-of-range value?\nInputs: reports/ipc-settings-dispatch/IPC_SETTINGS_DISPATCH.md in KriskoAdam/project-zero-website, and the exact settings binary named there (state name/size/SHA-256).\nSteps: 1) Take the 3 handlers audited in Phase 6 and follow each value into its internal getter/setter (vtable offset, target address). 2) For each, list every comparison/branch on the value with instruction addresses. 3) State the accepted range or UNKNOWN. 4) Check array indexing with the value: is the index bounded before use? Evidence per claim.\nVerdict exactly one: VALUE_RANGE_CHECKED, VALUE_NOT_CHECKED, UNKNOWN.",
+    id: "i18n-codec-proof-recheck",
+    number: "1.0",
+    icon: "nfc",
+    color: "#a78bfa",
+    priority: "high",
+    status: 'active',
+    assignee: null,
+    title: "I18N Codec Proof Recheck (Alfredo Corrections)",
+    output: "I18N_CODEC_PROOF_RECHECK.md",
+    prompt: `CODEX TASK 1.0 - I18N CODEC PROOF RECHECK (PHASE 6)
+Phase 5 Task 6.0 verdict ALL_CODECS_COHERENT was corrected by alfredo36101: not proven. NFC debug read-all is closed debug-only, so this replaces the old Task 1.0.
+Objective: prove or refute codec state coherence correctly.
+Known corrections to verify: in 23.5.0 [x29,#0x68] in EncodePeer is a stack argument, not codec state; save/restore were swapped (save copies state+4 to state+0x44); dispatch table is per function, nothing per codec id.
+Inputs: reports/i18n-codec-footprint-sweep_v2/I18N_CODEC_FOOTPRINT_SWEEP.md and the exact 23.5.0 peer_wkc binary named there (state name/size/SHA-256).
+Steps: 1) Identify EncodePeer frame layout, prove what [x29,#0x68] is. 2) Re-derive save and restore direction with addresses/instructions. 3) List per-function table entries; state what is/is not per codec id. 4) For each codec id reachable, give max state offset evidence or UNKNOWN. Never invent addresses. Upload ALL files.
+Verdict exactly one: ALL_CODECS_COHERENT_PROVEN, NOT_PROVEN, BUG_FOUND, UNKNOWN. Plus 5-sentence simple summary.`,
     text: {
-      en: { description: "Follow settings values into internal getters/setters: is the value range-checked there?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      sk: { description: "Sleduj hodnoty settings do interných funkcií: kontroluje sa tam rozsah?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      es: { description: "Sigue los valores de settings hasta las funciones internas: ¿se valida el rango?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      de: { description: "Settings-Werte in interne Funktionen verfolgen: wird der Bereich geprüft?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      fr: { description: "Suivre les valeurs settings dans les fonctions internes : la plage est-elle vérifiée ?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      pt: { description: "Seguir valores settings nas funções internas: o intervalo é verificado?", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] },
-      ja: { description: "settings値を内部関数まで追跡し、範囲チェックがあるか確認する。", checklist: ["3 handlers followed inside", "Comparisons with addresses", "Accepted range or UNKNOWN", "Index bounds evidence"] }
+      en: {
+        description: "Recheck I18N codec proof: stack argument, save/restore direction, per-function table.",
+        checklist: [
+          "Register nfp:user/sys/dbg callsites",
+          "Vtable per variant with evidence",
+          "Trace computed dispatch to 0x58330",
+          "YES/NO/UNKNOWN per variant",
+        ],
+      },
+      sk: {
+        description: "Prekontroluj I18N dôkaz: stack argument, smer save/restore, tabuľka per funkcia.",
+        checklist: [
+          "Registrácie nfp:user/sys/dbg",
+          "Vtable pre každý variant s dôkazom",
+          "Stopa dispatchu na 0x58330",
+          "ÁNO/NIE/UNKNOWN pre každý variant",
+        ],
+      },
+      es: {
+        description: "Demuestra qué variante NFC (nfp:user, nfp:sys o nfp:dbg) alcanza el debug read-all sin control de access-ID.",
+        checklist: [
+          "Registros nfp:user/sys/dbg",
+          "Vtable por variante con evidencia",
+          "Rastrear dispatch hasta 0x58330",
+          "SÍ/NO/UNKNOWN por variante",
+        ],
+      },
+      de: {
+        description: "Beweise, welche NFC-Variante (nfp:user, nfp:sys oder nfp:dbg) das Debug-Read-All ohne Access-ID-Prüfung erreicht.",
+        checklist: [
+          "Registrierungen nfp:user/sys/dbg",
+          "Vtable je Variante mit Belegen",
+          "Dispatch bis 0x58330 verfolgen",
+          "JA/NEIN/UNKNOWN je Variante",
+        ],
+      },
+      fr: {
+        description: "Prouver quelle variante NFC (nfp:user, nfp:sys ou nfp:dbg) atteint le debug read-all sans contrôle access-ID.",
+        checklist: [
+          "Enregistrements nfp:user/sys/dbg",
+          "Vtable par variante avec preuves",
+          "Tracer le dispatch vers 0x58330",
+          "OUI/NON/UNKNOWN par variante",
+        ],
+      },
+      pt: {
+        description: "Provar qual variante NFC (nfp:user, nfp:sys ou nfp:dbg) alcança o debug read-all sem controlo access-ID.",
+        checklist: [
+          "Registos nfp:user/sys/dbg",
+          "Vtable por variante com evidência",
+          "Rastrear dispatch até 0x58330",
+          "SIM/NÃO/UNKNOWN por variante",
+        ],
+      },
+      ja: {
+        description: "どのNFCサービスvariant（nfp:user/sys/dbg）がaccess-ID検査なしのdebug read-allに到達するか証明する。",
+        checklist: [
+          "nfp:user/sys/dbg登録箇所",
+          "variantごとのvtableと証拠",
+          "0x58330へのdispatch追跡",
+          "variantごとにYES/NO/UNKNOWN",
+        ],
+      },
     },
   },
   {
-    id: "i18n-internal-codec-function", number: "2.0", icon: "i18n", color: "#a78bfa",
-    priority: "high", status: 'active', assignee: null,
-    title: "I18N Internal Codec Function 0x15c40 Per-Codec Audit", output: "I18N_INTERNAL_CODEC_FUNCTION.md",
-    prompt: "AI TASK 2.0 - I18N INTERNAL CODEC FUNCTION 0X15C40 PER-CODEC AUDIT (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 1.0 verdict NOT_PROVEN: save/restore copy looks structurally safe, but internal function 0x15c40 was not analysed per codec. Question: for each reachable codec id, does 0x15c40 stay inside the state buffer?\nInputs: reports/i18n-codec-proof-recheck/I18N_CODEC_PROOF_RECHECK.md and reports/i18n-codec-footprint-sweep_v2/I18N_CODEC_FOOTPRINT_SWEEP.md in KriskoAdam/project-zero-website, and the exact peer_wkc binary named there.\nSteps: 1) Decode 0x15c40 fully: frame, state pointer, every state offset read/written with addresses. 2) Per codec id reachable, give max state offset evidence or UNKNOWN. 3) Check length/offset arithmetic for overflow. 4) Compare against the 64-byte save/restore window from Phase 5/6.\nVerdict exactly one: ALL_CODECS_COHERENT_PROVEN, NOT_PROVEN, BUG_FOUND, UNKNOWN.",
+    id: "ipc-bsdsocket-dispatch",
+    number: "2.0",
+    icon: "network",
+    color: "#fb7185",
+    priority: "medium",
+    status: 'active',
+    assignee: null,
+    title: "IPC One Service: bsdsocket Dispatch Decode",
+    output: "IPC_BSDSOCKET_DISPATCH.md",
+    prompt: `CODEX TASK 2.0 - IPC BSDSOCKET DISPATCH DECODE (PHASE 6)
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
+
+Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 9 SFCI-validating ProcessMessage functions in the bsdsocket server, but could not bind them to service names (bsd:a, sfdnsres, nsd:u). Decode ONLY the bsdsocket server: bind each ProcessMessage to its service name and list its commands. DNS names and socket data come from page traffic, so this server matters.
+
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The bsdsocket server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
+
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (bsd:a, sfdnsres, nsd:u): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
+
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
+
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
+
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
-      en: { description: "Audit internal codec function 0x15c40 per codec id: max state offset evidence.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      sk: { description: "Audit internej funkcie 0x15c40 pre každý codec: dôkaz max offsetu.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      es: { description: "Audita la función interna 0x15c40 por códec: offset máximo con evidencia.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      de: { description: "Interne Funktion 0x15c40 je Codec prüfen: maximaler State-Offset mit Belegen.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      fr: { description: "Auditer la fonction interne 0x15c40 par codec : offset max avec preuves.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      pt: { description: "Auditar a função interna 0x15c40 por codec: offset máximo com evidência.", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] },
-      ja: { description: "内部関数0x15c40をcodecごとに監査し、最大offsetの証拠を示す。", checklist: ["0x15c40 fully decoded", "Per-codec max offset", "Overflow arithmetic checked", "Save/restore window compared"] }
+      en: {
+        description: "Decode only the bsdsocket server: bind its ProcessMessage functions to bsd:a, sfdnsres, nsd:u and list command ID to handler.",
+        checklist: [
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
+        ],
+      },
+      sk: {
+        description: "Dekóduj len server bsdsocket: priraď ProcessMessage funkcie k bsd:a, sfdnsres, nsd:u a vypíš command ID na handler.",
+        checklist: [
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
+        ],
+      },
+      es: {
+        description: "Decodifica solo el servidor bsdsocket: vincula ProcessMessage a bsd:a, sfdnsres, nsd:u y lista command ID a handler.",
+        checklist: [
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
+        ],
+      },
+      de: {
+        description: "Nur den bsdsocket-Server dekodieren: ProcessMessage an bsd:a, sfdnsres, nsd:u binden und Command-ID zu Handler listen.",
+        checklist: [
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
+        ],
+      },
+      fr: {
+        description: "Décoder uniquement le serveur bsdsocket : lier ProcessMessage à bsd:a, sfdnsres, nsd:u et lister command ID vers handler.",
+        checklist: [
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
+        ],
+      },
+      pt: {
+        description: "Descodificar apenas o servidor bsdsocket: ligar ProcessMessage a bsd:a, sfdnsres, nsd:u e listar command ID para handler.",
+        checklist: [
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
+        ],
+      },
+      ja: {
+        description: "bsdsocketサーバーのみ解読：ProcessMessageをbsd:a, sfdnsres, nsd:uに結び付け、command IDからhandlerを一覧化。",
+        checklist: [
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
+        ],
+      },
     },
   },
   {
-    id: "ipc-fsp-srv-dispatch", number: "3.0", icon: "ipc", color: "#38c8f0",
-    priority: "medium", status: 'active', assignee: null,
-    title: "IPC One Service: fsp-srv (FS.kip1) Dispatch Decode", output: "IPC_FSP_SRV_DISPATCH.md",
-    prompt: "AI TASK 3.0 - IPC ONE SERVICE: FSP-SRV (FS.KIP1) DISPATCH DECODE (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: FS.kip1 was extracted in Phase 6 Task 7.0. Decode only fsp-srv: bind its ProcessMessage functions to service names and list command ID to handler.\nInputs: reports/artifact-package2-kip1-extract/ARTIFACT_PACKAGE2_KIP1_EXTRACT.md in KriskoAdam/project-zero-website for the extraction chain and hashes; use the extracted FS.kip1 from that chain (state name/size/SHA-256, do not invent a substitute).\nSteps: 1) Registration per service name with evidence. 2) Command ID to handler table. 3) Check 3 handlers for length/offset/handle checks. 4) Note which commands take paths/buffers from the client.\nVerdict exactly one: DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN.",
+    id: "ipc-nifm-dispatch",
+    number: "3.0",
+    icon: "ipc",
+    color: "#60a5fa",
+    priority: "medium",
+    status: 'active',
+    assignee: null,
+    title: "IPC One Service: nifm Dispatch Decode",
+    output: "IPC_NIFM_DISPATCH.md",
+    prompt: `CODEX TASK 3.0 - IPC NIFM DISPATCH DECODE (PHASE 6)
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
+
+Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 6 SFCI-validating ProcessMessage functions in the nifm server, but could not bind them to service names (nifm:s and related nifm names). Decode ONLY the nifm server: bind each ProcessMessage to its service name and list its commands. Network configuration answers go back to the browser applet.
+
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The nifm server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
+
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (nifm:s and related nifm names): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
+
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
+
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
+
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
-      en: { description: "Decode only fsp-srv from FS.kip1: command ID to handler table.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Path/buffer commands noted"] },
-      sk: { description: "Dekóduj len fsp-srv z FS.kip1: tabuľka command ID na handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Path/buffer commands noted"] },
-      es: { description: "Decodifica solo fsp-srv de FS.kip1: tabla comando a handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Path/buffer commands noted"] },
-      de: { description: "Nur fsp-srv aus FS.kip1 dekodieren: Command-ID zu Handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Path/buffer commands noted"] },
-      fr: { description: "Décoder uniquement fsp-srv de FS.kip1 : commande vers handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Path/buffer commands noted"] },
-      pt: { description: "Decodificar apenas fsp-srv do FS.kip1: comando para handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Path/buffer commands noted"] },
-      ja: { description: "FS.kip1のfsp-srvのみを解読し、コマンドとhandlerの表を作る。", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Path/buffer commands noted"] }
+      en: {
+        description: "Decode only the nifm server: bind its ProcessMessage functions to nifm:s and related nifm names and list command ID to handler.",
+        checklist: [
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
+        ],
+      },
+      sk: {
+        description: "Dekóduj len server nifm: priraď ProcessMessage funkcie k nifm:s and related nifm names a vypíš command ID na handler.",
+        checklist: [
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
+        ],
+      },
+      es: {
+        description: "Decodifica solo el servidor nifm: vincula ProcessMessage a nifm:s and related nifm names y lista command ID a handler.",
+        checklist: [
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
+        ],
+      },
+      de: {
+        description: "Nur den nifm-Server dekodieren: ProcessMessage an nifm:s and related nifm names binden und Command-ID zu Handler listen.",
+        checklist: [
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
+        ],
+      },
+      fr: {
+        description: "Décoder uniquement le serveur nifm : lier ProcessMessage à nifm:s and related nifm names et lister command ID vers handler.",
+        checklist: [
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
+        ],
+      },
+      pt: {
+        description: "Descodificar apenas o servidor nifm: ligar ProcessMessage a nifm:s and related nifm names e listar command ID para handler.",
+        checklist: [
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
+        ],
+      },
+      ja: {
+        description: "nifmサーバーのみ解読：ProcessMessageをnifm:s and related nifm namesに結び付け、command IDからhandlerを一覧化。",
+        checklist: [
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
+        ],
+      },
     },
   },
   {
-    id: "ipc-csrng-dispatch", number: "4.0", icon: "lock", color: "#34d399",
-    priority: "medium", status: 'active', assignee: null,
-    title: "IPC One Service: csrng (spl.kip1) Dispatch Decode", output: "IPC_CSRNG_DISPATCH.md",
-    prompt: "AI TASK 4.0 - IPC ONE SERVICE: CSRNG (SPL.KIP1) DISPATCH DECODE (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: spl.kip1 was extracted in Phase 6 Task 7.0. Decode only csrng: bind its ProcessMessage functions to service names and list command ID to handler.\nInputs: reports/artifact-package2-kip1-extract/ARTIFACT_PACKAGE2_KIP1_EXTRACT.md in KriskoAdam/project-zero-website for the extraction chain and hashes; use the extracted spl.kip1 from that chain (state name/size/SHA-256).\nSteps: 1) Registration per service name with evidence. 2) Command ID to handler table. 3) Check 3 handlers for length/offset/handle checks, especially output buffer sizes. 4) Note any command returning randomness/key material sizes.\nVerdict exactly one: DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN.",
+    id: "ipc-ldn-dispatch",
+    number: "4.0",
+    icon: "layers",
+    color: "#2dd4bf",
+    priority: "medium",
+    status: 'active',
+    assignee: null,
+    title: "IPC One Service: ldn Dispatch Decode",
+    output: "IPC_LDN_DISPATCH.md",
+    prompt: `CODEX TASK 4.0 - IPC LDN DISPATCH DECODE (PHASE 6)
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
+
+Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 13 SFCI-validating ProcessMessage functions in the ldn server, but could not bind them to service names (ldn:m, lp2p:m). Decode ONLY the ldn server: bind each ProcessMessage to its service name and list its commands. Local-network state is reachable from applets; keep scope to ldn only, lp2p is a different binary if separate - say so if it is.
+
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The ldn server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
+
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (ldn:m, lp2p:m): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
+
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
+
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
+
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
-      en: { description: "Decode only csrng from spl.kip1: command ID to handler table.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      sk: { description: "Dekóduj len csrng zo spl.kip1: tabuľka command ID na handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      es: { description: "Decodifica solo csrng de spl.kip1: tabla comando a handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      de: { description: "Nur csrng aus spl.kip1 dekodieren: Command-ID zu Handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      fr: { description: "Décoder uniquement csrng de spl.kip1 : commande vers handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      pt: { description: "Decodificar apenas csrng do spl.kip1: comando para handler.", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] },
-      ja: { description: "spl.kip1のcsrngのみを解読し、コマンドとhandlerの表を作る。", checklist: ["Registration per service name", "Command ID to handler table", "Check 3 handlers", "Output sizes noted"] }
+      en: {
+        description: "Decode only the ldn server: bind its ProcessMessage functions to ldn:m, lp2p:m and list command ID to handler.",
+        checklist: [
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
+        ],
+      },
+      sk: {
+        description: "Dekóduj len server ldn: priraď ProcessMessage funkcie k ldn:m, lp2p:m a vypíš command ID na handler.",
+        checklist: [
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
+        ],
+      },
+      es: {
+        description: "Decodifica solo el servidor ldn: vincula ProcessMessage a ldn:m, lp2p:m y lista command ID a handler.",
+        checklist: [
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
+        ],
+      },
+      de: {
+        description: "Nur den ldn-Server dekodieren: ProcessMessage an ldn:m, lp2p:m binden und Command-ID zu Handler listen.",
+        checklist: [
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
+        ],
+      },
+      fr: {
+        description: "Décoder uniquement le serveur ldn : lier ProcessMessage à ldn:m, lp2p:m et lister command ID vers handler.",
+        checklist: [
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
+        ],
+      },
+      pt: {
+        description: "Descodificar apenas o servidor ldn: ligar ProcessMessage a ldn:m, lp2p:m e listar command ID para handler.",
+        checklist: [
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
+        ],
+      },
+      ja: {
+        description: "ldnサーバーのみ解読：ProcessMessageをldn:m, lp2p:mに結び付け、command IDからhandlerを一覧化。",
+        checklist: [
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
+        ],
+      },
     },
   },
   {
-    id: "ipc-nifm-client-comparison", number: "5.0", icon: "network", color: "#38c8f0",
-    priority: "medium", status: 'active', assignee: null,
-    title: "nifm Client vs Server Command Comparison", output: "IPC_NIFM_CLIENT_COMPARISON.md",
-    prompt: "AI TASK 5.0 - NIFM CLIENT VS SERVER COMMAND COMPARISON (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 3.0 decoded nifm server (98 commands) but client comparison was UNKNOWN: per-service client builders were not extracted. Question: which nifm commands do retail clients actually send, and do client/server command sets match?\nInputs: reports/ipc-nifm-dispatch/IPC_NIFM_DISPATCH.md in KriskoAdam/project-zero-website, plus the client artifacts named there or in reports/artifact-acquisition-236/ (state exact names/hashes; if a client binary is missing, say so).\nSteps: 1) Extract nifm client command builders from retail artifacts. 2) Table: command ID | client evidence | server handler. 3) List server commands with no retail client and client commands with no server handler. 4) Flag any mismatch with addresses.\nVerdict exactly one: CLIENT_SERVER_MATCH, MISMATCH_FOUND, UNKNOWN.",
+    id: "ipc-settings-dispatch",
+    number: "5.0",
+    icon: "lock",
+    color: "#fbbf24",
+    priority: "medium",
+    status: 'active',
+    assignee: null,
+    title: "IPC One Service: settings Dispatch Decode",
+    output: "IPC_SETTINGS_DISPATCH.md",
+    prompt: `CODEX TASK 5.0 - IPC SETTINGS DISPATCH DECODE (PHASE 6)
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
+
+Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 6 SFCI-validating ProcessMessage functions in the settings server, but could not bind them to service names (set, set:sys). Decode ONLY the settings server: bind each ProcessMessage to its service name and list its commands. Console settings must not be writable from a web applet; focus on which commands write, not only read.
+
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The settings server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
+
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (set, set:sys): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
+
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
+
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
+
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
-      en: { description: "Compare nifm client commands with the decoded server table.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      sk: { description: "Porovnaj nifm klientské príkazy s dekódovanou serverovou tabuľkou.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      es: { description: "Compara los comandos cliente nifm con la tabla del servidor.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      de: { description: "nifm-Client-Kommandos mit der Server-Tabelle vergleichen.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      fr: { description: "Comparer les commandes client nifm avec la table serveur.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      pt: { description: "Comparar comandos cliente nifm com a tabela do servidor.", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] },
-      ja: { description: "nifmクライアントのコマンドとサーバー表を比較する。", checklist: ["Client builders extracted", "Command comparison table", "Orphan commands listed", "Mismatches with addresses"] }
+      en: {
+        description: "Decode only the settings server: bind its ProcessMessage functions to set, set:sys and list command ID to handler.",
+        checklist: [
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
+        ],
+      },
+      sk: {
+        description: "Dekóduj len server settings: priraď ProcessMessage funkcie k set, set:sys a vypíš command ID na handler.",
+        checklist: [
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
+        ],
+      },
+      es: {
+        description: "Decodifica solo el servidor settings: vincula ProcessMessage a set, set:sys y lista command ID a handler.",
+        checklist: [
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
+        ],
+      },
+      de: {
+        description: "Nur den settings-Server dekodieren: ProcessMessage an set, set:sys binden und Command-ID zu Handler listen.",
+        checklist: [
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
+        ],
+      },
+      fr: {
+        description: "Décoder uniquement le serveur settings : lier ProcessMessage à set, set:sys et lister command ID vers handler.",
+        checklist: [
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
+        ],
+      },
+      pt: {
+        description: "Descodificar apenas o servidor settings: ligar ProcessMessage a set, set:sys e listar command ID para handler.",
+        checklist: [
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
+        ],
+      },
+      ja: {
+        description: "settingsサーバーのみ解読：ProcessMessageをset, set:sysに結び付け、command IDからhandlerを一覧化。",
+        checklist: [
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
+        ],
+      },
     },
   },
   {
-    id: "ipc-ldn-handler-input-audit", number: "6.0", icon: "network", color: "#fbbf24",
-    priority: "medium", status: 'active', assignee: null,
-    title: "ldn/lp2p Handler Input Audit (Network-Facing)", output: "IPC_LDN_HANDLER_INPUT_AUDIT.md",
-    prompt: "AI TASK 6.0 - LDN/LP2P HANDLER INPUT AUDIT (NETWORK-FACING) (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 4.0 decoded ldn/lp2p dispatch (13 ProcessMessage, 50 commands). Audit only the network-facing handlers: length, offset and count checks on data that can come from another console/network.\nInputs: reports/ipc-ldn-dispatch/IPC_LDN_DISPATCH.md in KriskoAdam/project-zero-website and the exact ldn binary named there. Background: DHCP one-byte over-read was NO_IMPACT (lp2p only) in Phase 4; do not revive it without new evidence.\nSteps: 1) Pick handlers reachable with network-supplied data, justify reachability. 2) Per handler: every length/offset/count check with instruction addresses. 3) Check copy destinations and sizes. 4) Separate VERIFIED checks from UNKNOWN.\nVerdict exactly one: INPUT_CHECKS_VERIFIED, CHECK_MISSING, UNKNOWN.",
+    id: "wc01-shutdown-phase",
+    number: "6.0",
+    icon: "certificate",
+    color: "#34d399",
+    priority: "medium",
+    status: 'active',
+    assignee: null,
+    title: "WC-01 Shutdown Phase Only (Console Test)",
+    output: "WC01_SHUTDOWN_PHASE.md",
+    prompt: `CODEX TASK 6.0 - WC-01 SHUTDOWN PHASE ONLY (PHASE 6)
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
+
+Objective
+Phase 5 Task 2.0: Browser probes 1-12 survived on 23.6.0 and 1-11 on 23.5.0; logs do not prove WC-01 code was reached. The only untested moment is shutdown: what happens if the browser/applet is closed or the console sleeps while a probe page is active? Test ONLY that moment. This is the one Phase 6 task that may run on a real console, and only by the console owner, voluntarily.
+
+Inputs (use only these)
+- reports/wc01-console-probe-completion/ (Phase 5) for probe pages and prior logs.
+- Your own console only. NEVER update firmware for this task. If your firmware is not 23.6.0, still report what you see and state the firmware.
+
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Open the probe page, note firmware and model (OLED / Mariko / Lite) and exact time.
+2. Close the applet normally. Record: clean close, freeze, crash, error code (exact text/photo).
+3. Repeat with sleep (power button) while the page is open, then wake.
+4. Repeat with HOME button exit if different from step 2.
+5. Save raw logs/photos for every step, including boring clean results. A clean result is a result.
+
+Required output
+Table: step | firmware | model | what happened | error code or NONE | evidence file name. Attach all photos/logs.
+
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
+
+Verdict (pick exactly one): SHUTDOWN_CLEAN, SHUTDOWN_ANOMALY, UNKNOWN
+`,
     text: {
-      en: { description: "Audit network-facing ldn/lp2p handlers for input checks.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      sk: { description: "Audit sieťových ldn/lp2p handlerov: kontroly vstupov.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      es: { description: "Audita handlers ldn/lp2p de red: controles de entrada.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      de: { description: "Netzwerk-Handler von ldn/lp2p auf Eingabeprüfungen auditieren.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      fr: { description: "Auditer les handlers réseau ldn/lp2p : contrôles d’entrée.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      pt: { description: "Auditar handlers de rede ldn/lp2p: controlos de entrada.", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] },
-      ja: { description: "ネットワーク向けldn/lp2p handlerの入力チェックを監査する。", checklist: ["Network reachability justified", "Checks with addresses", "Copy sizes verified", "VERIFIED vs UNKNOWN split"] }
+      en: {
+        description: "Test only the shutdown moment of WC-01: close, sleep and HOME exit while a probe page is open. Own console, never update firmware.",
+        checklist: [
+          "Note firmware and model",
+          "Close applet, record result",
+          "Sleep and wake, record result",
+          "Attach all photos/logs",
+        ],
+      },
+      sk: {
+        description: "Otestuj len moment vypnutia WC-01: zatvorenie, spánok a HOME počas probe stránky. Vlastná konzola, nikdy neaktualizuj firmware.",
+        checklist: [
+          "Poznač firmware a model",
+          "Zatvor applet, zapíš výsledok",
+          "Spánok a prebudenie, zapíš výsledok",
+          "Prilož všetky fotky/logy",
+        ],
+      },
+      es: {
+        description: "Prueba solo el momento de cierre de WC-01: cerrar, dormir y HOME con la página probe abierta. Consola propia, nunca actualices firmware.",
+        checklist: [
+          "Anota firmware y modelo",
+          "Cierra el applet, registra",
+          "Duerme y despierta, registra",
+          "Adjunta fotos/logs",
+        ],
+      },
+      de: {
+        description: "Nur den Shutdown-Moment von WC-01 testen: Schließen, Sleep und HOME bei offener Probe-Seite. Eigene Konsole, nie Firmware updaten.",
+        checklist: [
+          "Firmware und Modell notieren",
+          "Applet schließen, Ergebnis notieren",
+          "Sleep und Aufwachen notieren",
+          "Alle Fotos/Logs anhängen",
+        ],
+      },
+      fr: {
+        description: "Tester uniquement le moment de fermeture WC-01 : fermer, veille et HOME avec la page probe ouverte. Console personnelle, ne jamais mettre à jour.",
+        checklist: [
+          "Noter firmware et modèle",
+          "Fermer l'applet, noter",
+          "Veille et réveil, noter",
+          "Joindre photos/logs",
+        ],
+      },
+      pt: {
+        description: "Testar apenas o momento de fecho WC-01: fechar, dormir e HOME com a página probe aberta. Consola própria, nunca atualizar firmware.",
+        checklist: [
+          "Anotar firmware e modelo",
+          "Fechar applet, registar",
+          "Dormir e acordar, registar",
+          "Anexar fotos/logs",
+        ],
+      },
+      ja: {
+        description: "WC-01の終了瞬間のみテスト：probeページ表示中の閉じる/スリープ/HOME。自分の本体のみ、firmware更新禁止。",
+        checklist: [
+          "firmwareとモデルを記録",
+          "appletを閉じて記録",
+          "スリープと復帰を記録",
+          "写真/ログを全て添付",
+        ],
+      },
     },
   },
   {
-    id: "wc01-shutdown-open-console", number: "7.0", icon: "lock", color: "#f472b6",
-    priority: "medium", status: 'active', assignee: null,
-    title: "WC-01 Shutdown Test on a Console Where the Page Opens", output: "WC01_SHUTDOWN_OPEN_CONSOLE.md",
-    prompt: "AI TASK 7.0 - WC-01 SHUTDOWN TEST ON A CONSOLE WHERE THE PAGE OPENS (PHASE 7)\nYou are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 6 is complete (7/7 reviewed, no jailbreak). Phase 7 tasks are deliberately smaller: one service or one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on. State your address convention (ELF VA vs NRO) for every address.\nCommon rules: exact artifact name, size and SHA-256; firmware version and file origin; function addresses, callsites and instructions as evidence; separate VERIFIED / INFERRED / UNKNOWN; list counter-evidence and missing artifacts; never invent addresses, callgraph edges, test results or runtime behaviour; upload ALL files your AI generated into this task on the website, not only the main report. End with the exact verdict set given and a 5-sentence simple summary everyone understands.\nObjective: Phase 6 Task 6.0 was UNKNOWN: on 23.0.0 the browser never opened (update demanded, correctly cancelled). This task is only for a console owner whose probe page actually opens (probes survived on consoles listed as 23.6.0 and 23.5.0). Test only the shutdown moment.\nInputs: reports/wc01-shutdown-phase/WC01_SHUTDOWN_PHASE.md and reports/wc01-console-probe-completion/ in KriskoAdam/project-zero-website. NEVER update firmware for this task. If an update is demanded, stop, choose Cancel, and report that.\nSteps: 1) Note firmware (as listed) and model. 2) Open probe page, confirm it loaded (photo/log). 3) Close applet, record result. 4) Sleep and wake, record result. 5) HOME exit, record result. Attach all photos/logs. Say \"the probes survived\", do not claim WC-01 code was reached unless logs prove it.\nVerdict exactly one: SHUTDOWN_SURVIVED, CRASH_OBSERVED, UNKNOWN.",
+    id: "artifact-package2-kip1-extract",
+    number: "7.0",
+    icon: "i18n",
+    color: "#f472b6",
+    priority: "low",
+    status: 'active',
+    assignee: null,
+    title: "Extract FS.kip1 and spl.kip1 from package2 INI1",
+    output: "ARTIFACT_PACKAGE2_KIP1_EXTRACT.md",
+    prompt: `CODEX TASK 7.0 - PACKAGE2 KIP1 EXTRACTION (PHASE 6)
+Alfredo correction: fsp-srv and csrng are in firmware as FS.kip1 and spl.kip1 inside INI1 in package2 (title 0100000000000819), no own NCAs; 23.0.0 has them too. Do not search for missing NCAs.
+Objective: extract/hash FS.kip1 and spl.kip1 for 23.6.0 (and 23.0.0 if available), document chain package2 title 0100000000000819 > INI1 > KIP1 entries, sizes, SHA-256, build evidence. If package2 unavailable, state exact source checked and UNKNOWN. Inputs: reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. Upload ALL files, no copyrighted binaries if not allowed - hashes/manifest only.
+Verdict exactly one: EXTRACTED_BOTH, EXTRACTED_ONE, SOURCE_UNAVAILABLE, UNKNOWN. Plus 5-sentence simple summary.`,
     text: {
-      en: { description: "Shutdown test only where the probe page opens. Never update firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      sk: { description: "Shutdown test len tam, kde sa stránka otvorí. Nikdy neaktualizuj firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      es: { description: "Prueba de cierre solo donde la página abre. Nunca actualices el firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      de: { description: "Shutdown-Test nur, wo die Seite öffnet. Firmware nie aktualisieren.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      fr: { description: "Test de fermeture uniquement où la page s’ouvre. Ne jamais mettre à jour.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      pt: { description: "Teste de fecho apenas onde a página abre. Nunca atualizar firmware.", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] },
-      ja: { description: "ページが開く本体でのみ終了テスト。ファームウェアは更新しない。", checklist: ["Firmware and model noted", "Page load proven", "Close/sleep/HOME recorded", "All photos/logs attached"] }
+      en: {
+        description: "Extract/hash FS.kip1 (fsp-srv) and spl.kip1 (csrng) from package2 INI1, title 0100000000000819.",
+        checklist: [
+          "Copy one Phase 5 extraction chain",
+          "Search same sources for both",
+          "Size and SHA-256 if found",
+          "ACL check from Phase 5 evidence",
+        ],
+      },
+      sk: {
+        description: "Extrahuj/hashuj FS.kip1 a spl.kip1 z package2 INI1, title 0100000000000819.",
+        checklist: [
+          "Skopíruj jeden extraction chain z Phase 5",
+          "Prehľadaj rovnaké zdroje pre obe",
+          "Veľkosť a SHA-256 ak nájdeš",
+          "ACL kontrola z Phase 5 dôkazov",
+        ],
+      },
+      es: {
+        description: "Busca solo los dos servicios 23.6.0 que faltan, fsp-srv y csrng, en las mismas fuentes de Phase 5.",
+        checklist: [
+          "Copia una cadena de extracción Phase 5",
+          "Busca ambas en las mismas fuentes",
+          "Tamaño y SHA-256 si aparecen",
+          "ACL desde evidencia Phase 5",
+        ],
+      },
+      de: {
+        description: "Nur die zwei fehlenden 23.6.0-Dienste fsp-srv und csrng in denselben Quellen wie Phase 5 suchen.",
+        checklist: [
+          "Eine Phase-5-Extraktionskette kopieren",
+          "Beide in denselben Quellen suchen",
+          "Größe und SHA-256 falls gefunden",
+          "ACL aus Phase-5-Belegen",
+        ],
+      },
+      fr: {
+        description: "Chercher uniquement les deux services 23.6.0 manquants, fsp-srv et csrng, dans les mêmes sources que Phase 5.",
+        checklist: [
+          "Copier une chaîne d'extraction Phase 5",
+          "Chercher les deux mêmes sources",
+          "Taille et SHA-256 si trouvés",
+          "ACL depuis preuves Phase 5",
+        ],
+      },
+      pt: {
+        description: "Procurar apenas os dois serviços 23.6.0 em falta, fsp-srv e csrng, nas mesmas fontes da Phase 5.",
+        checklist: [
+          "Copiar uma cadeia de extração Phase 5",
+          "Procurar ambos nas mesmas fontes",
+          "Tamanho e SHA-256 se encontrados",
+          "ACL a partir de evidência Phase 5",
+        ],
+      },
+      ja: {
+        description: "不足している23.6.0サービス fsp-srv と csrng のみ、Phase 5と同じソースで探す。",
+        checklist: [
+          "Phase 5の抽出チェーンを1つコピー",
+          "同じソースで両方検索",
+          "見つかればサイズとSHA-256",
+          "Phase 5証拠でACL確認",
+        ],
+      },
     },
-  }
+  },
 ];
 
-export const noteEn = "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.";
+export const commonRequirementsEn = [
+  "Document confirmed observations (facts only)",
+  "Provide evidence (addresses, offsets, instructions, references, hashes)",
+  "Include a call graph (relevant functions and relationships)",
+  "List unresolved questions",
+  "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"
+];
+
+export const noteEn = "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.";
 
 export interface TasksUi {
   nav: string; heading: string; subheading: string; phase: string;
@@ -210,9 +812,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Common Requirements for All Tasks",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   sk: {
     nav: "Úlohy",
@@ -255,7 +857,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Poznámka",
     note: "Tieto úlohy bežia paralelne s WC-01, ktorá zostáva samostatným vyšetrovaním s vysokou prioritou (XPath virtual dispatch).",
     metaTitle: "Výskumné úlohy — PROJECT ZERO | Bezpečnostný výskum Nintendo Switch Mariko",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   es: {
     nav: "Tareas",
@@ -269,7 +871,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     medium: "Media",
     low: "Baja",
     output: "Salida",
-    copyPrompt: "Copiar prompt de IA",
+    copyPrompt: "Copiar prompt de AI",
     copied: "¡Copiado!",
     free: "Libre",
     taken: "Ocupada",
@@ -296,9 +898,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comunes para todas las tareas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   de: {
     nav: "Aufgaben",
@@ -312,7 +914,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     medium: "Mittel",
     low: "Niedrig",
     output: "Ausgabe",
-    copyPrompt: "KI-Prompt kopieren",
+    copyPrompt: "AI-Prompt kopieren",
     copied: "Kopiert!",
     free: "Frei",
     taken: "Vergeben",
@@ -339,9 +941,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Gemeinsame Anforderungen für alle Aufgaben",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Hinweis",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   fr: {
     nav: "Tâches",
@@ -355,7 +957,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     medium: "Moyenne",
     low: "Basse",
     output: "Sortie",
-    copyPrompt: "Copier le prompt IA",
+    copyPrompt: "Copier le prompt AI",
     copied: "Copié !",
     free: "Libre",
     taken: "Prise",
@@ -382,9 +984,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Exigences communes à toutes les tâches",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   pt: {
     nav: "Tarefas",
@@ -398,7 +1000,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     medium: "Média",
     low: "Baixa",
     output: "Saída",
-    copyPrompt: "Copiar prompt Codex",
+    copyPrompt: "Copiar prompt AI",
     copied: "Copiado!",
     free: "Livre",
     taken: "Ocupada",
@@ -425,9 +1027,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comuns a todas as tarefas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
   ja: {
     nav: "タスク",
@@ -441,7 +1043,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     medium: "中",
     low: "低",
     output: "出力",
-    copyPrompt: "Codexプロンプトをコピー",
+    copyPrompt: "AIプロンプトをコピー",
     copied: "コピーしました！",
     free: "空き",
     taken: "担当中",
@@ -468,8 +1070,8 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "全タスク共通要件",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "注記",
-    note: "Phase 7 tasks are smaller: one service or one question per task. Upload ALL files your AI generated, not only the main report.",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 7: settings value range, I18N internal codec function, fsp-srv/csrng dispatch, nifm client comparison, ldn input audit, WC-01 shutdown.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: I18N codec proof, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, package2 KIP1 extraction.",
   },
 };
