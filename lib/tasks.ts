@@ -353,7 +353,7 @@ ${common}
 OUTPUT FILE (REQUIRED): FIRMWARE_236_ARTIFACT_PROVENANCE.md`,
     text: taskText('Build a reproducible artifact inventory and dependency matrix for the next 23.6.0 audits.', 'Vytvor reprodukovateľný inventár artefaktov a maticu závislostí pre ďalšie audity 23.6.0.', ['Exact artifact inventory and hashes', 'Provenance and firmware identity separated', 'Package2/INI1 mapping evidence-based', 'Missing inputs and task dependencies listed'], ['Presný inventár artefaktov a hashov', 'Oddelený pôvod a identita firmvéru', 'Mapovanie Package2/INI1 podložené dôkazmi', 'Vymenované chýbajúce vstupy a závislosti']),
   },
-];;
+];
 
 export const noteEn = "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.";
 
