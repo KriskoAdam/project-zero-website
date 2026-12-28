@@ -11,8 +11,9 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (Phase 7 tasks 1.0-7.0; on
- * 2026-12-28 Task 1.0 was replaced with a new bsdsocket task
+ * lib/tasks.ts is the seed (tasks 1.0-14.0; on
+ * 2026-12-28 seven tasks 8.0-14.0 were added, 14 total,
+ * existing tasks unchanged, and Task 1.0 was replaced with a new bsdsocket task
  * for Valtranx and Task 7.0 was replaced with an fsp-srv
 audit (WC-01 only in Discord #tests-and-results); other
  * tasks unchanged). The admin panel (/admin)
@@ -23,7 +24,10 @@ audit (WC-01 only in Discord #tests-and-results); other
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 12, tasks: [...] }. A version-10 or version-11
+ * { version: 13, tasks: [...] }. A version-12 copy is
+ * migrated on read by appending seed tasks 8.0-14.0 only;
+ * every existing task is kept exactly as stored. A
+ * version-10 or version-11
  * copy is migrated on read by replacing Task 1.0 with the new
  * bsdsocket seed task for Valtranx and Task 7.0
  * (wc01-shutdown-open-console) with the new fsp-srv seed
@@ -33,7 +37,7 @@ audit (WC-01 only in Discord #tests-and-results); other
  * Phase 7 migration below. Claims and submissions are
  * untouched; the new task id has no claim, so it starts Free.
  * The next admin save persists the migrated list in the
- * version-12 format, after which deletions are respected
+ * version-13 format, after which deletions are respected
  * exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -207,6 +211,13 @@ const PHASE7_TASK_IDS = new Set([
   'nifm-client-artifact-acquisition',
   'lp2p-remaining-commands-wireless',
   'fsp-srv-three-path-handler-audit',
+  'settings-three-handler-input-audit',
+  'nifm-three-handler-input-audit',
+  'ldn-three-handler-input-audit',
+  'fsp-pr-ldr-command-audit',
+  'spl-kip1-service-inventory',
+  'fs-kip1-service-inventory',
+  'settings-caller-reachability',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -223,11 +234,13 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 12
+            return record.version === 13
               ? parsed
-              : record.version === 10 || record.version === 11
-                ? replaceTasks1And7(parsed)
-                : migrateToPhase7(parsed);
+              : record.version === 12
+                ? appendNewTasks(parsed)
+                : record.version === 10 || record.version === 11
+                  ? appendNewTasks(replaceTasks1And7(parsed))
+                  : migrateToPhase7(parsed);
           }
         }
       }
@@ -285,12 +298,35 @@ function replaceTasks1And7(tasks: ResearchTask[]): ResearchTask[] {
   return out;
 }
 
+/** Version 12 -> 13: append seed tasks 8.0-14.0 (added
+ * 2026-12-28, 14 tasks total). Existing KV tasks are kept
+ * exactly as stored, including status, reviewed flag and
+ * assignee; claims/submissions are separate and untouched.
+ * New task ids have no claims, so they start Free. */
+const NEW_TASK_IDS = [
+  'settings-three-handler-input-audit',
+  'nifm-three-handler-input-audit',
+  'ldn-three-handler-input-audit',
+  'fsp-pr-ldr-command-audit',
+  'spl-kip1-service-inventory',
+  'fs-kip1-service-inventory',
+  'settings-caller-reachability',
+];
+
+function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
+  const have = new Set(tasks.map((t) => t.id));
+  const added = researchTasks.filter(
+    (t) => NEW_TASK_IDS.includes(t.id) && !have.has(t.id),
+  );
+  return [...tasks, ...added.map(ensurePromptOutput)];
+}
+
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 12, tasks }),
+    JSON.stringify({ version: 13, tasks }),
   ]);
 }
 
