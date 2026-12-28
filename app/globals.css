@@ -1298,9 +1298,23 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   .tasks-main { padding: 112px 16px 70px; }
   .tasks-hero { padding: 22px; }
   .tasks-hero-text { border-left: 0; padding-left: 0; }
-  .task-card, .task-card:nth-child(n + 5) { grid-column: span 12; }
+  .task-card, .task-card:nth-child(n + 5) { grid-column: span 12; min-width: 0; }
   .tasks-bottom { grid-template-columns: 1fr; }
   .tasks-common ul { grid-template-columns: 1fr; }
+  /* All task buttons equal full width, stacked, no right overflow */
+  .task-claim, .task-upload { min-width: 0; }
+  .task-claim-actions, .task-upload-actions, .task-dropzone-buttons {
+    display: flex; flex-direction: column; align-items: stretch;
+    width: 100%; margin-left: 0; gap: 8px;
+  }
+  .task-claim input, .task-claim button,
+  .task-upload-actions > input, .task-upload-actions > button,
+  .task-upload-file, .task-dropzone-buttons button,
+  .task-copy, .task-upload-clear {
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    margin-left: 0; justify-content: center; text-align: center;
+    white-space: normal; overflow-wrap: anywhere;
+  }
 }
 
 /* ---------- Admin panel (/admin) ---------- */
