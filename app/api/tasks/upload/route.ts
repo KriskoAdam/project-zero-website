@@ -24,9 +24,10 @@ import { kv, kvConfigured, kvHash } from '@/lib/kv';
  * - Only known task ids (lib/tasks.ts seed or /admin edits in KV); Discord username required.
  * - Max 50 files, max 4 MB in total (Vercel body limit ~4.5 MB).
  * - Executables and scripts are blocked (exe, dll, sh, bat, ps1,
- *   js, py, php, ...), including inside .zip archives; text files
+ *   js, php, ...), including inside .zip archives; text files
  *   with binary content are rejected. Reports, text, data, images,
- *   PDFs, archives and source files (c/h/cpp/rs/...) are accepted.
+ *   PDFs, archives and source files (c/h/cpp/rs/py/...) are accepted.
+ *   Python analysis scripts are evidence and are never executed here.
  * - Paths are sanitized and always stay inside reports/<task-id>/;
  *   traversal, absolute paths and dotfiles are rejected.
  * - Nothing is ever overwritten: a repeated submission goes to
@@ -61,7 +62,7 @@ const BLOCKED_EXTENSIONS = new Set([
   // scripts / macro / web-executable
   'sh', 'bash', 'zsh', 'fish', 'bat', 'cmd', 'ps1', 'psm1', 'vbs',
   'vbe', 'jse', 'wsf', 'wsh', 'hta', 'js', 'mjs', 'cjs', 'ts', 'tsx',
-  'jsx', 'py', 'pyc', 'rb', 'pl', 'php', 'asp', 'aspx', 'jsp',
+  'jsx', 'pyc', 'rb', 'pl', 'php', 'asp', 'aspx', 'jsp',
   'html', 'htm', 'xhtml', 'svg', 'scpt', 'command', 'workflow',
   'reg', 'lnk', 'url', 'gadget', 'inf', 'ins', 'isp', 'jnlp',
 ]);
@@ -69,7 +70,7 @@ const BLOCKED_EXTENSIONS = new Set([
 const TEXT_EXTENSIONS = new Set([
   'md', 'markdown', 'txt', 'log', 'json', 'csv', 'xml', 'yaml', 'yml',
   'toml', 'ini', 'cfg', 'conf', 'c', 'h', 'cpp', 'hpp', 'cc', 'hh',
-  'cs', 'rs', 'go', 'java', 'kt', 'swift', 'asm', 's', 'sql', 'diff',
+  'cs', 'rs', 'go', 'java', 'kt', 'swift', 'asm', 's', 'sql', 'diff', 'py',
   'patch', '',
 ]);
 
