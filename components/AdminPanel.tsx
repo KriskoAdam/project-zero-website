@@ -366,7 +366,7 @@ export function AdminPanel({
                     aria-hidden="true"
                   />
                   <span>
-                    {t.number} — {t.title}{t.reviewed ? ' ⭐' : ''}
+                    {t.number} — {t.title}{t.reviewed ? ' *' : ''}
                     <small>
                       {t.status === 'done' || submissions[t.id]
                         ? 'hotová'
@@ -448,7 +448,7 @@ export function AdminPanel({
               </select>
             </label>
             <label>
-              Skontrolovaná Museom ⭐ (reviewed)
+              Skontrolovaná Museom * (reviewed)
               <input
                 type="checkbox"
                 checked={task.reviewed === true}
