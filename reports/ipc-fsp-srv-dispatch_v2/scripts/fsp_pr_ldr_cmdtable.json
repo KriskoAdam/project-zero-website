@@ -1,0 +1,55 @@
+{
+  "artifact": "FS.kip1 fsp-pr / fsp-ldr command tables",
+  "firmware": "Horizon OS 23.6.0 (Nintendo Switch Mariko)",
+  "source_file": "FS.kip1",
+  "source_sha256": "f4800749fa5f11883774c2b1f4cfe5d5398954fc0903aa1a620ae7c99a25dd45",
+  "address_convention": "ELF VA of the decompressed FS_image.bin; VA == file offset in that image",
+  "binding_evidence": {
+    "registration_fn": "0x3760 (fsp-srv idx0 + fsp-pr idx1), 0x3cf0 (fsp-ldr idx2)",
+    "register_server_call": "sub_1c5b40",
+    "managers": {
+      "A": {"instance": "[0xfd2148] (x19)", "vtable": "0x24a468", "hosts": ["fsp-srv idx0 (59 sessions)", "fsp-ldr idx2 (1 session)"]},
+      "B": {"instance": "0xeecbb8", "vtable": "0x24a548", "hosts": ["fsp-pr idx1 (1 session)"]}
+    },
+    "per_index_object_factory": "0x43c0 (cmp w1,#2 -> idx2; cmp w1,#1 -> idx1; w1==0 -> idx0)",
+    "session_register": "sub_1c4f50 (object, holder-dispatch-vtable)"
+  },
+  "services": {
+    "fsp-pr": {
+      "interface": "IProgramRegistry (names reference-only; command NUMBERS binary-verified)",
+      "port_index": 1,
+      "max_sessions": 1,
+      "name_string_va": "0x1e2dd9",
+      "object_ctor": "sub_84ed0",
+      "holder_vtable": "0x24a6a0",
+      "process_message": "0x25740",
+      "dispatcher": "sub_25850",
+      "second_magic_word": "0xda73738c",
+      "reject_result": "0x1ba0a",
+      "commands": {
+        "0": {"handler": "sub_25a10", "input": ">=0x28 raw bytes (u8 flags, u64 program-id, u64 storage/location, ...) + map-alias buffers", "ref_name": "RegisterProgram"},
+        "1": {"handler": "0x2588c", "input": ">=8 raw bytes (u64 program-id); meta 0x1e56ae", "ref_name": "UnregisterProgram"},
+        "2": {"handler": "sub_25bd0", "input": "unknown/none in raw payload", "ref_name": "SetEnabledProgramVerification/SetCurrentProcess (reference-only)"}
+      },
+      "all_other_command_ids": "rejected (Result 0x1ba0a)"
+    },
+    "fsp-ldr": {
+      "interface": "IFileSystemProxyForLoader (names reference-only; command NUMBERS binary-verified)",
+      "port_index": 2,
+      "max_sessions": 1,
+      "name_string_va": "0x1e2de0",
+      "object_ctor": "sub_84dd0",
+      "holder_vtable": "0x24a698",
+      "process_message": "0x25110",
+      "dispatcher": "0x25110 (inline cmp-chain)",
+      "second_magic_word": "0xdc92ee15",
+      "reject_result": "0x1a60a (bad magic) / default branch 0x25298",
+      "commands": {
+        "0": {"handler": "sub_25380", "input": ">=0x10 raw bytes (u8 content-attributes, u8, u64 program-id) + path buffer; returns IFileSystem subobject + verification data", "ref_name": "OpenCodeFileSystem"},
+        "1": {"handler": "0x251a0", "input": ">=8 raw bytes (u64 program-id); meta 0x1e5648", "ref_name": "IsArchivedProgram"},
+        "2": {"handler": "0x25278", "input": "unknown/none in raw payload", "ref_name": "SetCurrentProcess"}
+      },
+      "all_other_command_ids": "rejected"
+    }
+  }
+}
