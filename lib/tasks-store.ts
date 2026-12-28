@@ -11,10 +11,9 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (tasks 1.0-7.0 plus claimed
- * Task 10.0; on 2026-12-28 unclaimed tasks 8.0, 9.0 and
- * 11.0-14.0 were deleted and Task 10.0, claimed by ian_bs,
- * was kept. Task 1.0 was replaced with a new bsdsocket task
+ * lib/tasks.ts is the seed (tasks 1.0-7.0 only;
+ * on 2026-12-28 tasks 8.0-14.0 were deleted, including
+ * claimed Task 10.0, by Adam's decision. Task 1.0 was replaced with a new bsdsocket task
  * for Valtranx and Task 7.0 was replaced with an fsp-srv
 audit (WC-01 only in Discord #tests-and-results); other
  * tasks unchanged). The admin panel (/admin)
@@ -25,10 +24,9 @@ audit (WC-01 only in Discord #tests-and-results); other
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 14, tasks: [...] }. A version-13 copy is
- * migrated on read by deleting unclaimed tasks 8.0, 9.0 and
- * 11.0-14.0 only; claimed Task 10.0 is kept exactly as stored.
- * A version-12 copy is migrated by appending seed Task 10.0 only;
+ * { version: 15, tasks: [...] }. A version-13 or 14 copy is
+ * migrated on read by deleting tasks 8.0-14.0.
+ * A version-12 copy is migrated the same way;
  * every existing task is kept exactly as stored. A
  * version-10 or version-11
  * copy is migrated on read by replacing Task 1.0 with the new
@@ -40,7 +38,7 @@ audit (WC-01 only in Discord #tests-and-results); other
  * Phase 7 migration below. Claims and submissions are
  * untouched; the new task id has no claim, so it starts Free.
  * The next admin save persists the migrated list in the
- * version-14 format, after which deletions are respected
+ * version-15 format, after which deletions are respected
  * exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -244,7 +242,6 @@ const PHASE7_TASK_IDS = new Set([
   'nifm-client-artifact-acquisition',
   'lp2p-remaining-commands-wireless',
   'fsp-srv-three-path-handler-audit',
-  'ldn-three-handler-input-audit',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -261,9 +258,9 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 14
+            return record.version === 15
               ? parsed
-              : record.version === 13
+              : record.version === 14 || record.version === 13
                 ? dropDeletedUnclaimedTasks(parsed)
                 : record.version === 12
                   ? appendNewTasks(parsed)
@@ -327,12 +324,11 @@ function replaceTasks1And7(tasks: ResearchTask[]): ResearchTask[] {
   return out;
 }
 
-/** Version 12 -> 14: append only claimed seed Task 10.0.
- * Unclaimed tasks 8.0, 9.0 and 11.0-14.0 were deleted on
- * 2026-12-28 and must not be re-added. Existing KV tasks are
+/** Tasks 8.0-14.0 were deleted on 2026-12-28
+ * (including claimed Task 10.0) and must not be re-added. Existing KV tasks are
  * kept exactly as stored, including status, reviewed flag and
  * assignee; claims/submissions are separate and untouched. */
-const NEW_TASK_IDS = ['ldn-three-handler-input-audit'];
+const NEW_TASK_IDS: string[] = [];
 
 const DELETED_UNCLAIMED_TASK_IDS = new Set([
   'settings-three-handler-input-audit',
@@ -341,6 +337,7 @@ const DELETED_UNCLAIMED_TASK_IDS = new Set([
   'spl-kip1-service-inventory',
   'fs-kip1-service-inventory',
   'settings-caller-reachability',
+  'ldn-three-handler-input-audit',
 ]);
 
 function dropDeletedUnclaimedTasks(
@@ -363,7 +360,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 14, tasks }),
+    JSON.stringify({ version: 15, tasks }),
   ]);
 }
 
