@@ -8,7 +8,9 @@ import type { Locale } from '@/lib/content';
  *  and apply immediately. This file is the seed / fallback and
  *  the reset target in the admin panel.
  * ============================================================
- *  Phase 5 tasks 1.0-7.0, replacing the completed Phase 4 set.
+ *  Phase 6 tasks 1.0-7.0, replacing the completed Phase 5 set
+ *  (7/7 reviewed 2026-12-28, no jailbreak). Phase 6 tasks are
+ *  smaller: one service, one question per task.
  *  Mark solved: status: 'active' -> 'done' (or 'in-progress').
  *  Claim: assignee: 'Name' (null = free); with KV connected,
  *  members claim/release on the page and everyone sees it.
@@ -34,7 +36,7 @@ export interface ResearchTask {
   color: string;
   priority: TaskPriority;
   status: TaskStatus;
-  /** ⭐ shown only after Muse/Adam reviewed and accepted the report. */
+  /** Green * shown only after Muse/Adam reviewed and accepted the report. */
   reviewed?: boolean;
   assignee: string | null;
   title: string;
@@ -45,1113 +47,752 @@ export interface ResearchTask {
 
 export const researchTasks: ResearchTask[] = [
   {
-    id: "cert-callback-mode-sweep",
+    id: "nfc-nfp-variant-binding",
     number: "1.0",
-    icon: "certificate",
-    color: "#34d399",
+    icon: "nfc",
+    color: "#a78bfa",
     priority: "high",
     status: 'active',
-    reviewed: true,
     assignee: null,
-    title: "Certificate Callback Mode and Registration Enumeration",
-    output: "CERT_CALLBACK_MODE_SWEEP.md",
-    prompt: `CODEX TASK 1.0 - CERTIFICATE CALLBACK MODE AND REGISTRATION ENUMERATION (PHASE 5)
+    title: "NFC: Which Service Variant Reaches the Debug Read-All?",
+    output: "NFC_NFP_VARIANT_BINDING.md",
+    prompt: `CODEX TASK 1.0 - NFC NFP VARIANT BINDING (PHASE 6)
 
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a Phase 5 follow-up task. Previous reports live in the project website repository KriskoAdam/project-zero-website on GitHub, under reports/; the exact paths to read are given below. If a named file is not present at that path, say so in the report and stop relying on it - do not guess a substitute. Do not assume earlier conclusions are correct; verify everything you rely on against the target artifact.
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
 
 Objective
+Phase 5 Task 5.0 found a debug read-all function (work function 0x5fb00, wrapper 0x58330) that copies the whole 0x298-byte NFC tag record without the access-ID gate [ctx+0x353]&1 that normal paths check. Verdict was UNKNOWN because nobody proved which service variant reaches it: nfp:user (bad), nfp:sys (medium) or nfp:dbg only (expected, debug-only). Answer only that question.
 
-Phase 4 left the certificate blocklist callback as the only genuinely open security-relevant line: it is registered +0x80 inside the matcher function in both 23.0.0 and 23.5.0, but the Phase 4 sweep was a synthesis of prior reports, not a direct binary enumeration. Settle it directly in the binary: (a) read the SSL_CTX_set_verify mode argument (w1) at both call sites - if it is SSL_VERIFY_NONE the callback is never invoked and the defect is inert; (b) enumerate every NRO-internal callback registration in webkit_wkc (OpenSSL and curl callback setters, every ADRP+ADD address computation passed as a function pointer) and check each for a +0x80 interior entry; (c) re-derive the cert callback addresses under one explicit NRO-VA convention, because Phase 4 found prior reports using a -0x80 ELF/NRO convention - exclude a convention artifact before claiming the mismatch.
+Inputs (use only these)
+- reports/nfc-debug-dispatch-audit/NFC_DEBUG_DISPATCH_AUDIT.md (Phase 5, Johnny)
+- The nfp server binary from switch.zip / the 23.6.0 artifact set named in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State the exact file name, size and SHA-256 you used.
 
-Prior reports to read first
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find where the strings nfp:user, nfp:sys, nfp:dbg are registered; record each registration callsite and the object/vtable passed.
+2. For each variant, list its vtable entries (command ID -> handler address) with evidence.
+3. Trace the computed dispatch that reaches wrapper 0x58330: find the switch/jump table, its base, index range and the entry that lands on 0x58330.
+4. State for each variant: can it reach 0x58330 -> 0x5fb00? YES / NO / UNKNOWN, with the chain of addresses.
+5. Re-check the three gates (mounted, mount-type, access-ID) on that path only.
 
-* reports/browserdll-callback-sweep/BROWSERDLL_CALLBACK_SWEEP.md (Phase 4, verdict UNKNOWN)
-* reports/cert-callback-invocation/CERT_CALLBACK_INVOCATION_EFFECT.md (Phase 3, verdict CALLBACK_EFFECT_CONFIRMED)
-* reports/cert-blocklist-callback-resolution/CERT_BLOCKLIST_CALLBACK_RESOLUTION.md (Phase 2, verdict CALLBACK_MISMATCH)
-* reports/certificate-blocklist/CERT_BLOCKLIST_MATCHING_ANALYSIS.md (Phase 1)
-* reports/proxy-preference-caller-hunt/PROXY_PREFERENCE_CALLER_HUNT.md (Phase 4, -0x80 address convention finding)
+Required output
+One table: variant | registration address | vtable address | command count | reaches debug read-all YES/NO/UNKNOWN | evidence addresses. Then the dispatch chain in order.
 
-Phase 1 - Address convention re-derivation
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
 
-1. State the NRO header size and the exact relation between NRO file offset, ELF VMA and runtime VA for the analyzed webkit_wkc.nro builds (23.0.0 and 23.5.0).
-2. Re-derive the matcher function start and the registered callback address from the artifact bytes under that convention; confirm or refute the +0x80 interior entry with instruction evidence.
-
-Phase 2 - Mode argument
-
-1. Disassemble the SSL_CTX_set_verify call sites (Phase 4 cites VA 0x193c0b4 in 23.0.0 and 0x193d044 in 23.5.0 - verify, do not trust) and trace the w1 mode value back to its definition, including any conditional or caller-supplied value.
-2. Determine which TLS consumers share this SSL_CTX and whether the callback can be invoked on any retail path.
-
-Phase 3 - Registration enumeration
-
-1. List the complete webkit_wkc import table entries for OpenSSL/curl callback setters (SSL_CTX_set_cert_verify_cb, CRL callbacks, CURLOPT_SSL_CTX_FUNCTION, WRITE/READ/PROGRESSFUNCTION and similar).
-2. For every registration site found, record the registered address, the true function start, and the offset between them; classify each as correct or interior-entry.
-3. Also sweep ADRP+ADD computations whose result is passed as a function pointer anywhere in the NRO, not only to known setters.
-
-Phase 4 - Consequence and scope
-
-1. If the mode enables verification, reassess crash vs blocklist-skip with the exact register/stack state at the interior entry.
-2. State whether the same registration exists in systemWeb and openWeb paths, and what artifact would settle 23.6.0 presence.
-
-Independent verification
-
-1. Review the complete evidence chain and actively search for counter-evidence and alternative explanations.
-2. Re-derive every address, offset and hash you rely on from the artifact itself; do not copy numbers from prior reports without checking, and state the address convention for each.
-3. Clearly label any host-side or synthetic test as synthetic; it does not prove retail behavior.
-4. Do not perform disruptive tests against a retail console.
-
-Required deliverable
-
-Create exactly:
-
-CERT_CALLBACK_MODE_SWEEP.md
-
-The report must contain:
-
-1. Executive Summary
-2. Artifact Provenance and SHA-256
-3. Prior Findings Relied Upon
-4. Main Analysis
-5. Reachability / Runtime Relevance
-6. Security Impact Assessment
-7. Counter-Evidence and Alternative Explanations
-8. Missing Artifacts
-9. Unresolved Questions
-10. Final Conclusion
-
-Final verdict
-
-Choose exactly one:
-
-* SYSTEMATIC_MISMATCH
-* ISOLATED_MISMATCH
-* CALLBACK_NEVER_INVOKED
-* UNKNOWN
-
-Common rules for all Phase 5 tasks
-
-Every report must contain:
-
-* The exact name and SHA-256 hash of each analyzed artifact.
-* Firmware version and origin of each file.
-* Function addresses, callsites and relevant instructions for every technical claim, with the address convention stated explicitly (NRO file offset vs ELF VMA vs runtime VA).
-* A clear distinction between VERIFIED (directly supported by inspected target evidence), INFERRED (supported but not conclusively established) and UNKNOWN (insufficient evidence) for every important claim.
-* Concrete evidence and counter-evidence.
-* A list of missing artifacts.
-* One unambiguous final verdict, chosen exactly from the options given in this task.
-
-Do not fabricate addresses, call-graph edges, test results or runtime behavior. Do not present synthetic or host-side tests as proof of retail console behavior. If evidence is incomplete, choose UNKNOWN and specify exactly what is missing.
-
-The priority is technical correctness and reproducibility, not producing a positive finding.`,
+Verdict (pick exactly one): DBG_ONLY_BOUNDED, USER_REACHABLE, SYS_REACHABLE, UNKNOWN
+`,
     text: {
       en: {
-        description: "Read the SSL_CTX_set_verify mode argument and enumerate every BrowserDll callback registration directly in the binary.",
+        description: "Prove which NFC service variant (nfp:user, nfp:sys or nfp:dbg) can reach the debug read-all that skips the access-ID gate.",
         checklist: [
-          "Re-derive callback addresses under explicit NRO-VA convention",
-          "Trace the w1 mode value at both call sites",
-          "Enumerate all OpenSSL/curl callback registrations",
-          "Classify systematic vs isolated mismatch",
+          "Register nfp:user/sys/dbg callsites",
+          "Vtable per variant with evidence",
+          "Trace computed dispatch to 0x58330",
+          "YES/NO/UNKNOWN per variant",
         ],
       },
       sk: {
-        description: "Prečítať mode argument SSL_CTX_set_verify a enumerovať všetky callback registrácie v BrowserDll priamo v binárke.",
+        description: "Dokáž, ktorý variant NFC služby (nfp:user, nfp:sys alebo nfp:dbg) dosiahne debug read-all bez access-ID kontroly.",
         checklist: [
-          "Prederivovať adresy callbacku pod explicitnou NRO-VA konvenciou",
-          "Zmapovať hodnotu w1 mode na oboch callsites",
-          "Enumerovať všetky OpenSSL/curl callback registrácie",
-          "Klasifikovať systematický vs izolovaný mismatch",
+          "Registrácie nfp:user/sys/dbg",
+          "Vtable pre každý variant s dôkazom",
+          "Stopa dispatchu na 0x58330",
+          "ÁNO/NIE/UNKNOWN pre každý variant",
         ],
       },
       es: {
-        description: "Leer el argumento mode de SSL_CTX_set_verify y enumerar todos los registros de callbacks de BrowserDll directamente en el binario.",
+        description: "Demuestra qué variante NFC (nfp:user, nfp:sys o nfp:dbg) alcanza el debug read-all sin control de access-ID.",
         checklist: [
-          "Rederivar las direcciones del callback con convención NRO-VA explícita",
-          "Seguir el valor mode en w1 en ambos callsites",
-          "Enumerar todos los registros de callbacks OpenSSL/curl",
-          "Clasificar mismatch sistemático o aislado",
+          "Registros nfp:user/sys/dbg",
+          "Vtable por variante con evidencia",
+          "Rastrear dispatch hasta 0x58330",
+          "SÍ/NO/UNKNOWN por variante",
         ],
       },
       de: {
-        description: "Das Mode-Argument von SSL_CTX_set_verify lesen und alle BrowserDll-Callback-Registrierungen direkt im Binary enumerieren.",
+        description: "Beweise, welche NFC-Variante (nfp:user, nfp:sys oder nfp:dbg) das Debug-Read-All ohne Access-ID-Prüfung erreicht.",
         checklist: [
-          "Callback-Adressen unter expliziter NRO-VA-Konvention neu ableiten",
-          "W1-Mode-Wert an beiden Callsites verfolgen",
-          "Alle OpenSSL/curl-Callback-Registrierungen enumerieren",
-          "Systematischen vs. isolierten Mismatch klassifizieren",
+          "Registrierungen nfp:user/sys/dbg",
+          "Vtable je Variante mit Belegen",
+          "Dispatch bis 0x58330 verfolgen",
+          "JA/NEIN/UNKNOWN je Variante",
         ],
       },
       fr: {
-        description: "Lire l'argument mode de SSL_CTX_set_verify et énumérer tous les enregistrements de callbacks BrowserDll directement dans le binaire.",
+        description: "Prouver quelle variante NFC (nfp:user, nfp:sys ou nfp:dbg) atteint le debug read-all sans contrôle access-ID.",
         checklist: [
-          "Redériver les adresses du callback sous convention NRO-VA explicite",
-          "Suivre la valeur mode dans w1 aux deux callsites",
-          "Énumérer tous les enregistrements de callbacks OpenSSL/curl",
-          "Classer mismatch systématique ou isolé",
+          "Enregistrements nfp:user/sys/dbg",
+          "Vtable par variante avec preuves",
+          "Tracer le dispatch vers 0x58330",
+          "OUI/NON/UNKNOWN par variante",
         ],
       },
       pt: {
-        description: "Ler o argumento mode de SSL_CTX_set_verify e enumerar todos os registos de callbacks do BrowserDll diretamente no binário.",
+        description: "Provar qual variante NFC (nfp:user, nfp:sys ou nfp:dbg) alcança o debug read-all sem controlo access-ID.",
         checklist: [
-          "Rederivar os endereços do callback sob convenção NRO-VA explícita",
-          "Seguir o valor mode em w1 nos dois callsites",
-          "Enumerar todos os registos de callbacks OpenSSL/curl",
-          "Classificar mismatch sistemático ou isolado",
+          "Registos nfp:user/sys/dbg",
+          "Vtable por variante com evidência",
+          "Rastrear dispatch até 0x58330",
+          "SIM/NÃO/UNKNOWN por variante",
         ],
       },
       ja: {
-        description: "SSL_CTX_set_verifyのmode引数を読み、BrowserDllの全コールバック登録をバイナリから直接列挙する。",
+        description: "どのNFCサービスvariant（nfp:user/sys/dbg）がaccess-ID検査なしのdebug read-allに到達するか証明する。",
         checklist: [
-          "明示的なNRO-VA規約でコールバックアドレスを再導出",
-          "両callsiteでw1のmode値を追跡",
-          "OpenSSL/curlの全コールバック登録を列挙",
-          "体系的か孤立したmismatchか分類",
+          "nfp:user/sys/dbg登録箇所",
+          "variantごとのvtableと証拠",
+          "0x58330へのdispatch追跡",
+          "variantごとにYES/NO/UNKNOWN",
         ],
       },
     },
   },
   {
-    id: "wc01-console-probe-completion",
+    id: "ipc-bsdsocket-dispatch",
     number: "2.0",
     icon: "network",
     color: "#fb7185",
-    priority: "high",
+    priority: "medium",
     status: 'active',
-    reviewed: true,
     assignee: null,
-    title: "WC-01 Console Probe Completion",
-    output: "WC01_CONSOLE_PROBE_COMPLETION.md",
-    prompt: `CODEX TASK 2.0 - WC-01 CONSOLE PROBE COMPLETION (PHASE 5)
+    title: "IPC One Service: bsdsocket Dispatch Decode",
+    output: "IPC_BSDSOCKET_DISPATCH.md",
+    prompt: `CODEX TASK 2.0 - IPC BSDSOCKET DISPATCH DECODE (PHASE 6)
 
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a Phase 5 follow-up task. Previous reports live in the project website repository KriskoAdam/project-zero-website on GitHub, under reports/; the exact paths to read are given below. If a named file is not present at that path, say so in the report and stop relying on it - do not guess a substitute. Do not assume earlier conclusions are correct; verify everything you rely on against the target artifact.
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
 
 Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 9 SFCI-validating ProcessMessage functions in the bsdsocket server, but could not bind them to service names (bsd:a, sfdnsres, nsd:u). Decode ONLY the bsdsocket server: bind each ProcessMessage to its service name and list its commands. DNS names and socket data come from page traffic, so this server matters.
 
-Complete the unfinished WC-01 DNS lab console probe coverage under the established lab rules (baseline first, one probe at a time in order, stop on crash/freeze, report photo + raw log + console model + firmware). Open items from the consolidated record: probe 12 detach-churn has never run anywhere; probes 11/12 have no result on 23.6.0; no probe result exists on 23.0.1 (the 2026-12-24 attempt looped on ctest and hit an update prompt); localStorage persistence across applet close/reboot is untested; and the raw log files from December are missing from the project archive. This is a runtime test task, not static analysis: every result must come from an actual console run with the raw wc01_lab.log attached, and a probe that was not run must be reported as not run.
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The bsdsocket server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
 
-Prior reports to read first
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (bsd:a, sfdnsres, nsd:u): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
 
-* KriskoAdam/project-zero-switch-mariko repository, reports/2026-12-25-phase-consolidation/CONSOLE_TESTS.md (consolidated probe record, lab rules, missing items)
-* KriskoAdam/project-zero-switch-mariko repository, reports/wc01-console-tests-2026-12-11/ (earlier lab evidence)
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
 
-Phase 1 - Lab and tester matrix
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
 
-1. Confirm the lab build (v2.8 or newer) by SHA-256 and list which tester consoles/firmwares will run which probes before starting.
-2. Record console model and firmware from the console itself for every run; do not rely on inventory memory.
-
-Phase 2 - Missing probe coverage
-
-1. Run probe 12 detach-churn to completion (2000 iterations) on at least one console, and probes 11 and 12 on a 23.6.0 console.
-2. On 23.0.1, first diagnose the ctest loop / update prompt from the 2026-12-24 attempt; only run probes if the test page actually opens, and never accept a console update to make it open.
-
-Phase 3 - Persistence checks
-
-1. Test localStorage checkpoint persistence across applet close and across console reboot, reporting the exact sequence used.
-
-Phase 4 - Evidence packaging
-
-1. Attach the raw wc01_lab.log for every session (not a summary), plus photos of any crash/freeze with the last visible checkpoint.
-2. State per probe and firmware: survived / crashed / froze / not run, with the last checkpoint reached.
-
-Independent verification
-
-1. Review the complete evidence chain and actively search for counter-evidence and alternative explanations.
-2. Re-derive every address, offset and hash you rely on from the artifact itself; do not copy numbers from prior reports without checking, and state the address convention for each.
-3. Clearly label any host-side or synthetic test as synthetic; it does not prove retail behavior.
-4. Do not perform disruptive tests against a retail console.
-
-Required deliverable
-
-Create exactly:
-
-WC01_CONSOLE_PROBE_COMPLETION.md
-
-The report must contain:
-
-1. Executive Summary
-2. Artifact Provenance and SHA-256
-3. Prior Findings Relied Upon
-4. Main Analysis
-5. Reachability / Runtime Relevance
-6. Security Impact Assessment
-7. Counter-Evidence and Alternative Explanations
-8. Missing Artifacts
-9. Unresolved Questions
-10. Final Conclusion
-
-Final verdict
-
-Choose exactly one:
-
-* COVERAGE_COMPLETE_NO_CRASH
-* CRASH_OR_FREEZE_OBSERVED
-* COVERAGE_INCOMPLETE
-* UNKNOWN
-
-Common rules for all Phase 5 tasks
-
-Every report must contain:
-
-* The exact name and SHA-256 hash of each analyzed artifact.
-* Firmware version and origin of each file.
-* Function addresses, callsites and relevant instructions for every technical claim, with the address convention stated explicitly (NRO file offset vs ELF VMA vs runtime VA).
-* A clear distinction between VERIFIED (directly supported by inspected target evidence), INFERRED (supported but not conclusively established) and UNKNOWN (insufficient evidence) for every important claim.
-* Concrete evidence and counter-evidence.
-* A list of missing artifacts.
-* One unambiguous final verdict, chosen exactly from the options given in this task.
-
-Do not fabricate addresses, call-graph edges, test results or runtime behavior. Do not present synthetic or host-side tests as proof of retail console behavior. If evidence is incomplete, choose UNKNOWN and specify exactly what is missing.
-
-The priority is technical correctness and reproducibility, not producing a positive finding.`,
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
       en: {
-        description: "Complete the missing WC-01 console probe coverage: probe 12, probes 11/12 on 23.6.0, 23.0.1 ctest loop, raw logs.",
+        description: "Decode only the bsdsocket server: bind its ProcessMessage functions to bsd:a, sfdnsres, nsd:u and list command ID to handler.",
         checklist: [
-          "Confirm lab build hash and tester matrix",
-          "Run probe 12 and probes 11/12 on 23.6.0",
-          "Diagnose the 23.0.1 ctest loop without updating",
-          "Attach raw logs for every session",
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
         ],
       },
       sk: {
-        description: "Dokončiť chýbajúce pokrytie WC-01 konzolových sond: sonda 12, sondy 11/12 na 23.6.0, ctest loop na 23.0.1, surové logy.",
+        description: "Dekóduj len server bsdsocket: priraď ProcessMessage funkcie k bsd:a, sfdnsres, nsd:u a vypíš command ID na handler.",
         checklist: [
-          "Potvrdiť hash lab buildu a maticu testerov",
-          "Spustiť sondu 12 a sondy 11/12 na 23.6.0",
-          "Diagnostikovať ctest loop na 23.0.1 bez updatu",
-          "Priložiť surové logy z každého sedenia",
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
         ],
       },
       es: {
-        description: "Completar la cobertura faltante de sondas WC-01: sonda 12, sondas 11/12 en 23.6.0, bucle ctest en 23.0.1, logs crudos.",
+        description: "Decodifica solo el servidor bsdsocket: vincula ProcessMessage a bsd:a, sfdnsres, nsd:u y lista command ID a handler.",
         checklist: [
-          "Confirmar hash del lab y matriz de testers",
-          "Ejecutar sonda 12 y sondas 11/12 en 23.6.0",
-          "Diagnosticar el bucle ctest en 23.0.1 sin actualizar",
-          "Adjuntar logs crudos de cada sesión",
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
         ],
       },
       de: {
-        description: "Fehlende WC-01-Konsolenproben-Abdeckung abschließen: Probe 12, Proben 11/12 auf 23.6.0, ctest-Schleife auf 23.0.1, Rohlogs.",
+        description: "Nur den bsdsocket-Server dekodieren: ProcessMessage an bsd:a, sfdnsres, nsd:u binden und Command-ID zu Handler listen.",
         checklist: [
-          "Lab-Build-Hash und Tester-Matrix bestätigen",
-          "Probe 12 und Proben 11/12 auf 23.6.0 ausführen",
-          "ctest-Schleife auf 23.0.1 ohne Update diagnostizieren",
-          "Rohlogs jeder Sitzung anhängen",
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
         ],
       },
       fr: {
-        description: "Compléter la couverture manquante des sondes WC-01 : sonde 12, sondes 11/12 sur 23.6.0, boucle ctest sur 23.0.1, logs bruts.",
+        description: "Décoder uniquement le serveur bsdsocket : lier ProcessMessage à bsd:a, sfdnsres, nsd:u et lister command ID vers handler.",
         checklist: [
-          "Confirmer le hash du lab et la matrice de testeurs",
-          "Exécuter la sonde 12 et les sondes 11/12 sur 23.6.0",
-          "Diagnostiquer la boucle ctest sur 23.0.1 sans mise à jour",
-          "Joindre les logs bruts de chaque session",
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
         ],
       },
       pt: {
-        description: "Completar a cobertura em falta das sondas WC-01: sonda 12, sondas 11/12 em 23.6.0, loop ctest em 23.0.1, logs brutos.",
+        description: "Descodificar apenas o servidor bsdsocket: ligar ProcessMessage a bsd:a, sfdnsres, nsd:u e listar command ID para handler.",
         checklist: [
-          "Confirmar hash do lab e matriz de testadores",
-          "Executar sonda 12 e sondas 11/12 em 23.6.0",
-          "Diagnosticar o loop ctest em 23.0.1 sem atualizar",
-          "Anexar logs brutos de cada sessão",
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
         ],
       },
       ja: {
-        description: "不足しているWC-01コンソールプローブ範囲を完了する：プローブ12、23.6.0での11/12、23.0.1のctestループ、生ログ。",
+        description: "bsdsocketサーバーのみ解読：ProcessMessageをbsd:a, sfdnsres, nsd:uに結び付け、command IDからhandlerを一覧化。",
         checklist: [
-          "ラボビルドのハッシュとテスター表を確認",
-          "プローブ12と23.6.0で11/12を実行",
-          "更新せずに23.0.1のctestループを診断",
-          "全セッションの生ログを添付",
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
         ],
       },
     },
   },
   {
-    id: "ipc-server-dispatch-decode",
+    id: "ipc-nifm-dispatch",
     number: "3.0",
     icon: "ipc",
     color: "#60a5fa",
     priority: "medium",
     status: 'active',
     assignee: null,
-    title: "IPC Server Dispatch and Authorization Decode",
-    output: "IPC_SERVER_DISPATCH_DECODE.md",
-    prompt: `CODEX TASK 3.0 - IPC SERVER DISPATCH AND AUTHORIZATION DECODE (PHASE 5)
+    title: "IPC One Service: nifm Dispatch Decode",
+    output: "IPC_NIFM_DISPATCH.md",
+    prompt: `CODEX TASK 3.0 - IPC NIFM DISPATCH DECODE (PHASE 6)
 
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a Phase 5 follow-up task. Previous reports live in the project website repository KriskoAdam/project-zero-website on GitHub, under reports/; the exact paths to read are given below. If a named file is not present at that path, say so in the report and stop relying on it - do not guess a substitute. Do not assume earlier conclusions are correct; verify everything you rely on against the target artifact.
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
 
 Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 6 SFCI-validating ProcessMessage functions in the nifm server, but could not bind them to service names (nifm:s and related nifm names). Decode ONLY the nifm server: bind each ProcessMessage to its service name and list its commands. Network configuration answers go back to the browser applet.
 
-Phase 4 completed the client acquisition map for all 81 ACL entries and showed 39 of 45 services have a build-matched 23.6.0 server, but the per-command server-side dispatch and authorization checks were never decoded. Decode them for the services the browser applets actually acquire, prioritizing services reachable with page-influenced data. For each service: the command dispatch table, command IDs, handler addresses, and exactly which authorization, range, handle and output-length checks the handler performs before acting. The fsp-srv and csrng servers are absent at every build - state that as a hard blocker, do not speculate about their handlers.
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The nifm server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
 
-Prior reports to read first
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (nifm:s and related nifm names): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
 
-* reports/ipc-acquisition-completion/IPC_ACQUISITION_COMPLETION.md (Phase 4, verdict PARTIAL_MAP)
-* reports/ipc-client-callsite-survey/IPC_CLIENT_CALLSITE_SURVEY.md (Phase 3)
-* reports/ipc-command-auth-mapping/IPC_COMMAND_AUTH_MAPPING.md (Phase 2)
-* reports/ipc-security-audit/IPC_COMMAND_AND_AUTH_AUDIT.md (Phase 1)
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
 
-Phase 1 - Scope from the client map
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
 
-1. From the Phase 4 acquisition map, list the acquired services per applet and rank them by page-data influence; state the decode order and why.
-2. Build the exhaustive client command-ID inventory per acquired service from the inline SFCI builders (constant w3), as shaped in Phase 4.
-
-Phase 2 - Server dispatch decode
-
-1. For each in-scope 23.6.0 server, locate the CMIF dispatch table and map command ID to handler address with instruction evidence.
-2. Confirm 23.5.0 to 23.6.0 command stability against the build-matched 23.6.0 applet where the artifacts allow it.
-
-Phase 3 - Authorization checks
-
-1. For every handler reachable from the applets, record caller/authorization checks, input range validation, handle ownership checks and output length handling, or their verified absence.
-2. Flag any handler that trusts a client-supplied length, offset, handle or flag without a dominating check, with the exact instruction sequence.
-
-Phase 4 - Join and verdict
-
-1. Join client command IDs to server handlers in one table per service; mark every join VERIFIED, INFERRED or UNKNOWN.
-2. State which services remain undecoded and what artifact or time would finish them.
-
-Independent verification
-
-1. Review the complete evidence chain and actively search for counter-evidence and alternative explanations.
-2. Re-derive every address, offset and hash you rely on from the artifact itself; do not copy numbers from prior reports without checking, and state the address convention for each.
-3. Clearly label any host-side or synthetic test as synthetic; it does not prove retail behavior.
-4. Do not perform disruptive tests against a retail console.
-
-Required deliverable
-
-Create exactly:
-
-IPC_SERVER_DISPATCH_DECODE.md
-
-The report must contain:
-
-1. Executive Summary
-2. Artifact Provenance and SHA-256
-3. Prior Findings Relied Upon
-4. Main Analysis
-5. Reachability / Runtime Relevance
-6. Security Impact Assessment
-7. Counter-Evidence and Alternative Explanations
-8. Missing Artifacts
-9. Unresolved Questions
-10. Final Conclusion
-
-Final verdict
-
-Choose exactly one:
-
-* AUTHORIZATION_VERIFIED
-* AUTHORIZATION_DEFECT
-* PARTIAL_MAP
-* UNKNOWN
-
-Common rules for all Phase 5 tasks
-
-Every report must contain:
-
-* The exact name and SHA-256 hash of each analyzed artifact.
-* Firmware version and origin of each file.
-* Function addresses, callsites and relevant instructions for every technical claim, with the address convention stated explicitly (NRO file offset vs ELF VMA vs runtime VA).
-* A clear distinction between VERIFIED (directly supported by inspected target evidence), INFERRED (supported but not conclusively established) and UNKNOWN (insufficient evidence) for every important claim.
-* Concrete evidence and counter-evidence.
-* A list of missing artifacts.
-* One unambiguous final verdict, chosen exactly from the options given in this task.
-
-Do not fabricate addresses, call-graph edges, test results or runtime behavior. Do not present synthetic or host-side tests as proof of retail console behavior. If evidence is incomplete, choose UNKNOWN and specify exactly what is missing.
-
-The priority is technical correctness and reproducibility, not producing a positive finding.`,
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
       en: {
-        description: "Decode per-command dispatch and authorization checks of the 23.6.0 IPC servers the browser applets actually acquire.",
+        description: "Decode only the nifm server: bind its ProcessMessage functions to nifm:s and related nifm names and list command ID to handler.",
         checklist: [
-          "Rank acquired services by page-data influence",
-          "Map command IDs to server handlers",
-          "Record authorization and range checks per handler",
-          "Join client and server maps with evidence labels",
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
         ],
       },
       sk: {
-        description: "Dekódovať per-command dispatch a authorization kontroly 23.6.0 IPC serverov, ktoré browser applety skutočne získavajú.",
+        description: "Dekóduj len server nifm: priraď ProcessMessage funkcie k nifm:s and related nifm names a vypíš command ID na handler.",
         checklist: [
-          "Zoradiť získavané služby podľa vplyvu dát stránky",
-          "Namapovať command IDs na server handlery",
-          "Zaznamenať authorization a range kontroly handlerov",
-          "Spojiť klientsku a serverovú mapu s labelmi dôkazov",
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
         ],
       },
       es: {
-        description: "Decodificar el dispatch por comando y las comprobaciones de autorización de los servidores IPC 23.6.0 que los applets realmente adquieren.",
+        description: "Decodifica solo el servidor nifm: vincula ProcessMessage a nifm:s and related nifm names y lista command ID a handler.",
         checklist: [
-          "Ordenar servicios por influencia de datos de página",
-          "Mapear command IDs a handlers del servidor",
-          "Registrar comprobaciones de autorización y rango",
-          "Unir mapas de cliente y servidor con etiquetas",
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
         ],
       },
       de: {
-        description: "Per-Command-Dispatch und Autorisierungsprüfungen der 23.6.0-IPC-Server dekodieren, die die Browser-Applets tatsächlich erwerben.",
+        description: "Nur den nifm-Server dekodieren: ProcessMessage an nifm:s and related nifm names binden und Command-ID zu Handler listen.",
         checklist: [
-          "Erworbene Dienste nach Seitendaten-Einfluss ordnen",
-          "Command-IDs auf Server-Handler abbilden",
-          "Autorisierungs- und Bereichsprüfungen je Handler erfassen",
-          "Client- und Server-Karten mit Evidenzlabels verbinden",
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
         ],
       },
       fr: {
-        description: "Décoder le dispatch par commande et les contrôles d'autorisation des serveurs IPC 23.6.0 réellement acquis par les applets.",
+        description: "Décoder uniquement le serveur nifm : lier ProcessMessage à nifm:s and related nifm names et lister command ID vers handler.",
         checklist: [
-          "Classer les services par influence des données de page",
-          "Mapper les command IDs aux handlers serveur",
-          "Enregistrer contrôles d'autorisation et de bornes",
-          "Joindre les cartes client et serveur avec labels",
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
         ],
       },
       pt: {
-        description: "Descodificar o dispatch por comando e as verificações de autorização dos servidores IPC 23.6.0 que os applets realmente adquirem.",
+        description: "Descodificar apenas o servidor nifm: ligar ProcessMessage a nifm:s and related nifm names e listar command ID para handler.",
         checklist: [
-          "Ordenar serviços por influência dos dados da página",
-          "Mapear command IDs para handlers do servidor",
-          "Registar verificações de autorização e limites",
-          "Juntar mapas de cliente e servidor com etiquetas",
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
         ],
       },
       ja: {
-        description: "ブラウザアプレットが実際に取得する23.6.0 IPCサーバーのコマンド別dispatchと認可チェックを解読する。",
+        description: "nifmサーバーのみ解読：ProcessMessageをnifm:s and related nifm namesに結び付け、command IDからhandlerを一覧化。",
         checklist: [
-          "ページデータの影響順にサービスを順位付け",
-          "コマンドIDをサーバーハンドラに対応付け",
-          "ハンドラごとの認可・範囲チェックを記録",
-          "クライアントとサーバーのマップを証拠ラベル付きで結合",
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
         ],
       },
     },
   },
   {
-    id: "peer-wkc-pasteboard-null-dispatch",
+    id: "ipc-ldn-dispatch",
     number: "4.0",
     icon: "layers",
     color: "#2dd4bf",
     priority: "medium",
     status: 'active',
-    reviewed: true,
     assignee: null,
-    title: "Peer_WKC Pasteboard Null-Dispatch and Callback Semantics",
-    output: "PEER_WKC_PASTEBOARD_NULL_DISPATCH.md",
-    prompt: `CODEX TASK 4.0 - PEER_WKC PASTEBOARD NULL-DISPATCH AND CALLBACK SEMANTICS (PHASE 5)
+    title: "IPC One Service: ldn Dispatch Decode",
+    output: "IPC_LDN_DISPATCH.md",
+    prompt: `CODEX TASK 4.0 - IPC LDN DISPATCH DECODE (PHASE 6)
 
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a Phase 5 follow-up task. Previous reports live in the project website repository KriskoAdam/project-zero-website on GitHub, under reports/; the exact paths to read are given below. If a named file is not present at that path, say so in the report and stop relying on it - do not guess a substitute. Do not assume earlier conclusions are correct; verify everything you rely on against the target artifact.
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
 
 Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 13 SFCI-validating ProcessMessage functions in the ldn server, but could not bind them to service names (ldn:m, lp2p:m). Decode ONLY the ldn server: bind each ProcessMessage to its service name and list its commands. Local-network state is reachable from applets; keep scope to ldn only, lp2p is a different binary if separate - say so if it is.
 
-Phase 4 recovered the Peer_WKC table literals: systemWeb and openWeb construct File, MediaPlayer, Audio and Thread tables, but neither applet registers Pasteboard, leaving its global table NULL. Determine (a) whether any other host applet variant registers Pasteboard, (b) whether web content can reach a Pasteboard dispatch through the NULL table and whether that dispatch is null-checked, and (c) the semantic field-to-operation mapping of the recovered tables, which Phase 4 inferred from ordering only. The same latent shape exists for the disabled-audio all-zero table - check its dispatch guard too.
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The ldn server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
 
-Prior reports to read first
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (ldn:m, lp2p:m): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
 
-* reports/peer-wkc-table-construction/PEER_WKC_TABLE_CONSTRUCTION.md (Phase 4, verdict TABLE_LITERAL_RECOVERED)
-* reports/peer-wkc-provider-callers/PEER_WKC_PROVIDER_CALLERS.md (Phase 3)
-* reports/peer-wkc-lifecycle-ownership/PEER_WKC_LIFECYCLE_OWNERSHIP.md (Phase 2)
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
 
-Phase 1 - Other hosts
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
 
-1. Enumerate every web applet variant in the artifact set (offline, captive-portal, share, login and similar) and check each for Pasteboard setter imports or Pasteboard/Clipboard strings.
-2. State exactly which variants were available and which are missing artifacts.
-
-Phase 2 - Null-dispatch reachability
-
-1. Trace every webkit_wkc call site that dispatches through the Pasteboard table; record whether a null check dominates the indirect call.
-2. Trace the web-content path (DOM clipboard APIs or similar) to those call sites, or prove the path absent in the analyzed builds.
-3. Repeat the guard check for the disabled-audio all-zero table.
-
-Phase 3 - Callback semantics
-
-1. Map table fields to operations using string references, argument shapes and call-site context in the host applets; label each mapping VERIFIED or INFERRED.
-2. Check the web-audio flag at applet offset 0x438 and the exactly-once registration question left open in Phase 4.
-
-Independent verification
-
-1. Review the complete evidence chain and actively search for counter-evidence and alternative explanations.
-2. Re-derive every address, offset and hash you rely on from the artifact itself; do not copy numbers from prior reports without checking, and state the address convention for each.
-3. Clearly label any host-side or synthetic test as synthetic; it does not prove retail behavior.
-4. Do not perform disruptive tests against a retail console.
-
-Required deliverable
-
-Create exactly:
-
-PEER_WKC_PASTEBOARD_NULL_DISPATCH.md
-
-The report must contain:
-
-1. Executive Summary
-2. Artifact Provenance and SHA-256
-3. Prior Findings Relied Upon
-4. Main Analysis
-5. Reachability / Runtime Relevance
-6. Security Impact Assessment
-7. Counter-Evidence and Alternative Explanations
-8. Missing Artifacts
-9. Unresolved Questions
-10. Final Conclusion
-
-Final verdict
-
-Choose exactly one:
-
-* NULL_DISPATCH_REACHABLE
-* NULL_DISPATCH_GUARDED
-* PASTEBOARD_REGISTERED_ELSEWHERE
-* UNKNOWN
-
-Common rules for all Phase 5 tasks
-
-Every report must contain:
-
-* The exact name and SHA-256 hash of each analyzed artifact.
-* Firmware version and origin of each file.
-* Function addresses, callsites and relevant instructions for every technical claim, with the address convention stated explicitly (NRO file offset vs ELF VMA vs runtime VA).
-* A clear distinction between VERIFIED (directly supported by inspected target evidence), INFERRED (supported but not conclusively established) and UNKNOWN (insufficient evidence) for every important claim.
-* Concrete evidence and counter-evidence.
-* A list of missing artifacts.
-* One unambiguous final verdict, chosen exactly from the options given in this task.
-
-Do not fabricate addresses, call-graph edges, test results or runtime behavior. Do not present synthetic or host-side tests as proof of retail console behavior. If evidence is incomplete, choose UNKNOWN and specify exactly what is missing.
-
-The priority is technical correctness and reproducibility, not producing a positive finding.`,
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
       en: {
-        description: "Check whether the unregistered Pasteboard table can be dispatched through NULL, and map Peer_WKC callback semantics.",
+        description: "Decode only the ldn server: bind its ProcessMessage functions to ldn:m, lp2p:m and list command ID to handler.",
         checklist: [
-          "Search other applet variants for Pasteboard registration",
-          "Trace Pasteboard dispatch sites and null checks",
-          "Check the disabled-audio table guard",
-          "Map table fields to operations",
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
         ],
       },
       sk: {
-        description: "Overiť, či neregistrovaná Pasteboard tabuľka môže byť dispatchovaná cez NULL, a namapovať sémantiku Peer_WKC callbackov.",
+        description: "Dekóduj len server ldn: priraď ProcessMessage funkcie k ldn:m, lp2p:m a vypíš command ID na handler.",
         checklist: [
-          "Hľadať Pasteboard registráciu v iných variantoch appletov",
-          "Zmapovať Pasteboard dispatch miesta a null kontroly",
-          "Overiť guard vypnutej audio tabuľky",
-          "Namapovať polia tabuliek na operácie",
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
         ],
       },
       es: {
-        description: "Comprobar si la tabla Pasteboard no registrada puede despacharse a través de NULL y mapear la semántica de callbacks Peer_WKC.",
+        description: "Decodifica solo el servidor ldn: vincula ProcessMessage a ldn:m, lp2p:m y lista command ID a handler.",
         checklist: [
-          "Buscar registro Pasteboard en otros applets",
-          "Seguir sitios de dispatch Pasteboard y null checks",
-          "Comprobar la guarda de la tabla de audio desactivado",
-          "Mapear campos de tabla a operaciones",
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
         ],
       },
       de: {
-        description: "Prüfen, ob die unregistrierte Pasteboard-Tabelle über NULL dispatcht werden kann, und Peer_WKC-Callback-Semantik abbilden.",
+        description: "Nur den ldn-Server dekodieren: ProcessMessage an ldn:m, lp2p:m binden und Command-ID zu Handler listen.",
         checklist: [
-          "Andere Applet-Varianten auf Pasteboard-Registrierung prüfen",
-          "Pasteboard-Dispatch-Stellen und Null-Checks verfolgen",
-          "Guard der deaktivierten Audio-Tabelle prüfen",
-          "Tabellenfelder auf Operationen abbilden",
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
         ],
       },
       fr: {
-        description: "Vérifier si la table Pasteboard non enregistrée peut être dispatchée via NULL et mapper la sémantique des callbacks Peer_WKC.",
+        description: "Décoder uniquement le serveur ldn : lier ProcessMessage à ldn:m, lp2p:m et lister command ID vers handler.",
         checklist: [
-          "Chercher l'enregistrement Pasteboard dans d'autres applets",
-          "Suivre les sites de dispatch Pasteboard et null checks",
-          "Vérifier la garde de la table audio désactivée",
-          "Mapper les champs de table aux opérations",
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
         ],
       },
       pt: {
-        description: "Verificar se a tabela Pasteboard não registada pode ser despachada através de NULL e mapear a semântica dos callbacks Peer_WKC.",
+        description: "Descodificar apenas o servidor ldn: ligar ProcessMessage a ldn:m, lp2p:m e listar command ID para handler.",
         checklist: [
-          "Procurar registo Pasteboard noutros applets",
-          "Seguir sites de dispatch Pasteboard e null checks",
-          "Verificar a guarda da tabela de áudio desativado",
-          "Mapear campos da tabela para operações",
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
         ],
       },
       ja: {
-        description: "未登録のPasteboardテーブルがNULL経由でdispatchされ得るか確認し、Peer_WKCコールバックの意味を対応付ける。",
+        description: "ldnサーバーのみ解読：ProcessMessageをldn:m, lp2p:mに結び付け、command IDからhandlerを一覧化。",
         checklist: [
-          "他のアプレット variant でPasteboard登録を検索",
-          "Pasteboard dispatch箇所とnullチェックを追跡",
-          "無効化オーディオテーブルのガードを確認",
-          "テーブルフィールドを操作に対応付け",
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
         ],
       },
     },
   },
   {
-    id: "nfc-debug-dispatch-audit",
+    id: "ipc-settings-dispatch",
     number: "5.0",
-    icon: "nfc",
-    color: "#a78bfa",
-    priority: "medium",
-    status: 'active',
-    assignee: null,
-    title: "NFC Debug Dispatch and Command ID Audit",
-    output: "NFC_DEBUG_DISPATCH_AUDIT.md",
-    prompt: `CODEX TASK 5.0 - NFC DEBUG DISPATCH AND COMMAND ID AUDIT (PHASE 5)
-
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a Phase 5 follow-up task. Previous reports live in the project website repository KriskoAdam/project-zero-website on GitHub, under reports/; the exact paths to read are given below. If a named file is not present at that path, say so in the report and stop relying on it - do not guess a substitute. Do not assume earlier conclusions are correct; verify everything you rely on against the target artifact.
-
-Objective
-
-Phase 4 showed every NFC application-area consumer is bounded on the nfp:user path, but the nfp:dbg and nfp:sys dispatch trees were not individually mapped, numeric command IDs per handler are unknown, and commands beyond dispatch idx 14-28 were sampled rather than exhaustively traced. Close those residuals: map the dbg/sys dispatch trees handler by handler, resolve numeric CMIF command IDs, check whether the access-ID gate and mounted/mount-type gates hold on every service variant, and trace the remaining commands for any tag-controlled length, offset or pointer use.
-
-Prior reports to read first
-
-* reports/nfc-application-area-consumers/NFC_APPLICATION_AREA_CONSUMERS.md (Phase 4, verdict BOUNDED_CONSUMERS)
-* reports/nfc-cmif-command-binding/NFC_CMIF_COMMAND_BINDING.md (Phase 3, verdict EXTERNAL_INPUT_CONFIRMED)
-* reports/nfc-nfp-input-reachability/NFC_NFP_INPUT_REACHABILITY.md (Phase 2)
-* reports/nfc-nfp-parser-provenance/NFC_NFP_INPUT_PROVENANCE.md (Phase 1)
-
-Phase 1 - Dispatch trees per service
-
-1. Enumerate the dispatch tables for nfp:user, nfp:sys and nfp:dbg in the 23.6.0 NFC sysmodule and diff them handler by handler.
-2. Resolve the numeric CMIF command ID for every handler, or state exactly which metadata is missing.
-
-Phase 2 - Gate audit
-
-1. For every handler forwarding tag data, verify the mounted flag, mount-type bit and access-ID gate, with instruction evidence per handler.
-2. Specifically test whether any dbg/sys handler bypasses the access-ID match that gates application-area read/write on the user path.
-
-Phase 3 - Remaining commands
-
-1. Exhaustively trace commands beyond idx 14-28 for tag-controlled length, count, offset or pointer use in copies and indexing.
-2. Record the parent context object extent and lifetime evidence, or mark it UNKNOWN with the missing artifact named.
-
-Independent verification
-
-1. Review the complete evidence chain and actively search for counter-evidence and alternative explanations.
-2. Re-derive every address, offset and hash you rely on from the artifact itself; do not copy numbers from prior reports without checking, and state the address convention for each.
-3. Clearly label any host-side or synthetic test as synthetic; it does not prove retail behavior.
-4. Do not perform disruptive tests against a retail console.
-
-Required deliverable
-
-Create exactly:
-
-NFC_DEBUG_DISPATCH_AUDIT.md
-
-The report must contain:
-
-1. Executive Summary
-2. Artifact Provenance and SHA-256
-3. Prior Findings Relied Upon
-4. Main Analysis
-5. Reachability / Runtime Relevance
-6. Security Impact Assessment
-7. Counter-Evidence and Alternative Explanations
-8. Missing Artifacts
-9. Unresolved Questions
-10. Final Conclusion
-
-Final verdict
-
-Choose exactly one:
-
-* BOUNDED_ALL_SERVICES
-* GATE_BYPASS_FOUND
-* UNBOUNDED_CONSUMER_FOUND
-* UNKNOWN
-
-Common rules for all Phase 5 tasks
-
-Every report must contain:
-
-* The exact name and SHA-256 hash of each analyzed artifact.
-* Firmware version and origin of each file.
-* Function addresses, callsites and relevant instructions for every technical claim, with the address convention stated explicitly (NRO file offset vs ELF VMA vs runtime VA).
-* A clear distinction between VERIFIED (directly supported by inspected target evidence), INFERRED (supported but not conclusively established) and UNKNOWN (insufficient evidence) for every important claim.
-* Concrete evidence and counter-evidence.
-* A list of missing artifacts.
-* One unambiguous final verdict, chosen exactly from the options given in this task.
-
-Do not fabricate addresses, call-graph edges, test results or runtime behavior. Do not present synthetic or host-side tests as proof of retail console behavior. If evidence is incomplete, choose UNKNOWN and specify exactly what is missing.
-
-The priority is technical correctness and reproducibility, not producing a positive finding.`,
-    text: {
-      en: {
-        description: "Map the nfp:dbg and nfp:sys dispatch trees, resolve numeric command IDs and audit every gate and remaining command.",
-        checklist: [
-          "Diff dispatch trees per NFC service",
-          "Resolve numeric CMIF command IDs",
-          "Audit mounted and access-ID gates per handler",
-          "Trace commands beyond idx 14-28 exhaustively",
-        ],
-      },
-      sk: {
-        description: "Namapovať dispatch stromy nfp:dbg a nfp:sys, vyriešiť numerické command IDs a auditovať všetky brány a zvyšné príkazy.",
-        checklist: [
-          "Porovnať dispatch stromy podľa NFC služby",
-          "Vyriešiť numerické CMIF command IDs",
-          "Auditovať mounted a access-ID brány handlerov",
-          "Exhaustívne zmapovať príkazy za idx 14-28",
-        ],
-      },
-      es: {
-        description: "Mapear los árboles de dispatch nfp:dbg y nfp:sys, resolver command IDs numéricos y auditar puertas y comandos restantes.",
-        checklist: [
-          "Comparar árboles de dispatch por servicio NFC",
-          "Resolver command IDs CMIF numéricos",
-          "Auditar puertas mounted y access-ID por handler",
-          "Seguir exhaustivamente comandos tras idx 14-28",
-        ],
-      },
-      de: {
-        description: "Dispatch-Bäume von nfp:dbg und nfp:sys abbilden, numerische Command-IDs auflösen und alle Gates und Restbefehle auditieren.",
-        checklist: [
-          "Dispatch-Bäume je NFC-Dienst vergleichen",
-          "Numerische CMIF-Command-IDs auflösen",
-          "Mounted- und Access-ID-Gates je Handler auditieren",
-          "Befehle jenseits idx 14-28 erschöpfend verfolgen",
-        ],
-      },
-      fr: {
-        description: "Mapper les arbres de dispatch nfp:dbg et nfp:sys, résoudre les command IDs numériques et auditer portes et commandes restantes.",
-        checklist: [
-          "Comparer les arbres de dispatch par service NFC",
-          "Résoudre les command IDs CMIF numériques",
-          "Auditer les portes mounted et access-ID par handler",
-          "Suivre exhaustivement les commandes après idx 14-28",
-        ],
-      },
-      pt: {
-        description: "Mapear as árvores de dispatch nfp:dbg e nfp:sys, resolver command IDs numéricos e auditar portas e comandos restantes.",
-        checklist: [
-          "Comparar árvores de dispatch por serviço NFC",
-          "Resolver command IDs CMIF numéricos",
-          "Auditar portas mounted e access-ID por handler",
-          "Seguir exaustivamente comandos após idx 14-28",
-        ],
-      },
-      ja: {
-        description: "nfp:dbgとnfp:sysのdispatchツリーを対応付け、数値コマンドIDを解決し、全ゲートと残りコマンドを監査する。",
-        checklist: [
-          "NFCサービスごとにdispatchツリーを比較",
-          "数値CMIFコマンドIDを解決",
-          "ハンドラごとにmountedとaccess-IDゲートを監査",
-          "idx 14-28以降のコマンドを網羅的に追跡",
-        ],
-      },
-    },
-  },
-  {
-    id: "i18n-codec-footprint-sweep",
-    number: "6.0",
-    icon: "i18n",
-    color: "#f472b6",
-    priority: "low",
-    status: 'active',
-    reviewed: true,
-    assignee: null,
-    title: "I18N Codec State Footprint Sweep",
-    output: "I18N_CODEC_FOOTPRINT_SWEEP.md",
-    prompt: `CODEX TASK 6.0 - I18N CODEC STATE FOOTPRINT SWEEP (PHASE 5)
-
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a Phase 5 follow-up task. Previous reports live in the project website repository KriskoAdam/project-zero-website on GitHub, under reports/; the exact paths to read are given below. If a named file is not present at that path, say so in the report and stop relying on it - do not guess a substitute. Do not assume earlier conclusions are correct; verify everything you rely on against the target artifact.
-
-Objective
-
-Phase 4 proved the ISO-2022-JP state is coherent (inline ~15 bytes, 64-byte checkpoint is a superset), but the other codec ids 0x00..0x29 were not exhaustively traced: none was proven to write above ctx+0x43 or to store a heap pointer in the state slot, and that residual is the main scoping limit of the I18N line. Sweep every codec id: for each encoder and decoder, find the maximum state offset written, whether any state field is a heap pointer, and whether save/restore memcpy bounds cover the full footprint. Also resolve the encoding-id to label table and the 0x35 (23.0.0) vs 0x21 (23.5.0) renumbering, and state what the WebKit caller sequence allows web content to select.
-
-Prior reports to read first
-
-* reports/i18n-stateful-codec-state/I18N_STATEFUL_CODEC_STATE.md (Phase 4, verdict STATE_COHERENT)
-* reports/i18n-decode-peer-audit/I18N_DECODE_PEER_AUDIT.md (Phase 3, verdict INVARIANTS_VALIDATED)
-* reports/i18n-encoder-state-invariants/I18N_ENCODER_STATE_INVARIANTS.md (Phase 2)
-* reports/i18n-encoding-decoding/I18N_STATE_ANALYSIS.md (Phase 1)
-
-Phase 1 - Codec inventory
-
-1. Enumerate codec ids 0x00..0x29 in 23.0.0 and 23.5.0 peer_wkc, resolve the id-to-label table, and prove or refute the 0x35 to 0x21 renumbering.
-
-Phase 2 - Footprint sweep
-
-1. For every codec encoder/decoder, scan all stores through the state pointer and record the maximum offset written and any pointer-sized field stored.
-2. Verify the save/restore memcpy range covers each codec footprint and that no converter writes into the checkpoint slot.
-
-Phase 3 - Caller reachability
-
-1. Trace the WebKit caller sequence for Begin/encode/decode/End and determine whether web content can select each stateful codec for encoding.
-2. Check the size-only encode pass for state advancement side effects.
-
-Independent verification
-
-1. Review the complete evidence chain and actively search for counter-evidence and alternative explanations.
-2. Re-derive every address, offset and hash you rely on from the artifact itself; do not copy numbers from prior reports without checking, and state the address convention for each.
-3. Clearly label any host-side or synthetic test as synthetic; it does not prove retail behavior.
-4. Do not perform disruptive tests against a retail console.
-
-Required deliverable
-
-Create exactly:
-
-I18N_CODEC_FOOTPRINT_SWEEP.md
-
-The report must contain:
-
-1. Executive Summary
-2. Artifact Provenance and SHA-256
-3. Prior Findings Relied Upon
-4. Main Analysis
-5. Reachability / Runtime Relevance
-6. Security Impact Assessment
-7. Counter-Evidence and Alternative Explanations
-8. Missing Artifacts
-9. Unresolved Questions
-10. Final Conclusion
-
-Final verdict
-
-Choose exactly one:
-
-* ALL_CODECS_COHERENT
-* STATE_DEFECT
-* UNKNOWN
-
-Common rules for all Phase 5 tasks
-
-Every report must contain:
-
-* The exact name and SHA-256 hash of each analyzed artifact.
-* Firmware version and origin of each file.
-* Function addresses, callsites and relevant instructions for every technical claim, with the address convention stated explicitly (NRO file offset vs ELF VMA vs runtime VA).
-* A clear distinction between VERIFIED (directly supported by inspected target evidence), INFERRED (supported but not conclusively established) and UNKNOWN (insufficient evidence) for every important claim.
-* Concrete evidence and counter-evidence.
-* A list of missing artifacts.
-* One unambiguous final verdict, chosen exactly from the options given in this task.
-
-Do not fabricate addresses, call-graph edges, test results or runtime behavior. Do not present synthetic or host-side tests as proof of retail console behavior. If evidence is incomplete, choose UNKNOWN and specify exactly what is missing.
-
-The priority is technical correctness and reproducibility, not producing a positive finding.`,
-    text: {
-      en: {
-        description: "Sweep every I18N codec id for state footprint, heap pointers in state, and save/restore coverage.",
-        checklist: [
-          "Enumerate codec ids and resolve labels",
-          "Measure max state offset per codec",
-          "Verify save/restore memcpy coverage",
-          "Trace WebKit caller selection",
-        ],
-      },
-      sk: {
-        description: "Prejsť všetky I18N codec id: footprint stavu, heap pointery v stave a pokrytie save/restore.",
-        checklist: [
-          "Enumerovať codec id a vyriešiť labely",
-          "Zmerať max offset stavu pre každý kodek",
-          "Overiť pokrytie save/restore memcpy",
-          "Zmapovať výber kodeku WebKit callerom",
-        ],
-      },
-      es: {
-        description: "Revisar cada codec I18N: huella de estado, punteros heap en el estado y cobertura save/restore.",
-        checklist: [
-          "Enumerar codec ids y resolver etiquetas",
-          "Medir offset máximo de estado por codec",
-          "Verificar cobertura memcpy save/restore",
-          "Seguir la selección del caller WebKit",
-        ],
-      },
-      de: {
-        description: "Jede I18N-Codec-ID auf State-Footprint, Heap-Pointer im State und Save/Restore-Abdeckung prüfen.",
-        checklist: [
-          "Codec-IDs enumerieren und Labels auflösen",
-          "Maximalen State-Offset je Codec messen",
-          "Save/Restore-Memcpy-Abdeckung verifizieren",
-          "WebKit-Caller-Auswahl verfolgen",
-        ],
-      },
-      fr: {
-        description: "Passer chaque codec I18N en revue : empreinte d'état, pointeurs heap dans l'état et couverture save/restore.",
-        checklist: [
-          "Énumérer les codec ids et résoudre les labels",
-          "Mesurer l'offset d'état maximal par codec",
-          "Vérifier la couverture memcpy save/restore",
-          "Suivre la sélection par le caller WebKit",
-        ],
-      },
-      pt: {
-        description: "Rever cada codec I18N: footprint de estado, ponteiros heap no estado e cobertura save/restore.",
-        checklist: [
-          "Enumerar codec ids e resolver etiquetas",
-          "Medir offset máximo de estado por codec",
-          "Verificar cobertura memcpy save/restore",
-          "Seguir a seleção do caller WebKit",
-        ],
-      },
-      ja: {
-        description: "全I18NコーデックIDについて状態フットプリント、状態内のヒープポインタ、save/restore範囲を調査する。",
-        checklist: [
-          "コーデックIDを列挙しラベルを解決",
-          "コーデックごとの最大状態オフセットを測定",
-          "save/restore memcpyの範囲を検証",
-          "WebKit callerの選択を追跡",
-        ],
-      },
-    },
-  },
-  {
-    id: "artifact-acquisition-236",
-    number: "7.0",
     icon: "lock",
     color: "#fbbf24",
     priority: "medium",
     status: 'active',
-    reviewed: true,
     assignee: null,
-    title: "23.6.0 Artifact Acquisition and Provenance",
-    output: "ARTIFACT_ACQUISITION_236.md",
-    prompt: `CODEX TASK 7.0 - 23.6.0 ARTIFACT ACQUISITION AND PROVENANCE (PHASE 5)
+    title: "IPC One Service: settings Dispatch Decode",
+    output: "IPC_SETTINGS_DISPATCH.md",
+    prompt: `CODEX TASK 5.0 - IPC SETTINGS DISPATCH DECODE (PHASE 6)
 
-You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. This is a Phase 5 follow-up task. Previous reports live in the project website repository KriskoAdam/project-zero-website on GitHub, under reports/; the exact paths to read are given below. If a named file is not present at that path, say so in the report and stop relying on it - do not guess a substitute. Do not assume earlier conclusions are correct; verify everything you rely on against the target artifact.
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
 
 Objective
+Phase 5 Task 3.0 (Johnny, PARTIAL_MAP) decoded ns:web and ns:vm, and found 6 SFCI-validating ProcessMessage functions in the settings server, but could not bind them to service names (set, set:sys). Decode ONLY the settings server: bind each ProcessMessage to its service name and list its commands. Console settings must not be writable from a web applet; focus on which commands write, not only read.
 
-Every Phase 4 report hit the same artifact wall: unpacked 23.6.0 BrowserDll/applets are missing (only raw .nca), the fsp-srv and csrng servers are absent at every build, and several analysts worked from local trees missing prior reports that exist in the website repository. Fix the foundation: obtain and unpack the 23.6.0 BrowserDll NRO set and web applets, locate fsp-srv/csrng server binaries at a matching build if they exist in the collection, and publish a provenance manifest (exact name, SHA-256, firmware, origin, extraction method) the whole team can verify. If the 23.6.0 webkit_wkc is obtained, run the two decisive spot checks: cert callback registration offset and proxy setter imports. Do not redistribute Nintendo binaries; document hashes and provenance only.
+Inputs (use only these)
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md (Phase 5, Johnny)
+- The settings server binary from switch.zip / the 23.6.0 artifact set in reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md. State exact file name, size, SHA-256.
 
-Prior reports to read first
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Find registration of each name (set, set:sys): string address, referencing instruction, object/vtable passed.
+2. For each ProcessMessage, follow its switch: list every command ID and handler address; mark the default/error slot.
+3. For 3 handlers only (pick the ones taking a length, offset or handle from the client), check: is the value range-checked before use? Quote the check instruction or write NO CHECK FOUND IN THIS HANDLER.
+4. Compare with the applet client builders for these names if present; list command IDs the client sends that the server does not implement, and vice versa.
 
-* reports/browserdll-callback-sweep/BROWSERDLL_CALLBACK_SWEEP.md (Phase 4, missing 23.6.0 webkit_wkc)
-* reports/ipc-acquisition-completion/IPC_ACQUISITION_COMPLETION.md (Phase 4, missing fsp-srv/csrng servers)
-* reports/proxy-preference-caller-hunt/PROXY_PREFERENCE_CALLER_HUNT.md (Phase 4, 23.6.0 not analyzed)
-* reports/i18n-stateful-codec-state/I18N_STATEFUL_CODEC_STATE.md (Phase 4, 23.6.0 BrowserDll absent)
+Required output
+Table 1: service name | registration address | ProcessMessage address | command count. Table 2: command ID | handler address | evidence. Table 3: handler | client value | check instruction address | VERIFIED/UNKNOWN.
 
-Phase 1 - Inventory of what exists
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
 
-1. Inventory every 23.6.0 artifact already in the team collection (raw .nca, extracted NSO/NRO, NPDM) with hashes, and list precisely what is missing per Phase 4 report.
-
-Phase 2 - Extraction
-
-1. Unpack the 23.6.0 BrowserDll NRO set and systemWeb/openWeb applets with a documented, reproducible method; record tool names/versions and every transformation applied.
-2. Search the collection for fsp-srv (FS 0100000000000000) and csrng/spl server binaries at any build; report found or verified-absent per build.
-
-Phase 3 - Provenance manifest
-
-1. Produce a manifest table: artifact, SHA-256, firmware label and how it was determined, origin, extraction chain. Flag any artifact whose firmware label is asserted but not proven.
-
-Phase 4 - Spot checks if obtained
-
-1. In 23.6.0 webkit_wkc: check the cert blocklist callback registration offset under the explicit NRO-VA convention and whether verifyProxyCert/setProxyRootCAFile exports and applet imports exist.
-2. Compare 23.6.0 peer_wkc against 23.5.0 for the I18N state layout.
-
-Independent verification
-
-1. Review the complete evidence chain and actively search for counter-evidence and alternative explanations.
-2. Re-derive every address, offset and hash you rely on from the artifact itself; do not copy numbers from prior reports without checking, and state the address convention for each.
-3. Clearly label any host-side or synthetic test as synthetic; it does not prove retail behavior.
-4. Do not perform disruptive tests against a retail console.
-
-Required deliverable
-
-Create exactly:
-
-ARTIFACT_ACQUISITION_236.md
-
-The report must contain:
-
-1. Executive Summary
-2. Artifact Provenance and SHA-256
-3. Prior Findings Relied Upon
-4. Main Analysis
-5. Reachability / Runtime Relevance
-6. Security Impact Assessment
-7. Counter-Evidence and Alternative Explanations
-8. Missing Artifacts
-9. Unresolved Questions
-10. Final Conclusion
-
-Final verdict
-
-Choose exactly one:
-
-* ARTIFACTS_ACQUIRED
-* PARTIALLY_ACQUIRED
-* ARTIFACTS_UNAVAILABLE
-* UNKNOWN
-
-Common rules for all Phase 5 tasks
-
-Every report must contain:
-
-* The exact name and SHA-256 hash of each analyzed artifact.
-* Firmware version and origin of each file.
-* Function addresses, callsites and relevant instructions for every technical claim, with the address convention stated explicitly (NRO file offset vs ELF VMA vs runtime VA).
-* A clear distinction between VERIFIED (directly supported by inspected target evidence), INFERRED (supported but not conclusively established) and UNKNOWN (insufficient evidence) for every important claim.
-* Concrete evidence and counter-evidence.
-* A list of missing artifacts.
-* One unambiguous final verdict, chosen exactly from the options given in this task.
-
-Do not fabricate addresses, call-graph edges, test results or runtime behavior. Do not present synthetic or host-side tests as proof of retail console behavior. If evidence is incomplete, choose UNKNOWN and specify exactly what is missing.
-
-The priority is technical correctness and reproducibility, not producing a positive finding.`,
+Verdict (pick exactly one): DISPATCH_DECODED, PARTIAL_MAP, UNKNOWN
+`,
     text: {
       en: {
-        description: "Obtain and unpack 23.6.0 BrowserDll/applets, hunt fsp-srv/csrng servers and publish a verifiable provenance manifest.",
+        description: "Decode only the settings server: bind its ProcessMessage functions to set, set:sys and list command ID to handler.",
         checklist: [
-          "Inventory existing 23.6.0 artifacts with hashes",
-          "Unpack BrowserDll and web applets reproducibly",
-          "Search for fsp-srv and csrng servers",
-          "Spot-check cert callback and proxy setters in 23.6.0",
+          "Registration per service name",
+          "Command ID to handler table",
+          "Check 3 handlers for length/offset/handle checks",
+          "Client vs server command comparison",
         ],
       },
       sk: {
-        description: "Získať a rozbaliť 23.6.0 BrowserDll/applety, nájsť fsp-srv/csrng servery a zverejniť overiteľný provenance manifest.",
+        description: "Dekóduj len server settings: priraď ProcessMessage funkcie k set, set:sys a vypíš command ID na handler.",
         checklist: [
-          "Inventarizovať existujúce 23.6.0 artefakty s hashmi",
-          "Reprodukovateľne rozbaliť BrowserDll a web applety",
-          "Hľadať fsp-srv a csrng servery",
-          "Spot-check cert callbacku a proxy setterov v 23.6.0",
+          "Registrácia každého mena služby",
+          "Tabuľka command ID na handler",
+          "Skontroluj 3 handlery (dĺžka/offset/handle)",
+          "Porovnanie klient vs server príkazov",
         ],
       },
       es: {
-        description: "Obtener y desempaquetar BrowserDll/applets 23.6.0, buscar servidores fsp-srv/csrng y publicar un manifiesto de procedencia verificable.",
+        description: "Decodifica solo el servidor settings: vincula ProcessMessage a set, set:sys y lista command ID a handler.",
         checklist: [
-          "Inventariar artefactos 23.6.0 con hashes",
-          "Desempaquetar BrowserDll y applets web reproduciblemente",
-          "Buscar servidores fsp-srv y csrng",
-          "Comprobar cert callback y proxy setters en 23.6.0",
+          "Registro por nombre de servicio",
+          "Tabla command ID a handler",
+          "Revisar 3 handlers (longitud/offset/handle)",
+          "Comparación cliente vs servidor",
         ],
       },
       de: {
-        description: "23.6.0 BrowserDll/Applets beschaffen und entpacken, fsp-srv/csrng-Server suchen und ein verifizierbares Herkunftsmanifest veröffentlichen.",
+        description: "Nur den settings-Server dekodieren: ProcessMessage an set, set:sys binden und Command-ID zu Handler listen.",
         checklist: [
-          "Vorhandene 23.6.0-Artefakte mit Hashes inventarisieren",
-          "BrowserDll und Web-Applets reproduzierbar entpacken",
-          "fsp-srv- und csrng-Server suchen",
-          "Cert-Callback und Proxy-Setter in 23.6.0 prüfen",
+          "Registrierung je Servicename",
+          "Tabelle Command-ID zu Handler",
+          "3 Handler auf Längen/Offset/Handle-Prüfung prüfen",
+          "Client- vs Server-Befehle vergleichen",
         ],
       },
       fr: {
-        description: "Obtenir et dépaqueter BrowserDll/applets 23.6.0, chercher les serveurs fsp-srv/csrng et publier un manifeste de provenance vérifiable.",
+        description: "Décoder uniquement le serveur settings : lier ProcessMessage à set, set:sys et lister command ID vers handler.",
         checklist: [
-          "Inventorier les artefacts 23.6.0 avec hashes",
-          "Dépaqueter BrowserDll et applets web de façon reproductible",
-          "Chercher les serveurs fsp-srv et csrng",
-          "Vérifier cert callback et proxy setters en 23.6.0",
+          "Enregistrement par nom de service",
+          "Table command ID vers handler",
+          "Vérifier 3 handlers (longueur/offset/handle)",
+          "Comparaison client vs serveur",
         ],
       },
       pt: {
-        description: "Obter e desempacotar BrowserDll/applets 23.6.0, procurar servidores fsp-srv/csrng e publicar um manifesto de proveniência verificável.",
+        description: "Descodificar apenas o servidor settings: ligar ProcessMessage a set, set:sys e listar command ID para handler.",
         checklist: [
-          "Inventariar artefactos 23.6.0 com hashes",
-          "Desempacotar BrowserDll e applets web reproduzivelmente",
-          "Procurar servidores fsp-srv e csrng",
-          "Verificar cert callback e proxy setters em 23.6.0",
+          "Registo por nome de serviço",
+          "Tabela command ID para handler",
+          "Verificar 3 handlers (comprimento/offset/handle)",
+          "Comparação cliente vs servidor",
         ],
       },
       ja: {
-        description: "23.6.0 BrowserDll/アプレットを取得・展開し、fsp-srv/csrngサーバーを探し、検証可能な由来マニフェストを公開する。",
+        description: "settingsサーバーのみ解読：ProcessMessageをset, set:sysに結び付け、command IDからhandlerを一覧化。",
         checklist: [
-          "既存の23.6.0アーティファクトをハッシュ付きで棚卸し",
-          "BrowserDllとWebアプレットを再現可能に展開",
-          "fsp-srvとcsrngサーバーを検索",
-          "23.6.0でcert callbackとproxy setterを確認",
+          "サービス名ごとの登録",
+          "command IDからhandlerの表",
+          "3 handlerの長さ/offset/handle検査",
+          "クライアントとサーバーの比較",
+        ],
+      },
+    },
+  },
+  {
+    id: "wc01-shutdown-phase",
+    number: "6.0",
+    icon: "certificate",
+    color: "#34d399",
+    priority: "medium",
+    status: 'active',
+    assignee: null,
+    title: "WC-01 Shutdown Phase Only (Console Test)",
+    output: "WC01_SHUTDOWN_PHASE.md",
+    prompt: `CODEX TASK 6.0 - WC-01 SHUTDOWN PHASE ONLY (PHASE 6)
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
+
+Objective
+Phase 5 Task 2.0: WC-01 probes 1-12 survived on firmware 23.6.0. The only untested moment is shutdown: what happens if the browser/applet is closed or the console sleeps while a probe page is active? Test ONLY that moment. This is the one Phase 6 task that may run on a real console, and only by the console owner, voluntarily.
+
+Inputs (use only these)
+- reports/wc01-console-probe-completion/ (Phase 5) for probe pages and prior logs.
+- Your own console only. NEVER update firmware for this task. If your firmware is not 23.6.0, still report what you see and state the firmware.
+
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. Open the probe page, note firmware and model (OLED / Mariko / Lite) and exact time.
+2. Close the applet normally. Record: clean close, freeze, crash, error code (exact text/photo).
+3. Repeat with sleep (power button) while the page is open, then wake.
+4. Repeat with HOME button exit if different from step 2.
+5. Save raw logs/photos for every step, including boring clean results. A clean result is a result.
+
+Required output
+Table: step | firmware | model | what happened | error code or NONE | evidence file name. Attach all photos/logs.
+
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
+
+Verdict (pick exactly one): SHUTDOWN_CLEAN, SHUTDOWN_ANOMALY, UNKNOWN
+`,
+    text: {
+      en: {
+        description: "Test only the shutdown moment of WC-01: close, sleep and HOME exit while a probe page is open. Own console, never update firmware.",
+        checklist: [
+          "Note firmware and model",
+          "Close applet, record result",
+          "Sleep and wake, record result",
+          "Attach all photos/logs",
+        ],
+      },
+      sk: {
+        description: "Otestuj len moment vypnutia WC-01: zatvorenie, spánok a HOME počas probe stránky. Vlastná konzola, nikdy neaktualizuj firmware.",
+        checklist: [
+          "Poznač firmware a model",
+          "Zatvor applet, zapíš výsledok",
+          "Spánok a prebudenie, zapíš výsledok",
+          "Prilož všetky fotky/logy",
+        ],
+      },
+      es: {
+        description: "Prueba solo el momento de cierre de WC-01: cerrar, dormir y HOME con la página probe abierta. Consola propia, nunca actualices firmware.",
+        checklist: [
+          "Anota firmware y modelo",
+          "Cierra el applet, registra",
+          "Duerme y despierta, registra",
+          "Adjunta fotos/logs",
+        ],
+      },
+      de: {
+        description: "Nur den Shutdown-Moment von WC-01 testen: Schließen, Sleep und HOME bei offener Probe-Seite. Eigene Konsole, nie Firmware updaten.",
+        checklist: [
+          "Firmware und Modell notieren",
+          "Applet schließen, Ergebnis notieren",
+          "Sleep und Aufwachen notieren",
+          "Alle Fotos/Logs anhängen",
+        ],
+      },
+      fr: {
+        description: "Tester uniquement le moment de fermeture WC-01 : fermer, veille et HOME avec la page probe ouverte. Console personnelle, ne jamais mettre à jour.",
+        checklist: [
+          "Noter firmware et modèle",
+          "Fermer l'applet, noter",
+          "Veille et réveil, noter",
+          "Joindre photos/logs",
+        ],
+      },
+      pt: {
+        description: "Testar apenas o momento de fecho WC-01: fechar, dormir e HOME com a página probe aberta. Consola própria, nunca atualizar firmware.",
+        checklist: [
+          "Anotar firmware e modelo",
+          "Fechar applet, registar",
+          "Dormir e acordar, registar",
+          "Anexar fotos/logs",
+        ],
+      },
+      ja: {
+        description: "WC-01の終了瞬間のみテスト：probeページ表示中の閉じる/スリープ/HOME。自分の本体のみ、firmware更新禁止。",
+        checklist: [
+          "firmwareとモデルを記録",
+          "appletを閉じて記録",
+          "スリープと復帰を記録",
+          "写真/ログを全て添付",
+        ],
+      },
+    },
+  },
+  {
+    id: "artifact-missing-fsp-csrng",
+    number: "7.0",
+    icon: "i18n",
+    color: "#f472b6",
+    priority: "low",
+    status: 'active',
+    assignee: null,
+    title: "Missing Artifacts Only: fsp-srv and csrng Provenance",
+    output: "ARTIFACT_MISSING_FSP_CSRNG.md",
+    prompt: `CODEX TASK 7.0 - MISSING ARTIFACTS FSP-SRV AND CSRNG (PHASE 6)
+
+You are working on PROJECT ZERO, an independent security research project investigating Nintendo Switch Mariko and Horizon OS. Phase 5 is complete (7/7 reviewed, no jailbreak). Phase 6 tasks are deliberately smaller: one service, one question. Previous reports live in the GitHub repository KriskoAdam/project-zero-website under reports/; exact paths are given below. If a named file is missing, say so and do not guess a substitute. Do not assume earlier conclusions are correct; verify what you rely on.
+
+Objective
+Phase 5 Task 7.0 acquired 39 of 45 services for 23.6.0; fsp-srv and csrng were missing in every build checked. Answer only: where do fsp-srv and csrng live, and can their 23.6.0 binaries be obtained from the same sources as the other 39? Do not redo the whole manifest.
+
+Inputs (use only these)
+- reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md (Phase 5, Ian) - use its extraction chains and sources.
+- switch.zip if you have it; list its top-level contents with sizes.
+
+Steps (do them in order, stop and report UNKNOWN if a step cannot be done)
+1. From the Phase 5 manifest, copy the extraction chain used for a similar service (one example) so your method is comparable.
+2. Search the same sources for fsp-srv and csrng: exact paths checked, found or not found.
+3. If found: file size, SHA-256, build/firmware evidence inside the file. If not found: state which title/partition they most likely live in, with evidence, or UNKNOWN.
+4. Check the applet ACLs: do systemWeb/openWeb acquire fsp-srv and csrng? Quote the NPDM evidence from Phase 5 reports, do not re-derive all ACLs.
+
+Required output
+Table: service | searched where | found YES/NO | size | SHA-256 | firmware evidence. Plus one paragraph: what is still missing and why.
+
+Common rules for all Phase 6 tasks
+- This is ONE small task about ONE service only. Do not audit other services.
+- Static analysis only. Do not run anything on a console unless this task explicitly says so. Never ask anyone to update a console.
+- Address convention: state it once at the top (ELF virtual address / NRO base) and use it everywhere. Mixing address bases caused false alarms before.
+- Never invent an address, command ID or handler. If you cannot find it, write UNKNOWN and say exactly what you checked.
+- Evidence for every claim: address + instruction or bytes. A table without evidence is not accepted.
+- Upload ALL files your AI generated (report, scripts, tables, logs), not only the main report, using the Upload report button on this task.
+- End with one verdict line exactly as specified, plus a 5-sentence simple summary a non-expert can understand.
+
+Verdict (pick exactly one): ACQUIRED_BOTH, ACQUIRED_ONE, STILL_MISSING, UNKNOWN
+`,
+    text: {
+      en: {
+        description: "Find only the two missing 23.6.0 services, fsp-srv and csrng, using the same sources as Phase 5. Do not redo the whole manifest.",
+        checklist: [
+          "Copy one Phase 5 extraction chain",
+          "Search same sources for both",
+          "Size and SHA-256 if found",
+          "ACL check from Phase 5 evidence",
+        ],
+      },
+      sk: {
+        description: "Nájdi len dve chýbajúce služby 23.6.0, fsp-srv a csrng, z rovnakých zdrojov ako Phase 5. Nerob celý manifest znova.",
+        checklist: [
+          "Skopíruj jeden extraction chain z Phase 5",
+          "Prehľadaj rovnaké zdroje pre obe",
+          "Veľkosť a SHA-256 ak nájdeš",
+          "ACL kontrola z Phase 5 dôkazov",
+        ],
+      },
+      es: {
+        description: "Busca solo los dos servicios 23.6.0 que faltan, fsp-srv y csrng, en las mismas fuentes de Phase 5.",
+        checklist: [
+          "Copia una cadena de extracción Phase 5",
+          "Busca ambas en las mismas fuentes",
+          "Tamaño y SHA-256 si aparecen",
+          "ACL desde evidencia Phase 5",
+        ],
+      },
+      de: {
+        description: "Nur die zwei fehlenden 23.6.0-Dienste fsp-srv und csrng in denselben Quellen wie Phase 5 suchen.",
+        checklist: [
+          "Eine Phase-5-Extraktionskette kopieren",
+          "Beide in denselben Quellen suchen",
+          "Größe und SHA-256 falls gefunden",
+          "ACL aus Phase-5-Belegen",
+        ],
+      },
+      fr: {
+        description: "Chercher uniquement les deux services 23.6.0 manquants, fsp-srv et csrng, dans les mêmes sources que Phase 5.",
+        checklist: [
+          "Copier une chaîne d'extraction Phase 5",
+          "Chercher les deux mêmes sources",
+          "Taille et SHA-256 si trouvés",
+          "ACL depuis preuves Phase 5",
+        ],
+      },
+      pt: {
+        description: "Procurar apenas os dois serviços 23.6.0 em falta, fsp-srv e csrng, nas mesmas fontes da Phase 5.",
+        checklist: [
+          "Copiar uma cadeia de extração Phase 5",
+          "Procurar ambos nas mesmas fontes",
+          "Tamanho e SHA-256 se encontrados",
+          "ACL a partir de evidência Phase 5",
+        ],
+      },
+      ja: {
+        description: "不足している23.6.0サービス fsp-srv と csrng のみ、Phase 5と同じソースで探す。",
+        checklist: [
+          "Phase 5の抽出チェーンを1つコピー",
+          "同じソースで両方検索",
+          "見つかればサイズとSHA-256",
+          "Phase 5証拠でACL確認",
         ],
       },
     },
@@ -1166,7 +807,7 @@ export const commonRequirementsEn = [
   "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"
 ];
 
-export const noteEn = "These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).";
+export const noteEn = "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.";
 
 export interface TasksUi {
   nav: string; heading: string; subheading: string; phase: string;
@@ -1222,9 +863,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Common Requirements for All Tasks",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 4: DHCP consequence, BrowserDll callback sweep, Peer_WKC, IPC, NFC, I18N and proxy TLS.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
   },
   sk: {
     nav: "Úlohy",
@@ -1266,7 +907,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Poznámka",
     note: "Tieto úlohy bežia paralelne s WC-01, ktorá zostáva samostatným vyšetrovaním s vysokou prioritou (XPath virtual dispatch).",
     metaTitle: "Výskumné úlohy — PROJECT ZERO | Bezpečnostný výskum Nintendo Switch Mariko",
-    metaDescription: "Aktuálne výskumné úlohy PROJECT ZERO, Phase 4: DHCP, BrowserDll callbacky, Peer_WKC, IPC, NFC, I18N a proxy TLS.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
   },
   es: {
     nav: "Tareas",
@@ -1306,9 +947,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comunes para todas las tareas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 4: DHCP consequence, BrowserDll callback sweep, Peer_WKC, IPC, NFC, I18N and proxy TLS.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
   },
   de: {
     nav: "Aufgaben",
@@ -1348,9 +989,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Gemeinsame Anforderungen für alle Aufgaben",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Hinweis",
-    note: "These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 4: DHCP consequence, BrowserDll callback sweep, Peer_WKC, IPC, NFC, I18N and proxy TLS.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
   },
   fr: {
     nav: "Tâches",
@@ -1390,9 +1031,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Exigences communes à toutes les tâches",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Note",
-    note: "These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 4: DHCP consequence, BrowserDll callback sweep, Peer_WKC, IPC, NFC, I18N and proxy TLS.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
   },
   pt: {
     nav: "Tarefas",
@@ -1432,9 +1073,9 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "Requisitos comuns a todas as tarefas",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "Nota",
-    note: "These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 4: DHCP consequence, BrowserDll callback sweep, Peer_WKC, IPC, NFC, I18N and proxy TLS.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
   },
   ja: {
     nav: "タスク",
@@ -1474,8 +1115,8 @@ export const tasksUi: Record<Locale, TasksUi> = {
     commonTitle: "全タスク共通要件",
     common: ["Document confirmed observations (facts only)", "Provide evidence (addresses, offsets, instructions, references, hashes)", "Include a call graph (relevant functions and relationships)", "List unresolved questions", "Provide a clear conclusion: CONFIRMED, REFUTED or UNKNOWN"],
     noteTitle: "注記",
-    note: "These tasks run in parallel with WC-01, which remains a separate high-priority investigation (XPath virtual dispatch).",
+    note: "Phase 6 tasks are smaller: one service per task. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 4: DHCP consequence, BrowserDll callback sweep, Peer_WKC, IPC, NFC, I18N and proxy TLS.",
+    metaDescription: "Current PROJECT ZERO research tasks for Nintendo Switch Mariko, Phase 6: NFC debug reachability, one-service IPC dispatch (bsdsocket, nifm, ldn, settings), WC-01 shutdown, missing artifacts.",
   },
 };
