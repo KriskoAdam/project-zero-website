@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Reproduce the binary-derived facts in IPC_CSRNG_DISPATCH.md.
+
+The input KIP1 and decompressed memory image are NOT stored in the repository.
+Pass their paths explicitly:
+
+    python verify_evidence.py.txt --kip /path/to/spl.kip1 --image /path/to/spl_mem_correct.bin
+
+The .txt suffix is used only because the project website upload endpoint blocks
+.py files; the content is unchanged Python source.
+
+All addresses are offsets in the flat decompressed KIP1 memory image with
+.text based at 0x0.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import struct
+from pathlib import Path
+
+from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
+
+EXPECTED_KIP_SHA256 = "1ad1131e9bbd10305069f4f0223a3f8da56c3e5c91c94f7d959d750eb0e207e5"
+EXPECTED_IMAGE_SHA256 = "0b8e06c0434acc06a1fe6733422b1fc48cad0f64531785c9fb3d623861025d98"
+EXPECTED_OLD_IMAGE_SHA256 = "5ca48d97b69dd5bde196f6e9e7c1af3a319b7c7d0a10aef4a11ea5203194a916"
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def disasm(md: Cs, data: bytes, start: int, end: int) -> list[str]:
+    return [
+        f"{ins.address:#06x}: {ins.mnemonic:8s} {ins.op_str}".rstrip()
+        for ins in md.disasm(data[start:end], start)
+    ]
+
+
+def qword(data: bytes, address: int) -> int:
+    return struct.unpack_from("<Q", data, address)[0]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--kip", required=True, type=Path)
+    parser.add_argument("--image", required=True, type=Path)
+    parser.add_argument("--old-image", type=Path)
+    parser.add_argument("--json", type=Path)
+    args = parser.parse_args()
+
+    kip = args.kip.read_bytes()
+    image = args.image.read_bytes()
+    md = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
+    md.skipdata = True
+
+    facts: dict[str, object] = {}
+    print("== INPUT HASHES AND SIZES ==")
+    print(f"spl.kip1             size={len(kip)} ({len(kip):#x}) sha256={sha256(kip)}")
+    print(f"spl_mem_correct.bin  size={len(image)} ({len(image):#x}) sha256={sha256(image)}")
+    if args.old_image and args.old_image.exists():
+        old = args.old_image.read_bytes()
+        print(
+            f"spl_uncomp.bin (old) size={len(old)} ({len(old):#x}) "
+            f"sha256={sha256(old)} (superseded; not used)"
+        )
+    facts["hashes"] = {
+        "spl.kip1": {"size": len(kip), "sha256": sha256(kip)},
+        "spl_mem_correct.bin": {"size": len(image), "sha256": sha256(image)},
+    }
+    if sha256(kip) != EXPECTED_KIP_SHA256:
+        raise SystemExit("unexpected spl.kip1 SHA-256")
+    if sha256(image) != EXPECTED_IMAGE_SHA256:
+        raise SystemExit("unexpected spl_mem_correct.bin SHA-256")
+    if args.old_image and args.old_image.exists():
+        old = args.old_image.read_bytes()
+        if sha256(old) != EXPECTED_OLD_IMAGE_SHA256:
+            raise SystemExit("unexpected spl_uncomp.bin SHA-256")
+        if len(old) == len(image):
+            diff = [i for i, (a, b) in enumerate(zip(old, image)) if a != b]
+            if diff:
+                span = f"{diff[0]:#x}..{diff[-1]:#x}"
+                print(f"old vs corrected differing bytes: count={len(diff)} span={span}")
+                facts["hashes"]["spl_uncomp.bin"] = {
+                    "size": len(old),
+                    "sha256": sha256(old),
+                    "superseded": True,
+                    "differs_from_corrected": {
+                        "count": len(diff),
+                        "first_offset": f"{diff[0]:#x}",
+                        "last_offset": f"{diff[-1]:#x}",
+                    },
+                }
+
+    print("\n== KIP1 HEADER ==")
+    magic = struct.unpack_from("<I", kip, 0)[0]
+    name = kip[4:16].split(b"\0")[0].decode("ascii")
+    title_id = struct.unpack_from("<Q", kip, 0x10)[0]
+    priority, core, _reserved, flags = struct.unpack_from("<BBBB", kip, 0x1C)
+    print(f"magic={magic:#x} name={name!r} title_id={title_id:#018x}")
+    print(f"priority={priority} core={core} flags={flags:#x}")
+    segments = []
+    for i in range(6):
+        out_off, out_size, comp_size, align = struct.unpack_from("<IIII", kip, 0x20 + 0x10 * i)
+        if out_size or comp_size:
+            segments.append(
+                {"index": i, "out_offset": out_off, "out_size": out_size,
+                 "comp_size": comp_size, "align": align}
+            )
+            print(
+                f"seg[{i}] out={out_off:#x}..{out_off + out_size:#x} "
+                f"out_size={out_size:#x} comp_size={comp_size:#x} align={align:#x}"
+            )
+    facts["header"] = {
+        "magic": magic, "name": name, "title_id": title_id,
+        "priority": priority, "core": core, "flags": flags, "segments": segments,
+    }
+
+    print("\n== RODATA SERVICE STRINGS ==")
+    strings = {}
+    for addr, label in (
+        (0x19140, "spl:"), (0x19145, "csrng"), (0x1914B, "spl:mig"),
+        (0x19153, "spl:fs"), (0x1915A, "spl:ssl"), (0x19162, "spl:es"),
+        (0x19169, "spl:manu"),
+    ):
+        value = image[addr:image.index(0, addr)].decode("ascii")
+        strings[label] = {"address": addr, "value": value}
+        print(f"{addr:#x}: {value!r}")
+        if value != label:
+            raise SystemExit(f"unexpected string at {addr:#x}: {value!r}")
+    facts["service_strings"] = strings
+
+    print("\n== SERVICE REGISTRATION TABLE DATA ==")
+    table_slots = {}
+    for i, slot in enumerate(range(0x21088, 0x210C0, 8)):
+        table_ptr = qword(image, slot)
+        handler_ptr = qword(image, table_ptr)
+        table_slots[f"{slot:#x}"] = {
+            "table_pointer": table_ptr, "handler_pointer": handler_ptr
+        }
+        print(
+            f"[{slot:#x}] -> table {table_ptr:#x}; "
+            f"[{table_ptr:#x}] -> handler {handler_ptr:#x}"
+        )
+    facts["registration_table_slots"] = table_slots
+
+    print("\n== CSRNG REGISTRATION CALLSITE ==")
+    for line in disasm(md, image, 0x4B4, 0x518):
+        print(line)
+    print(
+        "check: [0x21090]=", hex(qword(image, 0x21090)),
+        " [0x206b0]=", hex(qword(image, 0x206B0)),
+    )
+
+    print("\n== REGISTRATION / LINK HELPERS 0xc580 / 0xc630 / 0xc720 ==")
+    for start, end, label in (
+        (0xC580, 0xC624, "link helper 0xc580"),
+        (0xC630, 0xC704, "registration helper 0xc630"),
+        (0xC720, 0xC7B4, "service instantiation 0xc720 (head)"),
+    ):
+        print(f"-- {label} --")
+        for line in disasm(md, image, start, end):
+            print(line)
+
+    print("\n== CSRNG OBJECT / VTABLE INITIALIZATION ==")
+    init_handler = qword(image, 0x20018)
+    print(f"init array [0x20018] = {init_handler:#x}")
+    if init_handler != 0x53F0:
+        raise SystemExit(f"unexpected init-array entry: {init_handler:#x}")
+    data_ptrs = {f"{a:#x}": qword(image, a) for a in (0x211D0, 0x211D8, 0x211E0, 0x211E8)}
+    expected_data = {
+        0x211D0: 0x20040,
+        0x211D8: 0x20088,
+        0x211E0: 0x200F0,
+        0x211E8: 0x20058,
+    }
+    for address, expected in expected_data.items():
+        actual = qword(image, address)
+        print(f"[{address:#x}] = {actual:#x}")
+        if actual != expected:
+            raise SystemExit(f"unexpected qword at {address:#x}: {actual:#x}")
+    vtable_base = qword(image, 0x211E0) + 0x10
+    print(f"vtable ref [0x211e0] = {qword(image, 0x211e0):#x}; +0x10 = {vtable_base:#x}")
+    if vtable_base != 0x20100:
+        raise SystemExit(f"unexpected vtable base: {vtable_base:#x}")
+    expected_vtable = [0x430, 0x430, 0x7D0, 0x7D0, 0x820]
+    vtable_slots = [qword(image, addr) for addr in range(0x20100, 0x20128, 8)]
+    for addr, value, expected in zip(range(0x20100, 0x20128, 8), vtable_slots, expected_vtable):
+        print(f"vtable[{addr:#x}] = {value:#x}")
+        if value != expected:
+            raise SystemExit(f"unexpected vtable entry at {addr:#x}: {value:#x}")
+    print("-- constructor 0x53f0..0x5474 --")
+    for line in disasm(md, image, 0x53F0, 0x5474):
+        print(line)
+    facts["csrng_object"] = {
+        "object_address": "0x33e70",
+        "vtable_address": "0x20100",
+        "vtable_slots": vtable_slots,
+        "init_array_0x20018": init_handler,
+        "data_qwords": data_ptrs,
+        "vtable_base_0x211e0": qword(image, 0x211e0),
+    }
+
+    print("\n== CSRNG HANDLER 0x1ef0..0x2010 ==")
+    handler_lines = disasm(md, image, 0x1EF0, 0x2010)
+    print("\n".join(handler_lines))
+    facts["handler_instructions"] = len(handler_lines)
+
+    print("\n== CSRNG HELPER 0x2010..0x2180 ==")
+    helper_lines = disasm(md, image, 0x2010, 0x2180)
+    print("\n".join(helper_lines))
+    facts["helper_instructions"] = len(helper_lines)
+
+    print("\n== BACKEND CHAIN 0x820 / 0x10550 / 0x10680 ==")
+    print("service vtable slot +0x20 =", hex(qword(image, 0x20120)))
+    for start, end, label in (
+        (0x820, 0x828, "thunk 0x820"),
+        (0x10550, 0x10680, "bulk filler 0x10550"),
+        (0x10680, 0x107E4, "chunk generator 0x10680"),
+        (0x107F0, 0x10864, "state update 0x107f0 (head)"),
+        (0x10A5C, 0x10A7C, "state update 0x107f0 (tail stores)"),
+        (0x10A80, 0x10B80, "16-byte increment 0x10a80"),
+        (0x12F50, 0x13040, "AES key schedule expansion 0x12f50"),
+        (0x13040, 0x130C8, "AES block function 0x13040"),
+        (0x14010, 0x14088, "SMC wrapper 0x14010"),
+        (0x14340, 0x14378, "svc #0x7f trampoline 0x14340"),
+    ):
+        print(f"-- {label} --")
+        for line in disasm(md, image, start, end):
+            print(line)
+    xor_ins = list(md.disasm(image[0x1085C:0x10A5C], 0x1085C))
+    xor_counts = {
+        mnemonic: sum(1 for ins in xor_ins if ins.mnemonic == mnemonic)
+        for mnemonic in ("ldrb", "eor", "strb")
+    }
+    print(f"-- state update 0x107f0 XOR loop 0x1085c..0x10a5c: {xor_counts} --")
+
+    print("\n== RUNTIME STATE INITIALIZATION PATH TO 0x34788 ==")
+    text = image[:0x181D8]
+    print("startup call chain 0x0080..0x0098:")
+    for line in disasm(md, image, 0x80, 0x98):
+        print(line)
+    print("registration wrapper 0x7c70..0x7cd0:")
+    for line in disasm(md, image, 0x7C70, 0x7CD0):
+        print(line)
+    print("registration tail 0x0720..0x0730:")
+    for line in disasm(md, image, 0x720, 0x730):
+        print(line)
+    print("0x5840..0x5850:")
+    for line in disasm(md, image, 0x5840, 0x5850):
+        print(line)
+    for line in disasm(md, image, 0x10C7C, 0x10C80):
+        print(line)
+    print("0x104b0..0x10550 (state seed/init):")
+    for line in disasm(md, image, 0x104B0, 0x10550):
+        print(line)
+    state_refs = [
+        f"{ins.address:#x}" for ins in md.disasm(text, 0)
+        if ins.mnemonic == "bl" and ins.op_str == "#0x104b0"
+    ]
+    print(f"direct bl callsites to 0x104b0: {state_refs}")
+
+    print("\n== DIRECT CODE XREFS ==")
+    direct_refs: dict[str, list[str]] = {}
+    for target in (
+        0x440, 0x7C70, 0x5840, 0x1EF0, 0x10550, 0x2010, 0xC630, 0xC720, 0xC580,
+        0x14010, 0x10BC0, 0x104B0,
+    ):
+        refs = [
+            f"{ins.address:#x}"
+            for ins in md.disasm(text, 0)
+            if ins.mnemonic in ("bl", "b") and ins.op_str == f"#{target:#x}"
+        ]
+        direct_refs[f"{target:#x}"] = refs
+        print(f"{target:#x}: direct bl/b callsites = {refs}")
+
+    facts["runtime_state_init"] = {
+        "global_state": "0x34788",
+        "registration_tail_callsite_0x5840": "0x72c",
+        "init_0x10bc0_callsite_0x104b0": "0x10c7c",
+        "direct_refs_0x104b0": state_refs,
+    }
+
+    print("\n== SVC #0x7f AND AES/SMC EVIDENCE ==")
+    svc_refs = [
+        f"{ins.address:#x}" for ins in md.disasm(text, 0)
+        if ins.mnemonic == "svc" and ins.op_str == "#0x7f"
+    ]
+    aes_refs = [
+        f"{ins.address:#x}: {ins.mnemonic} {ins.op_str}"
+        for ins in md.disasm(image[0x13040:0x130C8], 0x13040)
+        if ins.mnemonic in ("aese", "aesmc")
+    ]
+    aesimc_refs = [
+        f"{ins.address:#x}: {ins.mnemonic} {ins.op_str}"
+        for ins in md.disasm(image[0x12F50:0x13040], 0x12F50)
+        if ins.mnemonic == "aesimc"
+    ]
+    print(f"svc #0x7f callsites: {svc_refs}")
+    print(f"AES instructions in 0x13040..0x130c8: {len(aes_refs)}")
+    print(f"aesimc instructions in 0x12f50..0x13040: {len(aesimc_refs)}")
+    facts["control_flow"] = {
+        "direct_refs": direct_refs,
+        "svc_0x7f_sites": svc_refs,
+        "aes_instruction_count": len(aes_refs),
+        "aesimc_instruction_count": len(aesimc_refs),
+    }
+    facts["xor_loop_0x1085c"] = xor_counts
+
+    print("\n== .RODATA DESCRIPTOR AT 0x193f0 (POINTED TO BY [0x210f8]) ==")
+    blob = image[0x193F0:0x19410]
+    descriptor_refs = [
+        f"{addr:#x}" for addr in range(0x20000, 0x220D0, 8)
+        if qword(image, addr) == 0x193F0
+    ]
+    print(f"[0x210f8] = {qword(image, 0x210F8):#x}")
+    print(f".data qword references to 0x193f0: {descriptor_refs}")
+    print(f"0x193f0 bytes = {blob.hex()}")
+    if descriptor_refs != ["0x210f8"]:
+        raise SystemExit(f"unexpected 0x193f0 references: {descriptor_refs}")
+    facts["rodata_descriptor"] = {
+        "pointer": "0x193f0",
+        "data_qword_references": descriptor_refs,
+        "bytes": blob.hex(),
+    }
+
+    if args.json:
+        args.json.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+        print(f"\nwrote {args.json}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
