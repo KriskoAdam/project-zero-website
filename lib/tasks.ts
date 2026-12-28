@@ -36,7 +36,7 @@ export interface ResearchTask {
   color: string;
   priority: TaskPriority;
   status: TaskStatus;
-  /** Green * shown only after Muse/Adam reviewed and accepted the report. */
+  /** Green check + Reviewed replaces the priority label, only after Muse/Adam reviewed and accepted the report. */
   reviewed?: boolean;
   assignee: string | null;
   title: string;
@@ -811,7 +811,7 @@ export const noteEn = "Phase 6 tasks are smaller: one service per task. Upload A
 
 export interface TasksUi {
   nav: string; heading: string; subheading: string; phase: string;
-  task: string; priority: string; high: string; medium: string; low: string;
+  task: string; priority: string; reviewed: string; high: string; medium: string; low: string;
   output: string; copyPrompt: string; copied: string; free: string;
   taken: string; claim: string; release: string; yourName: string;
   uploadTitle: string; uploadHint: string; dropHere: string;
@@ -832,6 +832,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     phase: "Active Research Phase",
     task: "TASK",
     priority: "Priority",
+    reviewed: "Reviewed",
     high: "High",
     medium: "Medium",
     low: "Low",
@@ -874,6 +875,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     phase: "Aktívna fáza výskumu",
     task: "ÚLOHA",
     priority: "Priorita",
+    reviewed: "Skontrolované",
     high: "Vysoká",
     medium: "Stredná",
     low: "Nízka",
@@ -916,6 +918,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     phase: "Fase de investigación activa",
     task: "TAREA",
     priority: "Prioridad",
+    reviewed: "Revisado",
     high: "Alta",
     medium: "Media",
     low: "Baja",
@@ -958,6 +961,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     phase: "Aktive Forschungsphase",
     task: "AUFGABE",
     priority: "Priorität",
+    reviewed: "Geprüft",
     high: "Hoch",
     medium: "Mittel",
     low: "Niedrig",
@@ -1000,6 +1004,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     phase: "Phase de recherche active",
     task: "TÂCHE",
     priority: "Priorité",
+    reviewed: "Vérifié",
     high: "Haute",
     medium: "Moyenne",
     low: "Basse",
@@ -1042,6 +1047,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     phase: "Fase de investigação ativa",
     task: "TAREFA",
     priority: "Prioridade",
+    reviewed: "Revisto",
     high: "Alta",
     medium: "Média",
     low: "Baixa",
@@ -1084,6 +1090,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     phase: "進行中の研究フェーズ",
     task: "タスク",
     priority: "優先度",
+    reviewed: "確認済み",
     high: "高",
     medium: "中",
     low: "低",

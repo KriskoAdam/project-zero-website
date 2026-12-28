@@ -68,21 +68,27 @@ export function TaskCard({ task, locale, ui }: Props) {
         <span className="task-badge">
           {ui.task} {task.number}
         </span>
-        <span className="task-priority">
-          {task.priority === 'high' ? (
-            <Flame size={14} />
-          ) : (
-            <BarChart3 size={14} />
-          )}
-          {ui.priority}: {ui[task.priority]}
-        </span>
+        {task.reviewed ? (
+          <span className="task-priority" style={{ color: '#22c55e', fontWeight: 800 }}>
+            ✓ {ui.reviewed}
+          </span>
+        ) : (
+          <span className="task-priority">
+            {task.priority === 'high' ? (
+              <Flame size={14} />
+            ) : (
+              <BarChart3 size={14} />
+            )}
+            {ui.priority}: {ui[task.priority]}
+          </span>
+        )}
       </div>
       <div className="task-head">
         <span className="task-icon">
           <Icon size={30} strokeWidth={1.7} />
         </span>
         <div>
-          <h2>{task.title}{task.reviewed ? <span style={{ color: '#16a34a', fontSize: '1.35em', fontWeight: 900, lineHeight: 0, verticalAlign: 'super' }}> *</span> : ''}</h2>
+          <h2>{task.title}</h2>
           <p>{text.description}</p>
         </div>
       </div>
