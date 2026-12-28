@@ -60,6 +60,17 @@ function str(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : '';
 }
 
+/** Every copied AI prompt must explicitly name its required output
+ * file. Older seed/KV prompts listed it only in the task card, so
+ * some AIs never created the report file (Ian_04, 2026-12-28). */
+function ensurePromptOutput(task: ResearchTask): ResearchTask {
+  if (!task.output || task.prompt.includes(task.output)) return task;
+  return {
+    ...task,
+    prompt: `${task.prompt}\n\nOUTPUT FILE (REQUIRED): Create the main report file named exactly ${task.output}. Do not only answer in chat. Upload ${task.output} together with all other generated files when you submit the task.`,
+  };
+}
+
 /**
  * Validate + normalize untrusted task data (from KV or from the
  * admin editor). Returns null when the shape is unusable.
@@ -139,7 +150,7 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
       text,
     });
   }
-  return tasks;
+  return tasks.map(ensurePromptOutput);
 }
 
 /**
@@ -215,7 +226,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
       // fall through to the seed
     }
   }
-  return researchTasks;
+  return researchTasks.map(ensurePromptOutput);
 }
 
 /** Drop old/completed tasks, keep unfinished Tasks 3 and 7 exactly
