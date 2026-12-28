@@ -123,16 +123,18 @@ async def poll_messages() -> None:
         log.info("Initial cursor set; existing messages were not processed")
         return
 
+    seen_messages: list[discord.Message] = []
     new_messages: list[discord.Message] = []
     async for message in channel.history(after=discord.Object(id=cursor), oldest_first=True, limit=500):
+        seen_messages.append(message)
         if message.author.bot or not message.content.strip():
             continue
         new_messages.append(message)
 
-    if new_messages:
-        set_cursor(max(message.id for message in new_messages))
+    if seen_messages:
+        set_cursor(max(message.id for message in seen_messages))
     if not new_messages:
-        log.info("No new messages; staying silent")
+        log.info("No new human messages; staying silent")
         return
 
     try:
@@ -153,7 +155,7 @@ async def before_poll() -> None:
 @app_commands.guilds(discord.Object(id=GUILD_ID))
 @app_commands.describe(task_id="Stable task ID, not the display number")
 async def review_task(interaction: discord.Interaction, task_id: str) -> None:
-    if REVIEWER_USER_IDS and interaction.user.id not in REVIEWER_USER_IDS:
+    if not REVIEWER_USER_IDS or interaction.user.id not in REVIEWER_USER_IDS:
         await interaction.response.send_message("You are not allowed to mark tasks as reviewed.", ephemeral=True)
         return
     await interaction.response.defer(ephemeral=True, thinking=True)
