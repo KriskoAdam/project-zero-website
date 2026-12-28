@@ -1,10 +1,13 @@
 # Phase 7 Task 1.0 — Unchecked settings values: storage and downstream use
 
+> **Correction 2026-12-28 (Alfredo's review, checked against 23.6.0):** `set:fd` command numbers in this report are **2 too low** — add 2 to every set:fd command ID below (handler `0x2D504` is command **11**, not 9). Of set:cal / set:fd / set:sys, **set:fd is the only one taking a value from the caller**; the other two only fill an output buffer. Addresses `0x21C308` / `0x21C390` should be **`0x21C308` / `0x21C390`**.
+
+
 ## Scope and address convention
 
 This report addresses where the three values identified by the Phase 7 value-range audit are stored, who later reads them, and whether out-of-range values reach an index, size, enum switch, or privileged action.
 
-**Address convention:** all code/data addresses below are flat decompressed NSO0 image offsets with image base `0x0` (`.text` begins at `0x0`). They are neither ELF VAs nor NRO addresses. No ELF VA or NRO address is asserted here. For the `set:sys` path, `0x1F4308` and `0x1F4390` are BSS/global flat-image offsets above file-backed `.data`.
+**Address convention:** all code/data addresses below are flat decompressed NSO0 image offsets with image base `0x0` (`.text` begins at `0x0`). They are neither ELF VAs nor NRO addresses. No ELF VA or NRO address is asserted here. For the `set:sys` path, `0x21C308` and `0x21C390` are BSS/global flat-image offsets above file-backed `.data`.
 
 ## Artifact and provenance
 
@@ -27,7 +30,7 @@ The dispatch report says the compressed `settings/main` binary is identical in f
 | Path | Prior input-path classification | Downstream storage/use verdict |
 |---|---|---|
 | `set:cal` command 0, handler `0x2A378` | `VALUE_NOT_CHECKED` (input report) | **UNKNOWN** |
-| `set:fd` command 9, handler `0x2D504` | `VALUE_NOT_CHECKED` (input report) | **UNKNOWN** |
+| `set:fd` command 11 (corrected; was listed as 9), handler `0x2D504` | `VALUE_NOT_CHECKED` (input report) | **UNKNOWN** |
 | `set:sys` command 3, handler `0x2F3D0` | `VALUE_NOT_CHECKED` (input report) | **UNKNOWN** |
 
 The three input reports' `VALUE_NOT_CHECKED` label means the client-value/range claim at the handler path is not validated. It does not by itself establish an unsafe downstream use. For this replacement task, `UNKNOWN` means downstream storage and the complete reader set cannot be established from the available evidence. No value-derived index is found in the functions the input report says it traced; that is a bounded observation, not a proof about all future readers.
@@ -51,7 +54,7 @@ The report says `0x3010` reads an internal record at singleton `+0x220`, checks 
 
 The dispatch report's earlier description claimed an initial client setting key was passed to the getter. The later value-range report explicitly corrects that claim: the call at `0x2A3B4` receives a stack output buffer, and client-payload access happens afterward. This counter-evidence means the requested “unchecked value” is not established as a client scalar on this path. It does not establish all storage readers or downstream consumers.
 
-## Path 2 — `set:fd` command 9
+## Path 2 — `set:fd` command 11 (corrected; was listed as 9)
 
 ### Setter call and local behavior
 
@@ -84,7 +87,7 @@ The input report corrects the dispatch report's omitted vtable load at `0x2D54C`
 
 The input report maps `set:sys` registration to wrapper `0x2EA20`, inner dispatcher `0x2EB30`, and handler `0x2F3D0`. It says the handler initializes a local descriptor `{ptr=0,size=0x100}` at `0x2F3E4–0x2F3F0`, then calls an unresolved framework virtual method at `0x2F438` using vtable slot `+0x10`. It loads `[sp+0x10]` at `0x2F448`, selects implementation slot `+0x38` at `0x2F44C`, and calls at `0x2F450`.
 
-The reported implementation is `0x26C10`, which moves `x1` into `x0`, sets `w1=1`, and branches to `0x280F0` (`0x26C10–0x26C18`). The input report says `0x280F0` null-checks `x0` at `0x2810C`; on non-null it copies a fixed `0x100` bytes from global `0x1F4390` to the pointer in `x19` at `0x28134` (call to `0x71270`) and writes zero to `[x19,#5]` at `0x28144`. It also reports an initialization flag check at `0x28120` and a separate internal compare at `0x28178` unrelated to the candidate client value.
+The reported implementation is `0x26C10`, which moves `x1` into `x0`, sets `w1=1`, and branches to `0x280F0` (`0x26C10–0x26C18`). The input report says `0x280F0` null-checks `x0` at `0x2810C`; on non-null it copies a fixed `0x100` bytes from global `0x21C390` to the pointer in `x19` at `0x28134` (call to `0x71270`) and writes zero to `[x19,#5]` at `0x28144`. It also reports an initialization flag check at `0x28120` and a separate internal compare at `0x28178` unrelated to the candidate client value.
 
 ### Storage and downstream readers
 
@@ -119,7 +122,7 @@ The older dispatch report describes the `[sp+0x10]` item as a “client-supplied
 ## Exact verdict set
 
 - `set:cal` command 0: **UNKNOWN**
-- `set:fd` command 9: **UNKNOWN**
+- `set:fd` command 11 (corrected; was listed as 9): **UNKNOWN**
 - `set:sys` command 3: **UNKNOWN**
 
 ## Five-sentence simple summary

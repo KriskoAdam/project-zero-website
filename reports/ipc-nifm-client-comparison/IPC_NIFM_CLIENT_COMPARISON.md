@@ -1,5 +1,8 @@
 # IPC_NIFM_CLIENT_COMPARISON.md
 
+> **Correction 2026-12-28 (Alfredo's review, checked against 23.6.0):** every **handler address in the tables below is 0x100 too high** — subtract `0x100` from table handler addresses. PM2 is **`0x81e50`**, not `0x81f50`. The **98** total command count stands.
+
+
 **Project Zero — Nintendo Switch V2 / Mariko / Horizon OS**
 **Task:** AI Task 5.0 — nifm Client vs Server Command Comparison (Phase 7)
 **Date:** 2026-12-28

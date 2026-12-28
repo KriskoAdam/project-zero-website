@@ -4,9 +4,12 @@
 **Task:** AI Task 3.0 — IPC One Service: FSP-SRV (FS.kip1) Dispatch Decode (Phase 7)
 **Date:** 2026-12-28
 **Analyst host:** Windows 11, Python 3.13.14, Capstone 5.x (AArch64), `cryptography` 50.0.2 (AES-CTR). Static analysis only; nothing was run on retail hardware.
-**Firmware:** HOS **23.6.0**, source files on disk under `C:\Users\ruben.torres\Downloads\switch\switch\Firmware_23.6.0\`.
+**Firmware:** HOS **23.6.0**, source files on disk under `C:\Users\<removed>\Downloads\switch\switch\Firmware_23.6.0\`.
 
 All hashes, offsets and instructions below were re-derived on disk in this task. Prior-report numbers were treated as claims to be re-checked. This report distributes **hashes and metadata only**, never Nintendo binary bytes.
+
+> **Correction 2026-12-28 (Alfredo's review, checked against 23.6.0):** fsp-srv has **136** accepted command IDs, not 135. Command **1400** also reaches handler `0x13620` (anything over 1300 goes to `0x55A8`, which lets 1400 through). Corrected documented names: 205 = `OpenDataStorageWithProgramIndex`, 510 = `OpenSystemDataUpdateEventNotifier`, 520 = `SimulateDeviceDetectionEvent`; 502 is not in Atmosphere's list, so its name below is not confirmed. The author's Windows username was removed from the firmware path line for privacy.
+
 
 ---
 
@@ -115,7 +118,7 @@ The dispatch path was traced instruction-by-instruction from the receive loop do
 
 ## 4. Step 2 — Command ID → handler table (**DECODED**)
 
-Decoded directly from the jump table at `0x5580` (index `0x1E2551`, trampolines `0x55A4`) by `c11_decode.py`/`c12_fulltable.py`. **135 command IDs are accepted**, each routed to a distinct handler; **1,165** of the 1,300 id slots route to the reject stub `0x55B4` (Result `0x1BA0A`). The **Command ID → Handler** binding below is binary-derived (VERIFIED). The *Documented name* column is public SwitchBrew reference only (not binary-derived; names can shift between firmware versions) and is left `—` where not confidently known — the numeric id and handler address are the verified facts.
+Decoded directly from the jump table at `0x5580` (index `0x1E2551`, trampolines `0x55A4`) by `c11_decode.py`/`c12_fulltable.py`. **136 command IDs are accepted** (135 in the 1..1300 jump table below, plus command 1400 -> `0x13620`; see correction note at the top), each routed to a distinct handler; **1,165** of the 1,300 id slots route to the reject stub `0x55B4` (Result `0x1BA0A`). The **Command ID → Handler** binding below is binary-derived (VERIFIED). The *Documented name* column is public SwitchBrew reference only (not binary-derived; names can shift between firmware versions) and is left `—` where not confidently known — the numeric id and handler address are the verified facts.
 
 Address convention: handler `sub_XXXX` = VA = offset in `FS_image.bin` (load base 0).
 
@@ -189,7 +192,7 @@ Address convention: handler `sub_XXXX` = VA = offset in `FS_image.bin` (load bas
 | 202 | sub_C860 | OpenDataStorageByDataId |
 | 203 | sub_CA40 | OpenPatchDataStorageByCurrentProcess |
 | 204 | sub_CBE0 | — |
-| 205 | sub_CDB0 | OpenDataStorageByPath |
+| 205 | sub_CDB0 | OpenDataStorageWithProgramIndex |
 | 206 | sub_CF80 | — |
 | 207 | sub_D1B0 | — |
 | 210 | sub_D390 | — |
@@ -199,11 +202,11 @@ Address convention: handler `sub_XXXX` = VA = offset in `FS_image.bin` (load bas
 | 400 | sub_DB00 | OpenDeviceOperator |
 | 500 | sub_DCA0 | OpenSdCardDetectionEventNotifier |
 | 501 | sub_DE40 | OpenGameCardDetectionEventNotifier |
-| 502 | sub_DFE0 | OpenSystemDataUpdateEventNotifier |
+| 502 | sub_DFE0 | — (not in Atmosphere's list; name unconfirmed) |
 | 503 | sub_E180 | — |
-| 510 | sub_E320 | OpenSaveDataInfoReaderForInternal |
+| 510 | sub_E320 | OpenSystemDataUpdateEventNotifier |
 | 511 | sub_E4C0 | — |
-| 520 | sub_E5F0 | OpenAccessFailureDetectionEventNotifier |
+| 520 | sub_E5F0 | SimulateDeviceDetectionEvent |
 | 601 | sub_E760 | — |
 | 602 | sub_E8E0 | — |
 | 603 | sub_EA90 | — |
@@ -256,6 +259,7 @@ Address convention: handler `sub_XXXX` = VA = offset in `FS_image.bin` (load bas
 | 1110 | sub_130F0 | CorruptSaveDataFileSystemByOffset |
 | 1200 | sub_13260 | OpenMultiCommitManager |
 | 1300 | sub_13400 | OpenBisWiper |
+| 1400 | sub_13620 | — (added 2026-12-28, Alfredo) |
 
 **Rejected / unimplemented IDs (per task Step 5):** every command id in `1..1300` that is **not** in the table above (1,165 ids) maps to the reject stub **`0x55B4`**, which returns Result **`0x1BA0A`** without invoking a handler. Any id `> 1300` or `< 1` fails the bound check at `0x5584` (`b.hi`) and is likewise rejected. So the table is exhaustive: no accepted id is omitted, and no id is left blank.
 
@@ -321,7 +325,7 @@ Handlers consume client input in two forms, both visible in the deserialization 
 - **fsp-ldr cmd 0 `sub_25380` (OpenCodeFileSystem)** takes a 0x10-byte raw header (content-attributes + program-id) **plus a path buffer** (buffer descriptor assembled at `0x25420`–`0x2542C`) and returns an `IFileSystem` subobject.
 - **fsp-pr cmd 0 `sub_25A10` (RegisterProgram)** takes a 0x28-byte raw descriptor **plus map-alias input buffers** (program-location data staged at `0x25AA4`+).
 
-Generally, the `Open*FileSystemWith*` / `Open*Storage*ByPath` family (cmds 7, 8, 11, 17, 36, 205, …) assemble buffer descriptors for an `fs::Path` input; the `*SaveData*` family (21–71) pass fixed-size attribute structs in raw data. A full per-command input classification for all 135 handlers was not exhaustively tabulated, but the mechanism and representative cases are verified.
+Generally, the `Open*FileSystemWith*` / `Open*Storage*ByPath` family (cmds 7, 8, 11, 17, 36, 205, …) assemble buffer descriptors for an `fs::Path` input; the `*SaveData*` family (21–71) pass fixed-size attribute structs in raw data. A full per-command input classification for all 136 handlers was not exhaustively tabulated, but the mechanism and representative cases are verified.
 
 ---
 
@@ -333,7 +337,7 @@ Generally, the `Open*FileSystemWith*` / `Open*Storage*ByPath` family (cmds 7, 8,
 - FS hosts 3 ports — `fsp-srv`(0,59), `fsp-pr`(1,1), `fsp-ldr`(2,1) — via one ServerManager at `.bss 0xEECBB8` (ptr `0xFD2148`); `RegisterServer=sub_1C5B40`; exact callsites and instructions as in §2.
 - Dispatch path fully traced: recv loop `0x3840` → `sub_9B5B0` → CMIF processor `0x486B0` (reads cmd_id `0x486D4`) → IFileSystemProxy server dispatcher `0x5580`.
 - IFileSystemProxy identified by RTTI `N2nn5fssrv2sf16IFileSystemProxyE` @ `0x1E9298`; its server dispatcher at `0x5580` is a byte-indexed jump table (index `0x1E2551`, trampolines `0x55A4`, reject stub `0x55B4` → Result `0x1BA0A`, default `sub_57E0`) keyed on cmd_id 1..1300.
-- **Command-ID → handler table decoded (§4):** 135 accepted ids each → a distinct handler; 1,165 ids → reject stub; table is exhaustive over the 1..1300 range.
+- **Command-ID → handler table decoded (§4):** 136 accepted ids each → a distinct handler; 1,165 ids → reject stub; table is exhaustive over the 1..1300 range.
 - **Per-index object factory `0x43C0` (manager-vtable [+0x30]) binds each port to its root object** (`idx 0→sub_84D40`/fsp-srv, `idx 1→sub_84ED0`/fsp-pr, `idx 2→sub_84DD0`/fsp-ldr), each registered with its holder-dispatch vtable via `sub_1C4F50` (§2). This closes the former port-0→dispatcher residual.
 - **`fsp-pr` command table decoded (§4b):** holder vtable `0x24A6A0`, dispatcher `sub_25850`, 3 accepted ids {0→`sub_25A10`, 1→`0x2588C`, 2→`sub_25BD0`}, all others → Result `0x1BA0A`.
 - **`fsp-ldr` command table decoded (§4b):** holder vtable `0x24A698`, dispatcher `0x25110`, 3 accepted ids {0→`sub_25380`, 1→`0x251A0`, 2→`0x25278`}, all others rejected.
@@ -347,7 +351,7 @@ Generally, the `Open*FileSystemWith*` / `Open*Storage*ByPath` family (cmds 7, 8,
 - The three `RegisterServer` `x0` operands are one and the same manager object.
 
 **UNKNOWN**
-- Exhaustive per-command input (path/buffer) classification for all 135 `fsp-srv` handlers (only the mechanism + audited examples are verified; the `fsp-pr`/`fsp-ldr` surfaces are small enough to be fully covered above).
+- Exhaustive per-command input (path/buffer) classification for all 136 `fsp-srv` handlers (only the mechanism + audited examples are verified; the `fsp-pr`/`fsp-ldr` surfaces are small enough to be fully covered above).
 - For `fsp-pr` cmd 2 and `fsp-ldr` cmd 2: no raw arguments are parsed in the dispatcher, so the precise semantics beyond "accepted, forwarded to the object" are not pinned from the dispatcher alone (handler addresses are verified).
 
 ---
@@ -428,7 +432,7 @@ Derived binaries (Nintendo code — **do NOT publish**, hashes/metadata only): `
 
 **DISPATCH_DECODED**
 
-The extraction chain and FS.kip1 identity are reproduced and hash-verified; the three-port registration (fsp-srv/fsp-pr/fsp-ldr → ports 0/1/2, 59/1/1 sessions, one ServerManager, `RegisterServer=sub_1C5B40`) is decoded with instruction-level evidence; the dispatch path is traced end to end (recv loop `0x3840` → `sub_9B5B0` → CMIF processor `0x486B0` → IFileSystemProxy dispatcher `0x5580`); and the **command-ID → handler table is decoded** (§4): **135 accepted command IDs** each bound to a distinct handler address, **1,165** IDs routed to the reject stub (`0x55B4`, Result `0x1BA0A`), the table exhaustive over the 1..1300 range. Three handlers were audited for length/field validation (§5) and client path/buffer inputs were confirmed (§6). The mapping was read directly from the binary's jump table (index `0x1E2551` + trampolines `0x55A4`); command *numbers* and *handler addresses* are binary-verified, while human-readable command *names* are public-doc reference only.
+The extraction chain and FS.kip1 identity are reproduced and hash-verified; the three-port registration (fsp-srv/fsp-pr/fsp-ldr → ports 0/1/2, 59/1/1 sessions, one ServerManager, `RegisterServer=sub_1C5B40`) is decoded with instruction-level evidence; the dispatch path is traced end to end (recv loop `0x3840` → `sub_9B5B0` → CMIF processor `0x486B0` → IFileSystemProxy dispatcher `0x5580`); and the **command-ID → handler table is decoded** (§4): **136 accepted command IDs** each bound to a distinct handler address, **1,165** IDs routed to the reject stub (`0x55B4`, Result `0x1BA0A`), the table exhaustive over the 1..1300 range. Three handlers were audited for length/field validation (§5) and client path/buffer inputs were confirmed (§6). The mapping was read directly from the binary's jump table (index `0x1E2551` + trampolines `0x55A4`); command *numbers* and *handler addresses* are binary-verified, while human-readable command *names* are public-doc reference only.
 
 **Both secondary ports are also decoded (§4b):** the per-index object factory `0x43C0` (manager-vtable [+0x30]) was traced, binding `idx 0→fsp-srv`, `idx 1→fsp-pr` (`sub_84ED0`, holder vtable `0x24A6A0`, dispatcher `sub_25850`), `idx 2→fsp-ldr` (`sub_84DD0`, holder vtable `0x24A698`, dispatcher `0x25110`). `fsp-pr` (IProgramRegistry) and `fsp-ldr` (IFileSystemProxyForLoader) each accept exactly command IDs {0,1,2} → distinct handlers, all other IDs rejected. This factory also **resolves the task-3.0 residual**: port 0's object is bound to `0x5580` by explicit construction. The only remaining limits are honest and minor: the two server interfaces have no RTTI (names are from public specs, numbers verified), and cmd 2 of each parses no raw args in the dispatcher.
 
@@ -438,6 +442,6 @@ The extraction chain and FS.kip1 identity are reproduced and hash-verified; the 
 
 1. We took the encrypted "package2" blob from the Switch 23.6.0 firmware, decrypted it with the correct key, and pulled out the file-system program **FS.kip1** — our copy matches the official fingerprint exactly.
 2. Inside FS we confirmed it opens **three doors** other programs can use — `fsp-srv` (the main one, up to 59 callers at once), `fsp-pr`, and `fsp-ldr` — all run by one traffic-controller object, and we proved which door is which with exact code.
-3. For the main door `fsp-srv`, we found the exact dispatcher code and the little lookup table it uses, and from it we read off **every command number the service accepts (135 of them) and the exact address of the code that handles each** — plus the fact that ~1,165 unused numbers all bounce to a single "not supported" stub.
+3. For the main door `fsp-srv`, we found the exact dispatcher code and the little lookup table it uses, and from it we read off **every command number the service accepts (136 of them) and the exact address of the code that handles each** — plus the fact that ~1,165 unused numbers all bounce to a single "not supported" stub.
 4. We then followed the code that decides, per door, which object to build for an incoming connection, and used it to decode the two smaller doors too: `fsp-pr` (the program registry) and `fsp-ldr` (the loader's file-system access) each accept exactly three commands (0, 1, 2) with the handler address for each, everything else rejected — and that same code proves the main door really is wired to the big table.
 5. The result is a **full command map of all three FS services**, decoded straight from the firmware rather than guessed: every accepted command number is tied to the exact handler that runs it, the handlers were checked to size-guard the caller's data, and the few honest gaps (two commands with no parsed arguments, and interface names taken from public specs because the firmware keeps none) are called out explicitly.

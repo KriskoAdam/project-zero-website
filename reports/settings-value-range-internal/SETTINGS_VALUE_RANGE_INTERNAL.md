@@ -1,5 +1,8 @@
 # Phase 7 Task 1.0 — Settings IPC client-value audit
 
+> **Correction 2026-12-28 (Alfredo's review, checked against 23.6.0):** `set:fd` command numbers in this report are **2 too low** — add 2 to every set:fd command ID below (handler `0x2D504` is command **11**, not 9). Of set:cal / set:fd / set:sys, **set:fd is the only one taking a value from the caller**; the other two only fill an output buffer. Addresses `0x21C308` / `0x21C390` should be **`0x21C308` / `0x21C390`**.
+
+
 **Address convention:** Every address below is an offset into the flat decompressed NSO0 image with image base `0x0` (`.text` starts at `0x0`). These are not NRO offsets and not runtime module-relative addresses. Branch targets are computed from the instruction address. Addresses above file-backed `.data` (`0xAD148`), such as `0x21C2F0`, are still flat-image/BSS addresses.
 
 **Verdict definition used here:** `VALUE_RANGE_CHECKED` means the internal function enforces a minimum/maximum or otherwise rejects disallowed input values before use. Exact-value dispatch that silently falls through to success/no-op is not a range check. `VALUE_NOT_CHECKED` means no such check exists on the traced client-value path.
@@ -26,7 +29,7 @@
 | Handler | Client value reaching internal code | Internal target | Accepted range found | Client-derived array index? | Verdict |
 |---|---|---|---|---|---|
 | `set:cal` cmd 0, `0x2A378` | **No client scalar reaches the getter.** Getter only receives a stack buffer pointer. Only client-controlled scalar is payload descriptor length. | `0x2A3B4` → `0x8650` → `0x3010` | No value for getter. Observed length domain: **≥ `0x16`**; no upper bound. | **No.** Fixed writes at `+0x10`, `+0x14`. | **VALUE_NOT_CHECKED** |
-| `set:fd` cmd 9, `0x2D504` | `u32 w1 = [x9]` at `0x2D550` | `0x2D558` → `0x9E30` | **All 2³² u32 values accepted.** Exact dispatch on `{0,1,4}`; every other value follows a no-op success path. | **No.** No scaled/indexed access from `w1`. | **VALUE_NOT_CHECKED** |
+| `set:fd` cmd 11 (corrected; was listed as 9), `0x2D504` | `u32 w1 = [x9]` at `0x2D550` | `0x2D558` → `0x9E30` | **All 2³² u32 values accepted.** Exact dispatch on `{0,1,4}`; every other value follows a no-op success path. | **No.** No scaled/indexed access from `w1`. | **VALUE_NOT_CHECKED** |
 | `set:sys` cmd 3, `0x2F3D0` | `x1 = [sp+0x10]`, produced by unresolved framework virtual method; direct client control UNKNOWN | `0x2F450` → `0x26C10` → `0x280F0` | Only **null** is rejected (`0x8EA69`). All non-null qword pointers accepted; no numeric range. | **No.** Fixed `+5` store and fixed `0x100`-byte copy from the pointer base. | **VALUE_NOT_CHECKED** |
 
 ---
@@ -86,7 +89,7 @@ That is a fixed six-byte write at offsets `+0x10` and `+0x14`. No size-derived o
 
 ---
 
-## 2. `set:fd` command 9 — handler `0x2D504`
+## 2. `set:fd` command 11 (corrected; was listed as 9) — handler `0x2D504`
 
 ### Call path — VERIFIED
 
@@ -187,8 +190,8 @@ So `0x280F0` receives `x0 = [sp+0x10]` and constant `w1 = 1`.
 - `0x2810C  cbz x0,0x28280` → `0x28280–0x28298` returns **`0x8EA69`**.
 - `0x28138  cmp w20,#1`
 - `0x2813C  b.ne 0x28228` — not taken here because `w1` is forced to `1` by `0x26C14`.
-- `0x28120  tbz w8,#0,0x2815C` — tests a global initialization flag at `0x1F4308`, not the client value.
-- `0x28134  bl 0x71270` — copies `0x100` bytes from global `0x1F4390` to the pointer in `x19 = x0`.
+- `0x28120  tbz w8,#0,0x2815C` — tests a global initialization flag at `0x21C308`, not the client value.
+- `0x28134  bl 0x71270` — copies `0x100` bytes from global `0x21C390` to the pointer in `x19 = x0`.
 - `0x28144  strb wzr,[x19,#5]`.
 
 The flag-clear path at `0x2815C` performs global initialization and includes an internal compare `0x28178 cmp x3,#0x80`, but `x3` is loaded from a stack result after an internal call, not from the client value or `x0` contents.
@@ -226,4 +229,4 @@ There is no comparison on the numeric value or pointed-to contents of `x0` other
 
 ## Five-sentence plain-language summary
 
-The audited settings binary is the 23.6.0 firmware `set` module, and all three handlers trace into internal methods that fail to range-check what the Phase 6 report said was client input. In `set:cal` command 0, no client value even reaches the internal getter; the handler passes only a stack buffer for the getter to fill, and the length test actually accepts every size from `0x16` upward. In `set:fd` command 9, the client's 32-bit integer does reach the internal function, but that function only special-cases the values 0, 1, and 4 and returns success for everything else, with no bounds check or indexing. In `set:sys` command 3, the value passed to the internal function comes from an unresolved framework method, may be a buffer pointer, and is only null-checked before receiving a fixed `0x100`-byte write. All three paths are therefore **`VALUE_NOT_CHECKED`**, though the `set:cal` and `set:sys` claims in the earlier report overstate what client data actually reaches the callee.
+The audited settings binary is the 23.6.0 firmware `set` module, and all three handlers trace into internal methods that fail to range-check what the Phase 6 report said was client input. In `set:cal` command 0, no client value even reaches the internal getter; the handler passes only a stack buffer for the getter to fill, and the length test actually accepts every size from `0x16` upward. In `set:fd` command 11 (corrected; was listed as 9), the client's 32-bit integer does reach the internal function, but that function only special-cases the values 0, 1, and 4 and returns success for everything else, with no bounds check or indexing. In `set:sys` command 3, the value passed to the internal function comes from an unresolved framework method, may be a buffer pointer, and is only null-checked before receiving a fixed `0x100`-byte write. All three paths are therefore **`VALUE_NOT_CHECKED`**, though the `set:cal` and `set:sys` claims in the earlier report overstate what client data actually reaches the callee.

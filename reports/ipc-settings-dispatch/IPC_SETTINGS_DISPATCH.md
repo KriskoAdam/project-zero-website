@@ -1,5 +1,8 @@
 # CODEX TASK 5.0 - IPC SETTINGS DISPATCH DECODE (PHASE 6)
 
+> **Correction 2026-12-28 (Alfredo's review, checked against 23.6.0):** `set:fd` command numbers in this report are **2 too low** — add 2 to every set:fd command ID below (handler `0x2D504` is command **11**, not 9). Of set:cal / set:fd / set:sys, **set:fd is the only one taking a value from the caller**; the other two only fill an output buffer. Addresses `0x21C308` / `0x21C390` should be **`0x21C308` / `0x21C390`**.
+
+
 ## Binary Under Analysis
 
 | Field | Value |
@@ -218,7 +221,7 @@ The task requires checking 3 handlers that take a length, offset, or handle from
 
 **Verdict**: Buffer length IS range-checked (>= 0x10, and upper bound via CMN). The returned data size is validated before the handler proceeds. However, the initial setting key value read from the client IPC buffer is NOT range-checked before being passed to the internal getter function.
 
-### Handler 2: set:fd cmd 9 (0x2D504) - Factory Data Read
+### Handler 2: set:fd cmd 11 (corrected; was listed as 9) (0x2D504) - Factory Data Read
 
 ```
 0x2D530: ldr  x8, [x22, #8]          ; load remaining buffer size
@@ -268,7 +271,7 @@ This checks RETURN codes from internal functions, not client INPUT values. It fi
 
 ### Validation Summary
 
-| Check Type | set:cal cmd 0 | set:fd cmd 9 | set:sys cmd 3 |
+| Check Type | set:cal cmd 0 | set:fd cmd 11 (corrected; was listed as 9) | set:sys cmd 3 |
 |-----------|---------------|--------------|---------------|
 | IPC buffer size bounds | YES | YES | YES (max 256) |
 | Response buffer size | YES (>= 0x10) | YES (>= 0x10) | YES (>= 0x10) |

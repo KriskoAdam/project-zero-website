@@ -2,7 +2,7 @@
 
 **Verdict: DISPATCH_DECODED.** Firmware HOS 23.6.0, Nintendo Switch Mariko. Static analysis only.
 All three FS service ports are decoded:
-- **fsp-srv** / IFileSystemProxy — 135-command ID→handler table (report §4, `scripts/fsp_srv_cmdtable.json`).
+- **fsp-srv** / IFileSystemProxy — 136-command ID→handler table (incl. 1400 -> 0x13620, corrected 2026-12-28) (report §4, `scripts/fsp_srv_cmdtable.json`).
 - **fsp-pr** / IProgramRegistry and **fsp-ldr** / IFileSystemProxyForLoader — command IDs {0,1,2}→handler each (report §4b, `scripts/fsp_pr_ldr_cmdtable.json`).
 The per-index object factory `0x43C0` binds each port to its dispatcher (and resolves the earlier port-0 residual).
 

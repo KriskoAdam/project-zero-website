@@ -1,5 +1,8 @@
 # IPC BSDSOCKET DISPATCH DECODE — PHASE 6 (CODEX TASK 2.0)
 
+> **Correction 2026-12-28 (Alfredo's review, checked against 23.6.0):** bsdsocket has **143** handlers, not 114 (verdict below) or 116 (elsewhere). Missing from the tables below: `0x6ff00`: 0; `0x71e60`: 200, 201; `0xb50b0`: 0; `0xd1560`: 0, 1, 4; `0xe8e70`: 12, 13, 15, 30, 31, 40-43, 50-52, 60-64, 100-102. PM `0xe8e70` serves **both nsd:a and nsd:u**, not only nsd:u. Use 143 and the missing groups above; do not rely on the old count.
+
+
 **Server:** bsdsocket  
 **ProgramId:** 0100000000000012  
 **Firmware:** 23.6.0  
@@ -71,7 +74,7 @@ String layout note: `sfdnsres\0dns:priv\0` are contiguous at 0x12e495; `bsd:u\0b
 | 0xb2410    | sfdnsres            | 0x175130  | halfword table   | 22        | HIGH — reg ADR 0xb16b4 near PM; 22 cmds matches DNS resolver API |
 | 0xb50b0    | dns:priv            | 0x175130  | compare chain    | 2         | HIGH — reg ADR 0xb1718 near PM; small admin interface |
 | 0xd1560    | nsd:a               | 0x175880  | compare chain    | 2         | MEDIUM — by elimination; 2 cmds fits admin variant |
-| 0xe8e70    | nsd:u               | 0x176878  | halfword table   | 6         | HIGH — reg ADR 0xe6c9c near PM; 6 cmds matches NSD user API |
+| 0xe8e70    | nsd:a, nsd:u        | 0x176878  | halfword table   | 6         | HIGH — reg ADR 0xe6c9c near PM; 6 cmds matches NSD user API |
 
 **Architecture note:** The bsd: services use a two-tier design. When a client connects to bsd:u/bsd:a/bsd:s/bsd:nu, the session object (vtable 0x1738c8) exposes PMs 0x6fc40/0x6ff00/0x70520 for session management. The actual socket operations are dispatched through PM 0x71e60 (vtable 0x173ad0, 45 commands), which is the ISocket implementation used by all bsd: variants.
 
@@ -251,7 +254,7 @@ Default: 0xb52f4 (error return). Cmd 0 is handled by CBNZ fallthrough (goes to d
 
 Default: 0xd1c20 (error return). Cmds 0 and 1 not handled (go to default).
 
-### PM 0xe8e70 — nsd:u (halfword table via 0xe8f80)
+### PM 0xe8e70 — nsd:a + nsd:u (halfword table via 0xe8f80; corrected 2026-12-28, table below is incomplete)
 
 Switch helper: SUB w9, w4, #0x5; CMP w9, #0x61 (base 5, max index 97); halfword table at 0x1334ac; branch base at 0xe8fc4.
 
@@ -356,7 +359,7 @@ BR    x11                   ; dispatch
 All 9 ProcessMessage functions identified in Phase 5 have been fully decoded:
 - All 9 PMs bound to their service names (8 HIGH confidence, 1 MEDIUM)
 - All switch/dispatch patterns identified and decoded (CBZ, compare-chain, halfword-table)
-- 114 total command handlers mapped across all PMs
+- 143 total command handlers (corrected 2026-12-28; see note at top — tables below miss the listed groups)
 - 3 handlers audited for validation of client-supplied data — all check vtable call return values
 - Client builder references identified for 6 services, confirming registration-side bindings
 - bsd:nu string absent from binary; service shares session class with bsd:u/bsd:a/bsd:s

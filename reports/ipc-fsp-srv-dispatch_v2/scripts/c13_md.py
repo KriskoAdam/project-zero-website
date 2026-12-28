@@ -21,12 +21,11 @@ NAME={1:'SetCurrentProcess',2:'OpenDataFileSystemByCurrentProcess',7:'OpenFileSy
 71:'ReadSaveDataFileSystemExtraDataWithMaskBySaveDataAttribute',80:'OpenSaveDataMetaFile',
 100:'OpenImageDirectoryFileSystem',101:'OpenBaseFileSystem',110:'OpenContentStorageFileSystem',
 200:'OpenDataStorageByCurrentProcess',202:'OpenDataStorageByDataId',203:'OpenPatchDataStorageByCurrentProcess',
-205:'OpenDataStorageByPath',400:'OpenDeviceOperator',500:'OpenSdCardDetectionEventNotifier',
-501:'OpenGameCardDetectionEventNotifier',502:'OpenSystemDataUpdateEventNotifier',
-510:'OpenSaveDataInfoReaderForInternal',520:'OpenAccessFailureDetectionEventNotifier',
+205:'OpenDataStorageWithProgramIndex',400:'OpenDeviceOperator',500:'OpenSdCardDetectionEventNotifier',
+501:'OpenGameCardDetectionEventNotifier',510:'OpenSystemDataUpdateEventNotifier',520:'SimulateDeviceDetectionEvent',
 1004:'SetGlobalAccessLogMode',1005:'GetGlobalAccessLogMode',1006:'OutputAccessLogToSdCard',
 1100:'OverrideSaveDataTransferTokenSignVerificationKey',1110:'CorruptSaveDataFileSystemByOffset',
-1200:'OpenMultiCommitManager',1300:'OpenBisWiper'}
+1200:'OpenMultiCommitManager',1300:'OpenBisWiper',1400:'Unknown1400'}
 print("| Command ID | Handler address | Documented name (public docs, reference) |")
 print("|---:|---|---|")
 for c in sorted(cmds):

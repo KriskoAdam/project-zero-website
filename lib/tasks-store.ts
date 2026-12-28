@@ -81,8 +81,35 @@ GLOBAL SELF-REVIEW (REQUIRED, Ian_04's idea): Before you finish, review your own
 4. Fix anything wrong or missing that you can still fix. For anything you cannot fix, list it openly in the report as missing/unknown - never hide it.
 5. Add a short "Self-review" section at the end of the main report with the checklist result, then only finish.`;
 
+/** Alfredo corrections 2026-12-28 (checked against 23.6.0).
+ * Appended to affected task prompts on read so KV copies are
+ * corrected too; claimants were warned on Discord first.
+ * Marker prevents duplicates after an admin save. */
+const ALFREDO_CORRECTIONS: Record<string, string> = {
+  'bsdsocket-three-handler-input-audit':
+    'bsdsocket has 143 handlers, not 114/116. Missing from the old report tables: 0x6ff00: 0; 0x71e60: 200, 201; 0xb50b0: 0; 0xd1560: 0, 1, 4; 0xe8e70: 12, 13, 15, 30, 31, 40-43, 50-52, 60-64, 100-102. PM 0xe8e70 serves both nsd:a and nsd:u.',
+  'fsp-srv-three-path-handler-audit':
+    'fsp-srv has 136 accepted command IDs, not 135: command 1400 also reaches 0x13620. Corrected names: 205 OpenDataStorageWithProgramIndex, 510 OpenSystemDataUpdateEventNotifier, 520 SimulateDeviceDetectionEvent; 502 is not in Atmosphere\'s list.',
+  'fsp-pr-ldr-command-audit':
+    'fsp-srv has 136 accepted command IDs, not 135 (1400 -> 0x13620); corrected names 205/510/520, 502 unconfirmed. fsp-pr/fsp-ldr scope {0,1,2} is unchanged.',
+  'fs-kip1-service-inventory':
+    'fsp-srv has 136 accepted command IDs, not 135 (1400 -> 0x13620); corrected names 205/510/520, 502 unconfirmed.',
+  'settings-three-handler-input-audit':
+    'set:fd command numbers in the old reports are 2 too low (add 2; handler 0x2D504 is command 11, not 9). set:fd is the only one of set:cal/set:fd/set:sys taking a caller value; the other two only fill an output buffer. Addresses 0x1F4308/0x1F4390 should be 0x21C308/0x21C390.',
+  'settings-caller-reachability':
+    'set:fd command numbers in the old reports are 2 too low (add 2; handler 0x2D504 is command 11, not 9). set:fd is the only one of set:cal/set:fd/set:sys taking a caller value; the other two only fill an output buffer. Addresses 0x1F4308/0x1F4390 should be 0x21C308/0x21C390.',
+  'nifm-three-handler-input-audit':
+    'Every handler address in the old nifm tables is 0x100 too high (subtract 0x100). PM2 is 0x81e50, not 0x81f50. The 98 total stands.',
+  'nifm-client-artifact-acquisition':
+    'Every handler address in the old nifm tables is 0x100 too high (subtract 0x100). PM2 is 0x81e50, not 0x81f50. The 98 total stands.',
+};
+
 function ensurePromptOutput(task: ResearchTask): ResearchTask {
   let prompt = task.prompt;
+  const correction = ALFREDO_CORRECTIONS[task.id];
+  if (correction && !prompt.includes('ALFREDO CORRECTION 2026-12-28')) {
+    prompt = `${prompt}\n\nALFREDO CORRECTION 2026-12-28 (checked against 23.6.0, overrides older numbers in this prompt and the input reports): ${correction}`;
+  }
   if (task.output && !prompt.includes(task.output)) {
     prompt = `${prompt}\n\nOUTPUT FILE (REQUIRED): Create the main report file named exactly ${task.output}. Do not only answer in chat. Upload ${task.output} together with all other generated files when you submit the task.`;
   }
