@@ -11,9 +11,10 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (tasks 1.0-14.0; on
- * 2026-12-28 seven tasks 8.0-14.0 were added, 14 total,
- * existing tasks unchanged, and Task 1.0 was replaced with a new bsdsocket task
+ * lib/tasks.ts is the seed (tasks 1.0-7.0 plus claimed
+ * Task 10.0; on 2026-12-28 unclaimed tasks 8.0, 9.0 and
+ * 11.0-14.0 were deleted and Task 10.0, claimed by ian_bs,
+ * was kept. Task 1.0 was replaced with a new bsdsocket task
  * for Valtranx and Task 7.0 was replaced with an fsp-srv
 audit (WC-01 only in Discord #tests-and-results); other
  * tasks unchanged). The admin panel (/admin)
@@ -24,8 +25,10 @@ audit (WC-01 only in Discord #tests-and-results); other
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 13, tasks: [...] }. A version-12 copy is
- * migrated on read by appending seed tasks 8.0-14.0 only;
+ * { version: 14, tasks: [...] }. A version-13 copy is
+ * migrated on read by deleting unclaimed tasks 8.0, 9.0 and
+ * 11.0-14.0 only; claimed Task 10.0 is kept exactly as stored.
+ * A version-12 copy is migrated by appending seed Task 10.0 only;
  * every existing task is kept exactly as stored. A
  * version-10 or version-11
  * copy is migrated on read by replacing Task 1.0 with the new
@@ -37,7 +40,7 @@ audit (WC-01 only in Discord #tests-and-results); other
  * Phase 7 migration below. Claims and submissions are
  * untouched; the new task id has no claim, so it starts Free.
  * The next admin save persists the migrated list in the
- * version-13 format, after which deletions are respected
+ * version-14 format, after which deletions are respected
  * exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -90,16 +93,6 @@ const ALFREDO_CORRECTIONS: Record<string, string> = {
     'bsdsocket has 143 handlers, not 114/116. Missing from the old report tables: 0x6ff00: 0; 0x71e60: 200, 201; 0xb50b0: 0; 0xd1560: 0, 1, 4; 0xe8e70: 12, 13, 15, 30, 31, 40-43, 50-52, 60-64, 100-102. PM 0xe8e70 serves both nsd:a and nsd:u.',
   'fsp-srv-three-path-handler-audit':
     'fsp-srv has 136 accepted command IDs, not 135: command 1400 also reaches 0x13620. Corrected names: 205 OpenDataStorageWithProgramIndex, 510 OpenSystemDataUpdateEventNotifier, 520 SimulateDeviceDetectionEvent; 502 is not in Atmosphere\'s list.',
-  'fsp-pr-ldr-command-audit':
-    'fsp-srv has 136 accepted command IDs, not 135 (1400 -> 0x13620); corrected names 205/510/520, 502 unconfirmed. fsp-pr/fsp-ldr scope {0,1,2} is unchanged.',
-  'fs-kip1-service-inventory':
-    'fsp-srv has 136 accepted command IDs, not 135 (1400 -> 0x13620); corrected names 205/510/520, 502 unconfirmed.',
-  'settings-three-handler-input-audit':
-    'set:fd command numbers in the old reports are 2 too low (add 2; handler 0x2D504 is command 11, not 9). set:fd is the only one of set:cal/set:fd/set:sys taking a caller value; the other two only fill an output buffer. Addresses 0x1F4308/0x1F4390 should be 0x21C308/0x21C390.',
-  'settings-caller-reachability':
-    'set:fd command numbers in the old reports are 2 too low (add 2; handler 0x2D504 is command 11, not 9). set:fd is the only one of set:cal/set:fd/set:sys taking a caller value; the other two only fill an output buffer. Addresses 0x1F4308/0x1F4390 should be 0x21C308/0x21C390.',
-  'nifm-three-handler-input-audit':
-    'Every handler address in the old nifm tables is 0x100 too high (subtract 0x100). PM2 is 0x81e50, not 0x81f50. The 98 total stands.',
   'nifm-client-artifact-acquisition':
     'Every handler address in the old nifm tables is 0x100 too high (subtract 0x100). PM2 is 0x81e50, not 0x81f50. The 98 total stands.',
 };
@@ -251,13 +244,7 @@ const PHASE7_TASK_IDS = new Set([
   'nifm-client-artifact-acquisition',
   'lp2p-remaining-commands-wireless',
   'fsp-srv-three-path-handler-audit',
-  'settings-three-handler-input-audit',
-  'nifm-three-handler-input-audit',
   'ldn-three-handler-input-audit',
-  'fsp-pr-ldr-command-audit',
-  'spl-kip1-service-inventory',
-  'fs-kip1-service-inventory',
-  'settings-caller-reachability',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -274,13 +261,15 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 13
+            return record.version === 14
               ? parsed
-              : record.version === 12
-                ? appendNewTasks(parsed)
-                : record.version === 10 || record.version === 11
-                  ? appendNewTasks(replaceTasks1And7(parsed))
-                  : migrateToPhase7(parsed);
+              : record.version === 13
+                ? dropDeletedUnclaimedTasks(parsed)
+                : record.version === 12
+                  ? appendNewTasks(parsed)
+                  : record.version === 10 || record.version === 11
+                    ? appendNewTasks(replaceTasks1And7(parsed))
+                    : migrateToPhase7(parsed);
           }
         }
       }
@@ -338,27 +327,35 @@ function replaceTasks1And7(tasks: ResearchTask[]): ResearchTask[] {
   return out;
 }
 
-/** Version 12 -> 13: append seed tasks 8.0-14.0 (added
- * 2026-12-28, 14 tasks total). Existing KV tasks are kept
- * exactly as stored, including status, reviewed flag and
- * assignee; claims/submissions are separate and untouched.
- * New task ids have no claims, so they start Free. */
-const NEW_TASK_IDS = [
+/** Version 12 -> 14: append only claimed seed Task 10.0.
+ * Unclaimed tasks 8.0, 9.0 and 11.0-14.0 were deleted on
+ * 2026-12-28 and must not be re-added. Existing KV tasks are
+ * kept exactly as stored, including status, reviewed flag and
+ * assignee; claims/submissions are separate and untouched. */
+const NEW_TASK_IDS = ['ldn-three-handler-input-audit'];
+
+const DELETED_UNCLAIMED_TASK_IDS = new Set([
   'settings-three-handler-input-audit',
   'nifm-three-handler-input-audit',
-  'ldn-three-handler-input-audit',
   'fsp-pr-ldr-command-audit',
   'spl-kip1-service-inventory',
   'fs-kip1-service-inventory',
   'settings-caller-reachability',
-];
+]);
+
+function dropDeletedUnclaimedTasks(
+  tasks: ResearchTask[],
+): ResearchTask[] {
+  return tasks.filter((t) => !DELETED_UNCLAIMED_TASK_IDS.has(t.id));
+}
 
 function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
-  const have = new Set(tasks.map((t) => t.id));
+  const kept = dropDeletedUnclaimedTasks(tasks);
+  const have = new Set(kept.map((t) => t.id));
   const added = researchTasks.filter(
     (t) => NEW_TASK_IDS.includes(t.id) && !have.has(t.id),
   );
-  return [...tasks, ...added.map(ensurePromptOutput)];
+  return [...kept, ...added.map(ensurePromptOutput)];
 }
 
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
@@ -366,7 +363,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 13, tasks }),
+    JSON.stringify({ version: 14, tasks }),
   ]);
 }
 
