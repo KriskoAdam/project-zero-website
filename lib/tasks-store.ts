@@ -11,8 +11,8 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (Phase 6 tasks 1.0-7.0, which
- * replaced the completed Phase 5 set, 7/7 reviewed 2026-12-28). The admin panel (/admin)
+ * lib/tasks.ts is the seed (Phase 7 tasks 1.0-7.0, which
+ * replaced the completed Phase 6 set, 7/7 reviewed 2026-12-28). The admin panel (/admin)
  * edits a copy stored in KV under pz:tasks-data; /tasks reads
  * that copy, so changes apply immediately in all languages
  * without a redeploy. When KV has no copy (or KV is not
@@ -20,13 +20,13 @@ import {
  * the admin panel deletes the KV copy.
  *
  * Storage format: current saves wrap the list as
- * { version: 8, tasks: [...] }. Older copies (legacy bare array
- * or version <= 6, from when Phase 1-5 tasks were still
- * listed) are migrated on read: Phase 1-5 tasks are
- * dropped and any missing Phase 6 seed tasks are appended, so
- * /tasks and the admin panel show only Phase 6. Claims and
+ * { version: 9, tasks: [...] }. Older copies (legacy bare array
+ * or version <= 8, from when Phase 1-6 tasks were still
+ * listed) are migrated on read: Phase 1-6 tasks are
+ * dropped and any missing Phase 7 seed tasks are appended, so
+ * /tasks and the admin panel show only Phase 7. Claims and
  * submissions are untouched. The next admin save persists the
- * migrated list in the version-8 format, after which deletions
+ * migrated list in the version-9 format, after which deletions
  * are respected exactly as saved (no seed tasks are re-added).
  *
  * Claims (pz:task-claims) and submissions (pz:task-submissions)
@@ -49,7 +49,7 @@ const ICONS: TaskIcon[] = [
 const STATUSES: TaskStatus[] = ['active', 'in-progress', 'done'];
 const PRIORITIES: TaskPriority[] = ['high', 'medium', 'low'];
 
-/** Phase 6 tasks already reviewed/accepted by Muse (green *). Applied
+/** Phase 7 tasks already reviewed/accepted by Muse (green *). Applied
  * only when KV data has no explicit reviewed flag yet; admin can
  * toggle it afterwards and the explicit value wins. */
 const REVIEWED_SEED_IDS = new Set<string>([]);
@@ -141,12 +141,13 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
 }
 
 /**
- * Phase 1, 2, 3, 4 and 5 task ids, dropped from older KV copies on
+ * Phase 1, 2, 3, 4, 5 and 6 task ids, dropped from older KV copies on
  * read. Their reports stay in reports/ on GitHub and their
  * claims / submissions stay in KV; they are simply no longer
  * listed.
  */
 const OLD_TASK_IDS = new Set([
+  'i18n-codec-proof-recheck','ipc-bsdsocket-dispatch','ipc-nifm-dispatch','ipc-ldn-dispatch','ipc-settings-dispatch','wc01-shutdown-phase','artifact-package2-kip1-extract',
   'cert-callback-mode-sweep','wc01-console-probe-completion','ipc-server-dispatch-decode','peer-wkc-pasteboard-null-dispatch','nfc-debug-dispatch-audit','i18n-codec-footprint-sweep','artifact-acquisition-236',
   'dhcp-vulnerability',
   'proxy-tls-lifecycle',
@@ -178,15 +179,15 @@ const OLD_TASK_IDS = new Set([
   'proxy-preference-caller-hunt',
 ]);
 
-/** Phase 6 seed task ids, appended to older KV copies on read. */
-const PHASE6_TASK_IDS = new Set([
-  'i18n-codec-proof-recheck',
-  'ipc-bsdsocket-dispatch',
-  'ipc-nifm-dispatch',
-  'ipc-ldn-dispatch',
-  'ipc-settings-dispatch',
-  'wc01-shutdown-phase',
-  'artifact-package2-kip1-extract',
+/** Phase 7 seed task ids, appended to older KV copies on read. */
+const PHASE7_TASK_IDS = new Set([
+  'settings-value-range-internal',
+  'i18n-internal-codec-function',
+  'ipc-fsp-srv-dispatch',
+  'ipc-csrng-dispatch',
+  'ipc-nifm-client-comparison',
+  'ipc-ldn-handler-input-audit',
+  'wc01-shutdown-open-console',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -198,12 +199,12 @@ export async function getTasks(): Promise<ResearchTask[]> {
         const data: unknown = JSON.parse(raw);
         if (Array.isArray(data)) {
           const parsed = sanitizeTasks(data);
-          if (parsed) return migrateToPhase6(parsed);
+          if (parsed) return migrateToPhase7(parsed);
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            return record.version === 8 ? parsed : migrateToPhase6(parsed);
+            return record.version === 9 ? parsed : migrateToPhase7(parsed);
           }
         }
       }
@@ -214,13 +215,13 @@ export async function getTasks(): Promise<ResearchTask[]> {
   return researchTasks;
 }
 
-/** Drop Phase 1-5 tasks and append any missing Phase 6 seed tasks. */
-function migrateToPhase6(tasks: ResearchTask[]): ResearchTask[] {
+/** Drop Phase 1-6 tasks and append any missing Phase 7 seed tasks. */
+function migrateToPhase7(tasks: ResearchTask[]): ResearchTask[] {
   const replaced = new Set(['nfc-nfp-variant-binding','artifact-missing-fsp-csrng']);
   const kept = tasks.filter((t) => !OLD_TASK_IDS.has(t.id) && !replaced.has(t.id));
   const present = new Set(kept.map((t) => t.id));
   const missing = researchTasks.filter(
-    (t) => PHASE6_TASK_IDS.has(t.id) && !present.has(t.id),
+    (t) => PHASE7_TASK_IDS.has(t.id) && !present.has(t.id),
   );
   return [...kept, ...missing];
 }
@@ -230,7 +231,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 8, tasks }),
+    JSON.stringify({ version: 9, tasks }),
   ]);
 }
 
