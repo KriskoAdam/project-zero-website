@@ -303,20 +303,6 @@ export function TaskUpload({ taskId, labels, submission, onSubmitted, onDeleted 
       >
         <FolderUp size={22} />
         <span>{labels.dropHere}</span>
-        <span className="task-dropzone-buttons">
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            {labels.chooseFile}
-          </button>
-          <button
-            type="button"
-            onClick={() => folderInputRef.current?.click()}
-          >
-            {labels.chooseFolder}
-          </button>
-        </span>
         <input
           ref={fileInputRef}
           type="file"
@@ -368,6 +354,8 @@ export function TaskUpload({ taskId, labels, submission, onSubmitted, onDeleted 
           aria-label={labels.yourName}
           maxLength={40}
         />
+        <button type="button" onClick={() => fileInputRef.current?.click()}>{labels.chooseFile}</button>
+        <button type="button" onClick={() => folderInputRef.current?.click()}>{labels.chooseFolder}</button>
         <button
           type="button"
           className="task-upload-delete"

@@ -1301,26 +1301,24 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   .task-card, .task-card:nth-child(n + 5) { grid-column: span 12; min-width: 0; }
   .tasks-bottom { grid-template-columns: 1fr; }
   .tasks-common ul { grid-template-columns: 1fr; }
-  /* All task buttons equal full width, stacked, no right overflow */
+  /* 4 buttons side by side, equal width, normal height */
   .task-claim, .task-upload { min-width: 0; }
-  .task-claim-actions, .task-upload-actions, .task-dropzone-buttons {
-    display: flex; flex-direction: column; align-items: stretch;
-    width: 100%; margin-left: 0; gap: 8px;
-  }
+  .task-claim-actions { display:grid; grid-template-columns:1fr 1fr; width:100%; margin-left:0; gap:8px; }
+  .task-upload-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; margin-left:0; gap:6px; }
+  .task-upload-actions > input { grid-column:1 / -1; }
   .task-claim input, .task-claim button,
   .task-upload-actions > input, .task-upload-actions > button,
-  .task-upload-file, .task-dropzone-buttons button,
   .task-copy, .task-upload-clear {
-    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
-    flex: none; height: 44px; min-height: 44px; max-height: 44px;
-    padding: 0 16px; margin-left: 0; justify-content: center; text-align: center;
-    font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    width:100%; max-width:100%; min-width:0; box-sizing:border-box; flex:none;
+    height:44px; min-height:44px; max-height:44px; padding:0 6px; margin-left:0;
+    justify-content:center; text-align:center; font-size:11px; line-height:1.15;
+    white-space:normal; overflow:hidden;
   }
-  .task-claim input, .task-upload-actions > input { text-align: left; }
-  .task-upload { gap: 10px; padding: 14px; }
-  .task-claim { gap: 10px; padding: 14px; }
-  .task-dropzone { padding: 16px 14px; gap: 10px; }
-  .task-dropzone-buttons { width: 100%; }
+  .task-claim input, .task-upload-actions > input { text-align:left; padding:0 14px; font-size:14px; }
+  .task-upload-actions > button svg { display:none; }
+  .task-upload { gap:10px; padding:14px; }
+  .task-claim { gap:10px; padding:14px; }
+  .task-dropzone { padding:16px 14px; gap:10px; }
 }
 
 /* ---------- Admin panel (/admin) ---------- */
