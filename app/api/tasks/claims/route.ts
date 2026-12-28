@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!kvConfigured) {
     return NextResponse.json({ shared: false, assignee: null }, { status: 501 });
   }
-  let body: { taskId?: string; name?: string; action?: string };
+  let body: { taskId?: string; name?: string; assignee?: string; action?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -42,14 +42,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'bad request' }, { status: 400 });
   }
   try {
+    const current = (await kv(['HGET', KEY, taskId])) as string | null;
     if (body.action === 'claim') {
-      await kv(['HSETNX', KEY, taskId, name]);
-    } else {
-      const current = (await kv(['HGET', KEY, taskId])) as string | null;
-      if (current === name) await kv(['HDEL', KEY, taskId]);
+      if (!current) await kv(['HSET', KEY, taskId, name]);
+    } else if (current === name || (!current && body.assignee === name)) {
+      // '' = released, overrides any assignee seeded in lib/tasks.ts/admin.
+      // Uploaded report files are not touched.
+      await kv(['HSET', KEY, taskId, '']);
     }
     const assignee = (await kv(['HGET', KEY, taskId])) as string | null;
-    return NextResponse.json({ shared: true, assignee: assignee ?? null });
+    return NextResponse.json({ shared: true, assignee: assignee || null });
   } catch {
     return NextResponse.json({ shared: false, assignee: null }, { status: 502 });
   }

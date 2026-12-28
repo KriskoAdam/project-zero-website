@@ -42,7 +42,7 @@ export function TaskClaim({ taskId, initialAssignee, labels }: Props) {
       .then((r) => r.json())
       .then((data: { shared?: boolean; claims?: Record<string, string> }) => {
         if (data.shared && data.claims) {
-          const shared = data.claims[taskId] ?? initialAssignee;
+          const shared = taskId in data.claims ? data.claims[taskId] || null : initialAssignee;
           setAssignee(shared);
           setMine(Boolean(shared && shared === savedName));
         }
@@ -79,13 +79,19 @@ export function TaskClaim({ taskId, initialAssignee, labels }: Props) {
   }
 
   async function release() {
-    if (busy) return;
+    const trimmed = name.trim();
+    if (busy || !trimmed || !assignee) return;
+    if (trimmed !== assignee) {
+      window.alert(`Enter your Discord username exactly as claimed: ${assignee}`);
+      return;
+    }
+    if (!window.confirm(`Leave this task? It will become free for someone else. Your uploaded files will not be deleted.`)) return;
     setBusy(true);
     try {
       const res = await fetch('/api/tasks/claims', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ taskId, name: name.trim(), action: 'release' }),
+        body: JSON.stringify({ taskId, name: trimmed, assignee, action: 'release' }),
       });
       const data = (await res.json()) as { shared?: boolean; assignee?: string | null };
       if (data.shared) {
@@ -98,7 +104,7 @@ export function TaskClaim({ taskId, initialAssignee, labels }: Props) {
       // fall through to local release
     }
     window.localStorage.removeItem(`pz-claim-${taskId}`);
-    setAssignee(initialAssignee);
+    setAssignee(null);
     setMine(false);
     setBusy(false);
   }
@@ -123,10 +129,19 @@ export function TaskClaim({ taskId, initialAssignee, labels }: Props) {
           </button>
         </span>
       )}
-      {assignee && mine && (
-        <button type="button" className="task-claim-release" onClick={release} disabled={busy}>
-          {labels.release}
-        </button>
+      {assignee && (
+        <span className="task-claim-actions">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={labels.yourName}
+            aria-label={labels.yourName}
+            maxLength={40}
+          />
+          <button type="button" className="task-claim-release" onClick={release} disabled={busy || !name.trim()}>
+            {labels.release === 'Release' ? 'Leave task' : labels.release}
+          </button>
+        </span>
       )}
     </div>
   );
