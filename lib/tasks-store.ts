@@ -247,14 +247,31 @@ const OLD_TASK_IDS = new Set([
 ]);
 
 /** Phase 7 seed task ids, appended to older KV copies on read. */
+const PHASE2_TASK_IDS = new Set([
+  'bsdsocket-message-count-validation',
+  'bsdsocket-iovec-count-validation',
+  'bsdsocket-zero-length-descriptor-read',
+  'bsdsocket-retail-service-reachability',
+  'wc01-xpath-virtual-dispatch',
+  'wc01-serializer-binding-audit',
+  'peer-wkc-callback-setter-callers',
+  'peer-wkc-provider-teardown-lifetime',
+  'ipc-cmif-descriptor-boundary-audit',
+  'firmware-artifact-provenance-reproducibility',
+]);
+
+/** Previous website series: retained in KV as an archive, hidden from /tasks. */
 const PHASE7_TASK_IDS = new Set([
-  'bsdsocket-three-handler-input-audit',
-  'i18n-codec-runtime-236-identity',
-  'ipc-fsp-srv-dispatch',
-  'csrng-handler-output-audit',
-  'nifm-client-artifact-acquisition',
-  'lp2p-remaining-commands-wireless',
-  'fsp-srv-three-path-handler-audit',
+  'cert-callback-abi-and-behavior',
+  'crl-registration-and-enforcement',
+  'wc01-page-reachability',
+  'ipc-dispatch-auth-boundaries',
+  'fsp-srv-handler-input-audit',
+  'bsdsocket-handler-input-audit',
+  'i18n-codec-state-proof',
+  'nfc-nfp-input-boundary-audit',
+  'peer-wkc-pasteboard-lifecycle',
+  'artifact-identity-and-filesystem-gap',
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
@@ -275,7 +292,12 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            if (record.version === 18) return renumberTasks(parsed);
+            if (record.version === 18 || record.version === 19) {
+              const visible = parsed.filter((task) => PHASE2_TASK_IDS.has(task.id));
+              return renumberTasks(
+                visible.length > 0 ? visible : researchTasks.map(ensurePromptOutput),
+              );
+            }
             const migrated =
               record.version === 16 || record.version === 15
                 ? parsed
@@ -310,7 +332,7 @@ function migrateToPhase7(tasks: ResearchTask[]): ResearchTask[] {
       .map((t) => [t.id, t]),
   );
   const seeded = researchTasks
-    .filter((t) => PHASE7_TASK_IDS.has(t.id))
+    .filter((t) => PHASE2_TASK_IDS.has(t.id))
     .map((seed) => kept.get(seed.id) ?? seed);
   return seeded.length > 0 ? seeded : [...kept.values()];
 }
@@ -441,10 +463,27 @@ function renumberTasks(tasks: ResearchTask[]): ResearchTask[] {
 
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
+
+  // Preserve every previous-series task in the KV archive. Only Phase 2
+  // tasks are returned by getTasks() and shown on the public /tasks page.
+  let archived: ResearchTask[] = [];
+  try {
+    const raw = (await kv(['GET', TASKS_KEY])) as string | null;
+    if (raw) {
+      const parsed = sanitizeTasks((JSON.parse(raw) as { tasks?: unknown }).tasks);
+      if (parsed) archived = parsed.filter((task) => !PHASE2_TASK_IDS.has(task.id));
+    }
+  } catch {
+    // A malformed or unavailable old copy must not block saving the new series.
+  }
+  const merged = [
+    ...archived,
+    ...tasks.filter((task) => PHASE2_TASK_IDS.has(task.id)),
+  ];
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 18, tasks }),
+    JSON.stringify({ version: 19, tasks: merged }),
   ]);
 }
 
