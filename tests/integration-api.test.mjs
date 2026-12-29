@@ -47,3 +47,55 @@ test('add validates namespaced IDs and rejects duplicates', async () => {
   assert.match(service, /invalid_title_or_description/);
   assert.match(service, /sanitizeTasks\(\[task\]\)/);
 });
+
+import {
+  appendTask,
+  createTaskCandidate,
+  removeTask,
+  secureTokenEqual,
+} from '../lib/integration-task-core.mjs';
+
+const validInput = {
+  id: 'mcp-example-audit',
+  title: 'Example audit',
+  description: 'Inspect the target and document evidence.',
+  checklist: ['Inspect code', 'Record evidence'],
+};
+
+test('bearer token comparison accepts only an exact token', () => {
+  assert.equal(secureTokenEqual('a'.repeat(64), 'a'.repeat(64)), true);
+  assert.equal(secureTokenEqual('a'.repeat(64), 'b'.repeat(64)), false);
+  assert.equal(secureTokenEqual('short', 'shorter'), false);
+});
+
+test('task validation rejects invalid IDs and missing required fields', () => {
+  assert.equal(createTaskCandidate({ ...validInput, id: 'bad-id' }, 12).code, 'invalid_id');
+  assert.equal(createTaskCandidate({ ...validInput, title: '' }, 12).code, 'invalid_title_or_description');
+  assert.equal(createTaskCandidate({ ...validInput, checklist: ['x'.repeat(301)] }, 12).code, 'invalid_checklist');
+});
+
+test('add/list/remove preserve all unrelated tasks', () => {
+  const seed = [{ id: 'seed-a', title: 'Seed A' }, { id: 'seed-b', title: 'Seed B' }];
+  const candidate = createTaskCandidate(validInput, seed.length);
+  assert.equal(candidate.ok, true);
+  const added = appendTask(seed, candidate.task);
+  assert.equal(added.ok, true);
+  assert.equal(added.tasks.length, 3);
+  assert.equal(added.tasks[2].id, 'mcp-example-audit');
+
+  const duplicate = appendTask(added.tasks, candidate.task);
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.code, 'duplicate_id');
+
+  const removed = removeTask(added.tasks, 'mcp-example-audit', null, null);
+  assert.equal(removed.ok, true);
+  assert.deepEqual(removed.tasks.map((task) => task.id), ['seed-a', 'seed-b']);
+});
+
+test('remove is blocked by either an active claim or a submission', () => {
+  const tasks = [{ id: 'mcp-protected', title: 'Protected' }];
+  assert.equal(removeTask(tasks, 'mcp-protected', 'researcher', null).code, 'task_has_claim_or_submission');
+  assert.equal(removeTask(tasks, 'mcp-protected', '', '{"by":"researcher"}').status, 409);
+  assert.equal(removeTask(tasks, 'mcp-missing', null, null).status, 404);
+});
