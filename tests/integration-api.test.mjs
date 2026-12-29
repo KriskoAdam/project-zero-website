@@ -61,6 +61,8 @@ test('task validation rejects invalid IDs and missing required fields', () => {
   assert.equal(createTaskCandidate({ ...validInput, id: 'bad-id' }, 12).code, 'invalid_id');
   assert.equal(createTaskCandidate({ ...validInput, title: '' }, 12).code, 'invalid_title_or_description');
   assert.equal(createTaskCandidate({ ...validInput, checklist: ['x'.repeat(301)] }, 12).code, 'invalid_checklist');
+  assert.equal(createTaskCandidate({ ...validInput, unexpected: true }, 12).code, 'unknown_field');
+  assert.equal(createTaskCandidate({ ...validInput, priority: 'urgent' }, 12).code, 'invalid_priority');
 });
 
 test('add/list/remove preserve all unrelated tasks', () => {
