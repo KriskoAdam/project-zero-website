@@ -120,6 +120,22 @@ export const researchTasks: ResearchTask[] = [
   }
 ];
 
+export interface TasksUi {
+  nav: string; heading: string; subheading: string; phase: string;
+  task: string; priority: string; reviewed: string;
+  high: string; medium: string; low: string; output: string;
+  copyPrompt: string; copied: string; free: string; taken: string;
+  claim: string; release: string; yourName: string;
+  uploadTitle: string; uploadHint: string; dropHere: string;
+  chooseFile: string; chooseFolder: string; selectedFiles: string;
+  clearFiles: string; submitReport: string; uploading: string;
+  thankYou: string; uploadError: string; uploadNotConfigured: string;
+  fileTooLarge: string; badFileType: string; submitted: string;
+  viewReport: string; status: Record<TaskStatus, string>;
+  commonTitle: string; common: string[]; noteTitle: string; note: string;
+  metaTitle: string; metaDescription: string;
+}
+
 export const tasksUi: Record<Locale, TasksUi> = {
   en: {
     nav: "Tasks",
