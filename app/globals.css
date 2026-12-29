@@ -1476,3 +1476,7 @@ main, footer { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .ambient-lights span { animation: none; }
 }
+
+/* Keep the sound toggle clearly visible above cards and ambient lights. */
+.sound-toggle { z-index: 999; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); min-height: 44px; padding: 10px 18px; border: 1px solid rgba(103,232,249,.85); background: rgba(3,7,18,.96); color: #ecfeff; font-weight: 700; box-shadow: 0 8px 32px rgba(0,0,0,.55), 0 0 0 1px rgba(34,211,238,.18), 0 0 24px rgba(34,211,238,.22); }
+.sound-toggle[aria-pressed="false"] { border-color: rgba(148,163,184,.65); color: #cbd5e1; box-shadow: 0 8px 32px rgba(0,0,0,.55); }
