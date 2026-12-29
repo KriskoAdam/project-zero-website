@@ -11,17 +11,17 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the Phase 4 seed (twelve tasks numbered 1.0-12.0).
+ * lib/tasks.ts is the Phase 5 seed (twelve tasks numbered 1.0-12.0).
  * The admin panel (/admin) edits a copy stored in KV under
  * pz:tasks-data; /tasks reads that copy when present. A KV copy
- * therefore overrides seed changes until the explicit Phase 4
+ * therefore overrides seed changes until the explicit Phase 5
  * migration is performed.
  *
- * Storage format version 21 contains the twelve Phase 4 tasks plus
- * archived prior task records. Phase 3 version 20 copies are
- * projected to the Phase 4 seed on read. On save, every non-Phase-4
+ * Storage format version 22 contains the twelve Phase 5 tasks plus
+ * archived prior task records. Phase 4 version 21 copies are
+ * projected to the Phase 5 seed on read. On save, every non-Phase-5
  * task record is retained in the KV task archive and only the
- * Phase 4 tasks are kept in the active set. Report files are never
+ * Phase 5 tasks are kept in the active set. Report files are never
  * deleted. Claims (pz:task-claims) and submissions
  * (pz:task-submissions) are separate hashes and are not changed
  * by this migration.
@@ -219,18 +219,20 @@ const OLD_TASK_IDS = new Set([
   'proxy-preference-caller-hunt',
 ]);
 
-/** Current Phase 4 seed ids, displayed in /tasks after the explicit KV migration. */
-const PHASE4_TASK_IDS = new Set([
-  'bsdsocket-0x1e-message-payload-boundary',
-  'bsdsocket-zero-length-rejection-observability',
-  'wc01-xpath-target-identity-cross-check',
-  'wc01-serializer-exposure-negative-controls',
-  'peer-wkc-registration-coverage-gaps',
-  'peer-wkc-teardown-race-test-design',
-  'ipc-cmif-matrix-provenance-audit',
-  'ipc-nifm-fsp-descriptor-consistency',
-  'firmware-2360-component-hash-registry',
-  'phase3-evidence-index-unknown-backlog', 'certificate-blocklist-abi-null-serial', 'glue-off-by-one',
+/** Current Phase 5 seed ids, displayed in /tasks after the explicit KV migration. */
+const PHASE5_TASK_IDS = new Set([
+  'bsdsocket-0x1e-preallocation-reachability',
+  'bsdsocket-zero-length-descriptor-provenance',
+  'wc01-xpath-2360-relocation-reconstruction',
+  'wc01-serializer-runtime-context-verification',
+  'peer-wkc-registration-callsite-audit',
+  'peer-wkc-lifetime-source-reconciliation',
+  'ipc-nifm-dispatch-table-rederivation',
+  'ipc-cmif-descriptor-wire-layout-audit',
+  'firmware-2360-kernel-and-component-provenance',
+  'certificate-blocklist-issuer-only-scope-audit',
+  'glue-boundary-crossbuild-and-hypothesis-provenance',
+  'phase4-evidence-index-and-canonical-input-manifest',
 ]);
 
 /** Phase 7 seed task ids, appended to older KV copies on read. */
@@ -272,18 +274,18 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const parsed = sanitizeTasks(data);
           if (parsed) {
             return renumberTasks(
-              activatePhase4(dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed)))),
+              activatePhase5(dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed)))),
             );
           }
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            if ((record.version === 21 || record.version === 20)) {
-              return renumberTasks(activatePhase4(parsed));
+            if ((record.version === 22 || record.version === 21 || record.version === 20)) {
+              return renumberTasks(activatePhase5(parsed));
             }
             if (record.version === 18 || record.version === 19) {
-              return renumberTasks(activatePhase4(parsed));
+              return renumberTasks(activatePhase5(parsed));
             }
             const migrated =
               record.version === 16 || record.version === 15
@@ -295,7 +297,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
                     : record.version === 10 || record.version === 11
                       ? appendNewTasks(replaceTasks1And7(parsed))
                       : migrateToPhase7(parsed);
-            return renumberTasks(activatePhase4(dropObsoleteTasks(activateChatGpt10(migrated))));
+            return renumberTasks(activatePhase5(dropObsoleteTasks(activateChatGpt10(migrated))));
           }
         }
       }
@@ -303,9 +305,9 @@ export async function getTasks(): Promise<ResearchTask[]> {
       // fall through to the seed
     }
   }
-  // Seed fallback (no KV copy / reset): the ten seed tasks,
-  // displayed as 1.0-10.0.
-  return activatePhase4([]);
+  // Seed fallback (no KV copy / reset): the twelve seed tasks,
+  // displayed as 1.0-12.0.
+  return activatePhase5([]);
 }
 
 /** Drop old/completed tasks, keep unfinished Tasks 3 and 7 exactly
@@ -388,13 +390,13 @@ function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
 }
 
 
-/** Project Phase 4 projection. Existing Phase 4 records (if any) keep
+/** Project Phase 5 projection. Existing Phase 4 records (if any) keep
  * their status/reviewed/assignee fields; previous phases are archived
  * on saveTasks and are not exposed in the active task list. */
-function activatePhase4(tasks: ResearchTask[]): ResearchTask[] {
+function activatePhase5(tasks: ResearchTask[]): ResearchTask[] {
   const existing = new Map(
     tasks
-      .filter((task) => PHASE4_TASK_IDS.has(task.id))
+      .filter((task) => PHASE5_TASK_IDS.has(task.id))
       .map((task) => [task.id, task]),
   );
   return researchTasks.map((seed) =>
@@ -403,7 +405,7 @@ function activatePhase4(tasks: ResearchTask[]): ResearchTask[] {
 }
 
 /** Legacy helper used while normalizing pre-Phase-2 KV copies.
- * Phase 4 projection is applied immediately afterwards. */
+ * Phase 5 projection is applied immediately afterwards. */
 function activateChatGpt10(tasks: ResearchTask[]): ResearchTask[] {
   const have = new Set(tasks.map((t) => t.id));
   const added = researchTasks
@@ -428,7 +430,7 @@ function dropObsoleteTasks(tasks: ResearchTask[]): ResearchTask[] {
   return tasks.filter((t) => !PHASE7_TASK_IDS.has(t.id));
 }
 
-/** Display the active ten Phase 4 tasks as 1.0-10.0 in seed order. */
+/** Display the active ten Phase 5 tasks as 1.0-10.0 in seed order. */
 function renumberTasks(tasks: ResearchTask[]): ResearchTask[] {
   const order = new Map(researchTasks.map((seed, i) => [seed.id, i]));
   return [...tasks]
@@ -451,26 +453,26 @@ function renumberTasks(tasks: ResearchTask[]): ResearchTask[] {
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
 
-  // Preserve every previous-series task in the KV archive. Only Phase 4
+  // Preserve every previous-series task in the KV archive. Only Phase 5
   // tasks are returned by getTasks() and shown on the public /tasks page.
   let archived: ResearchTask[] = [];
   try {
     const raw = (await kv(['GET', TASKS_KEY])) as string | null;
     if (raw) {
       const parsed = sanitizeTasks((JSON.parse(raw) as { tasks?: unknown }).tasks);
-      if (parsed) archived = parsed.filter((task) => !PHASE4_TASK_IDS.has(task.id));
+      if (parsed) archived = parsed.filter((task) => !PHASE5_TASK_IDS.has(task.id));
     }
   } catch {
     // A malformed or unavailable old copy must not block saving the new series.
   }
   const merged = [
     ...archived,
-    ...tasks.filter((task) => PHASE4_TASK_IDS.has(task.id)),
+    ...tasks.filter((task) => PHASE5_TASK_IDS.has(task.id)),
   ];
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 21, tasks: merged }),
+    JSON.stringify({ version: 22, tasks: merged }),
   ]);
 }
 
