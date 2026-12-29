@@ -246,6 +246,20 @@ const OLD_TASK_IDS = new Set([
   'proxy-preference-caller-hunt',
 ]);
 
+/** Current Phase 3 seed ids, displayed in /tasks after the explicit KV migration. */
+const PHASE3_TASK_IDS = new Set([
+  'bsdsocket-end-to-end-count-contract',
+  'bsdsocket-descriptor-transport-contract',
+  'bsdsocket-retail-command-path-proof',
+  'wc01-vtable-relocation-target-resolution',
+  'wc01-xpath-page-to-sink-reachability',
+  'wc01-serializer-runtime-binding-exposure',
+  'peer-wkc-host-registration-coverage',
+  'peer-wkc-callback-lifetime-synchronization',
+  'ipc-cmif-command-descriptor-matrix',
+  'firmware-236-package2-component-reproducibility',
+]);
+
 /** Phase 7 seed task ids, appended to older KV copies on read. */
 const PHASE2_TASK_IDS = new Set([
   'bsdsocket-message-count-validation',
@@ -292,11 +306,14 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            if (record.version === 18 || record.version === 19) {
-              const visible = parsed.filter((task) => PHASE2_TASK_IDS.has(task.id));
+            if (record.version === 20) {
+              const visible = parsed.filter((task) => PHASE3_TASK_IDS.has(task.id));
               return renumberTasks(
                 visible.length > 0 ? visible : researchTasks.map(ensurePromptOutput),
               );
+            }
+            if (record.version === 18 || record.version === 19) {
+              return renumberTasks(activatePhase3(parsed));
             }
             const migrated =
               record.version === 16 || record.version === 15
@@ -308,7 +325,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
                     : record.version === 10 || record.version === 11
                       ? appendNewTasks(replaceTasks1And7(parsed))
                       : migrateToPhase7(parsed);
-            return renumberTasks(dropObsoleteTasks(activateChatGpt10(migrated)));
+            return renumberTasks(activatePhase3(dropObsoleteTasks(activateChatGpt10(migrated))));
           }
         }
       }
@@ -318,7 +335,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
   }
   // Seed fallback (no KV copy / reset): the ten seed tasks,
   // displayed as 1.0-10.0.
-  return activateChatGpt10([]);
+  return activatePhase3([]);
 }
 
 /** Drop old/completed tasks, keep unfinished Tasks 3 and 7 exactly
@@ -401,6 +418,20 @@ function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
 }
 
 
+/** Project Phase 3 projection. Existing Phase 3 records (if any) keep
+ * their status/reviewed/assignee fields; previous phases are archived
+ * on saveTasks and are not exposed in the active task list. */
+function activatePhase3(tasks: ResearchTask[]): ResearchTask[] {
+  const existing = new Map(
+    tasks
+      .filter((task) => PHASE3_TASK_IDS.has(task.id))
+      .map((task) => [task.id, task]),
+  );
+  return researchTasks.map((seed) =>
+    ensurePromptOutput(existing.get(seed.id) ?? seed),
+  );
+}
+
 /** ChatGPT's ten evidence-driven tasks (seed in lib/tasks.ts),
  * activated 2026-12-28 WITHOUT resetting KV: existing tasks are
  * kept exactly as stored (status, reviewed flag, assignee;
@@ -471,19 +502,19 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
     const raw = (await kv(['GET', TASKS_KEY])) as string | null;
     if (raw) {
       const parsed = sanitizeTasks((JSON.parse(raw) as { tasks?: unknown }).tasks);
-      if (parsed) archived = parsed.filter((task) => !PHASE2_TASK_IDS.has(task.id));
+      if (parsed) archived = parsed.filter((task) => !PHASE3_TASK_IDS.has(task.id));
     }
   } catch {
     // A malformed or unavailable old copy must not block saving the new series.
   }
   const merged = [
     ...archived,
-    ...tasks.filter((task) => PHASE2_TASK_IDS.has(task.id)),
+    ...tasks.filter((task) => PHASE3_TASK_IDS.has(task.id)),
   ];
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 19, tasks: merged }),
+    JSON.stringify({ version: 20, tasks: merged }),
   ]);
 }
 
