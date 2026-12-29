@@ -264,7 +264,7 @@ const PHASE7_TASK_IDS = new Set([
 ]);
 
 /** Current tasks: KV copy when present, otherwise the seed. */
-export async function getTasks(): Promise<ResearchTask[]> {
+export async function getTasks(strict = false): Promise<ResearchTask[]> {
   if (kvConfigured) {
     try {
       const raw = (await kv(['GET', TASKS_KEY])) as string | null;
@@ -277,6 +277,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
               activatePhase5(dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed)))),
             );
           }
+          if (strict) throw new Error('task_store_invalid');
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
@@ -299,10 +300,13 @@ export async function getTasks(): Promise<ResearchTask[]> {
                       : migrateToPhase7(parsed);
             return renumberTasks(activatePhase5(dropObsoleteTasks(activateChatGpt10(migrated))));
           }
+          if (strict) throw new Error('task_store_invalid');
         }
+        if (strict) throw new Error('task_store_invalid');
       }
-    } catch {
-      // fall through to the seed
+    } catch (error) {
+      if (strict) throw error;
+      // fall through to the seed for the public UI only
     }
   }
   // Seed fallback (no KV copy / reset): the twelve seed tasks,
@@ -462,14 +466,19 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   // Preserve every previous-series task in the KV archive. Only Phase 5
   // tasks are returned by getTasks() and shown on the public /tasks page.
   let archived: ResearchTask[] = [];
-  try {
-    const raw = (await kv(['GET', TASKS_KEY])) as string | null;
-    if (raw) {
-      const parsed = sanitizeTasks((JSON.parse(raw) as { tasks?: unknown }).tasks);
-      if (parsed) archived = parsed.filter((task) => !PHASE5_TASK_IDS.has(task.id) && !task.id.startsWith('mcp-'));
-    }
-  } catch {
-    // A malformed or unavailable old copy must not block saving the new series.
+  const raw = (await kv(['GET', TASKS_KEY])) as string | null;
+  if (raw) {
+    const stored: unknown = JSON.parse(raw);
+    const storedTasks = Array.isArray(stored)
+      ? stored
+      : stored && typeof stored === 'object'
+        ? (stored as Record<string, unknown>).tasks
+        : null;
+    const parsed = sanitizeTasks(storedTasks);
+    if (!parsed) throw new Error('task_store_invalid');
+    archived = parsed.filter(
+      (task) => !PHASE5_TASK_IDS.has(task.id) && !task.id.startsWith('mcp-'),
+    );
   }
   const merged = [
     ...archived,
