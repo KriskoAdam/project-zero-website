@@ -19,7 +19,7 @@ import {
  *
  * Storage format version 22 contains the twelve Phase 5 tasks plus
  * archived prior task records. Phase 4 version 21 copies are
- * projected to the Phase 5 seed on read. On save, every non-Phase-4
+ * projected to the Phase 5 seed on read. On save, every non-Phase-5
  * task record is retained in the KV task archive and only the
  * Phase 5 tasks are kept in the active set. Report files are never
  * deleted. Claims (pz:task-claims) and submissions
@@ -219,21 +219,6 @@ const OLD_TASK_IDS = new Set([
   'proxy-preference-caller-hunt',
 ]);
 
-/** Current Phase 4 seed ids, displayed in /tasks after the explicit KV migration. */
-const PHASE4_TASK_IDS = new Set([
-  'bsdsocket-0x1e-message-payload-boundary',
-  'bsdsocket-zero-length-rejection-observability',
-  'wc01-xpath-target-identity-cross-check',
-  'wc01-serializer-exposure-negative-controls',
-  'peer-wkc-registration-coverage-gaps',
-  'peer-wkc-teardown-race-test-design',
-  'ipc-cmif-matrix-provenance-audit',
-  'ipc-nifm-fsp-descriptor-consistency',
-  'firmware-2360-component-hash-registry',
-  'phase3-evidence-index-unknown-backlog', 'certificate-blocklist-abi-null-serial', 'glue-off-by-one',
-]);
-
-
 /** Current Phase 5 seed ids, displayed in /tasks after the explicit KV migration. */
 const PHASE5_TASK_IDS = new Set([
   'bsdsocket-0x1e-preallocation-reachability',
@@ -320,8 +305,8 @@ export async function getTasks(): Promise<ResearchTask[]> {
       // fall through to the seed
     }
   }
-  // Seed fallback (no KV copy / reset): the ten seed tasks,
-  // displayed as 1.0-10.0.
+  // Seed fallback (no KV copy / reset): the twelve seed tasks,
+  // displayed as 1.0-12.0.
   return activatePhase5([]);
 }
 
@@ -468,7 +453,7 @@ function renumberTasks(tasks: ResearchTask[]): ResearchTask[] {
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
 
-  // Preserve every previous-series task in the KV archive. Only Phase 4
+  // Preserve every previous-series task in the KV archive. Only Phase 5
   // tasks are returned by getTasks() and shown on the public /tasks page.
   let archived: ResearchTask[] = [];
   try {
