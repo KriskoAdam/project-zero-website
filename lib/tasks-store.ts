@@ -466,7 +466,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
     const raw = (await kv(['GET', TASKS_KEY])) as string | null;
     if (raw) {
       const parsed = sanitizeTasks((JSON.parse(raw) as { tasks?: unknown }).tasks);
-      if (parsed) archived = parsed.filter((task) => !PHASE5_TASK_IDS.has(task.id));
+      if (parsed) archived = parsed.filter((task) => !PHASE5_TASK_IDS.has(task.id) && !task.id.startsWith('mcp-'));
     }
   } catch {
     // A malformed or unavailable old copy must not block saving the new series.
