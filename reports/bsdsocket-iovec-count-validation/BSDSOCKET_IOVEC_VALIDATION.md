@@ -66,6 +66,11 @@ All addresses in this report are **module-relative virtual addresses (VAs) of th
 
 No other address convention is mixed into this report.
 
+
+## Correction (review, 2026-12-29)
+
+BSDSOCKET_MESSAGE_COUNT_AUDIT.md — AVAILABLE in the project GitHub repository at reports/bsdsocket-message-count-validation/BSDSOCKET_MESSAGE_COUNT_AUDIT.md. It was not present in the local task workspace, but it is available in the repository and must not be described as absent from the project. Self-review item 1 is corrected to distinguish local-workspace absence from GitHub availability. Verdict CHECK_GAP_CONFIRMED remains qualified as parser-layer only.
+
 ### 1.5 Verification labels
 
 - **VERIFIED:** Directly read from the cited bytes/instructions of the hashed `main` NSO, or from the recorded hash/path.
