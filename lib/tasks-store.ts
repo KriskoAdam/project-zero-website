@@ -11,13 +11,13 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the Phase 4 seed (ten tasks numbered 1.0-10.0).
+ * lib/tasks.ts is the Phase 4 seed (twelve tasks numbered 1.0-12.0).
  * The admin panel (/admin) edits a copy stored in KV under
  * pz:tasks-data; /tasks reads that copy when present. A KV copy
  * therefore overrides seed changes until the explicit Phase 4
  * migration is performed.
  *
- * Storage format version 21 contains the ten Phase 4 tasks plus
+ * Storage format version 21 contains the twelve Phase 4 tasks plus
  * archived prior task records. Phase 3 version 20 copies are
  * projected to the Phase 4 seed on read. On save, every non-Phase-4
  * task record is retained in the KV task archive and only the
@@ -230,7 +230,7 @@ const PHASE4_TASK_IDS = new Set([
   'ipc-cmif-matrix-provenance-audit',
   'ipc-nifm-fsp-descriptor-consistency',
   'firmware-2360-component-hash-registry',
-  'phase3-evidence-index-unknown-backlog',
+  'phase3-evidence-index-unknown-backlog', 'certificate-blocklist-abi-null-serial', 'glue-off-by-one',
 ]);
 
 /** Phase 7 seed task ids, appended to older KV copies on read. */
