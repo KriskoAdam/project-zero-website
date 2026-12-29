@@ -48,7 +48,7 @@ test('add validates namespaced IDs and rejects duplicates', async () => {
   assert.ok(core.includes('/^mcp-'));
   assert.match(core, /duplicate_id/);
   assert.match(core, /invalid_title_or_description/);
-  assert.match(service, /sanitizeTasks\\(\\[result\\.task\\]\\)/);
+  assert.ok(service.includes('sanitizeTasks([result.task])'));
 });
 
 test('bearer token comparison accepts only an exact token', () => {
