@@ -270,3 +270,12 @@ Self-review complete: all requirements DONE or correctly scoped with INFERRED/UN
 
 
 ---
+
+
+## Correction (review, 2026-12-29)
+
+This correction supersedes contrary statements above. ARTIFACT_IDENTITY_FILESYSTEM_GAP.md is available in the project repository at reports/artifact-identity-and-filesystem-gap/ARTIFACT_IDENTITY_FILESYSTEM_GAP.md. It was not found in the local task workspace, but it must not be described as absent from the project; statements above claiming its absence/UNKNOWN branch are superseded.
+
+The FS.kip1 and spl.kip1 components are not standalone NCAs. They are embedded KIP1 entries inside INI1 within Package2 (ProgramId 0100000000000819). Therefore absence of standalone NCAs with ProgramIds 0100000000000000 and 0100000000000028 does not establish absence of the FS and SPL server components from firmware. In tables 7.1/7.2, ABSENT for fsp-srv and csrng/spl should read NOT A STANDALONE NCA / EMBEDDED IN PACKAGE2-INI1. The correct acquisition path is extraction of the relevant KIP1 from Package2/INI1, not acquiring standalone FS/SPL NCAs. Local 23.6.0 extraction status remains as stated (hashes carried forward, not re-extracted).
+
+Self-review: R12 remains IN PROGRESS; the statement 'Self-review complete' above is superseded and withdrawn. Verdict PARTIAL remains.
