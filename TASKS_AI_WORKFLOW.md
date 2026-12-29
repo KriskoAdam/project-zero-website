@@ -15,3 +15,7 @@
 - English only on task cards.
 - Every task has a Copy AI prompt button; prompts must forbid secrets and require evidence.
 - If a build fails, read the first TypeScript error in the Cloudflare build log and fix only that.
+## GitHub-hosted database / GitHub-only website
+- `data/tasks.json` in this repo is the GitHub-hosted tasks database mirror (version 23, 8 tasks). AI can edit it in one commit; history is the audit log.
+- GitHub Pages can host only a static export. The current Next.js site uses server API routes for admin, claims and uploads, so moving only to GitHub means: static export, tasks read from `data/tasks.json` at build time, adding tasks by commit/PR, and claims/uploads moved to GitHub Issues or dropped.
+- Until that static rewrite is done and verified, Cloudflare stays the live host; do not delete Cloudflare/Vercel yet.
