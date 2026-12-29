@@ -1,5 +1,5 @@
 declare namespace JSX {
   interface IntrinsicElements {
-    'model-viewer': any;
+    'model-viewer': Record<string, unknown>;
   }
 }

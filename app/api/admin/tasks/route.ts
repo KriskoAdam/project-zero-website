@@ -6,6 +6,7 @@ import {
   verifySessionToken,
 } from '@/lib/admin-auth';
 import { kvConfigured } from '@/lib/kv';
+import { withTaskStoreLock } from '@/lib/task-store-lock';
 import {
   getClaims,
   getSubmissions,
@@ -61,7 +62,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: 'invalid_tasks' }, { status: 400 });
   }
   try {
-    await saveTasks(tasks);
+    await withTaskStoreLock(() => saveTasks(tasks));
   } catch {
     return NextResponse.json({ error: 'save_failed' }, { status: 502 });
   }
@@ -82,8 +83,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 });
   }
   try {
-    if (body.action === 'reset-claim') await resetClaim(taskId);
-    else await resetSubmission(taskId);
+    await withTaskStoreLock(async () => {
+      if (body.action === 'reset-claim') await resetClaim(taskId);
+      else await resetSubmission(taskId);
+    });
   } catch {
     return NextResponse.json({ error: 'reset_failed' }, { status: 502 });
   }
@@ -98,7 +101,7 @@ export async function POST(request: Request) {
 export async function DELETE() {
   if (!(await authorized())) return denied();
   try {
-    await resetTasks();
+    await withTaskStoreLock(() => resetTasks());
   } catch {
     return NextResponse.json({ error: 'reset_failed' }, { status: 502 });
   }

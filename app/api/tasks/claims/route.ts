@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { kv, kvConfigured, kvHash } from '@/lib/kv';
+import { withTaskStoreLock } from '@/lib/task-store-lock';
 
 /**
  * Shared task-claim storage.
@@ -42,17 +43,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'bad request' }, { status: 400 });
   }
   try {
-    const current = (await kv(['HGET', KEY, taskId])) as string | null;
-    if (body.action === 'claim') {
-      if (!current) await kv(['HSET', KEY, taskId, name]);
-    } else if (current === name || (!current && body.assignee === name)) {
-      // '' = released, overrides any assignee seeded in lib/tasks.ts/admin.
-      // Uploaded report files are not touched.
-      await kv(['HSET', KEY, taskId, '']);
-    }
-    const assignee = (await kv(['HGET', KEY, taskId])) as string | null;
+    const assignee = await withTaskStoreLock(async () => {
+      const current = (await kv(['HGET', KEY, taskId])) as string | null;
+      if (body.action === 'claim') {
+        if (!current) await kv(['HSET', KEY, taskId, name]);
+      } else if (current === name || (!current && body.assignee === name)) {
+        // '' = released, overrides any assignee seeded in lib/tasks.ts/admin.
+        await kv(['HSET', KEY, taskId, '']);
+      }
+      return (await kv(['HGET', KEY, taskId])) as string | null;
+    });
     return NextResponse.json({ shared: true, assignee: assignee || null });
   } catch {
-    return NextResponse.json({ shared: false, assignee: null }, { status: 502 });
+    return NextResponse.json({ shared: false, assignee: null }, { status: 503 });
   }
 }
