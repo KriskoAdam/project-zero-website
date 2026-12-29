@@ -1,0 +1,344 @@
+{
+  "23.0.0": {
+    "artifact": "C:\\Users\\ianbo\\Desktop\\switch 1 codex\\switch\\switch\\analysis\\nro_unpacked\\23.0.0\\nro\\netfront\\core_3\\Default\\cfi_nncfi\\webkit_wkc.nro",
+    "size": 34672640,
+    "sha256": "dc479958895617558fc27893af5498d01719f68f9eda4c0693b3feb25792db9a",
+    "text_end_nro_va": "0x1aa2000",
+    "dynamic_file_offset": "0x20e9060",
+    "dt_relr_nro_va": "0x1ab54e8",
+    "dt_relrsz": "0x76a8",
+    "dt_relrent": 8,
+    "relr_entries": 3797,
+    "decoded_relative_relocations": 188822,
+    "load_bias": "0 (analysis convention)",
+    "relocation_type": "R_AARCH64_RELATIVE (DT_RELR packed form)",
+    "vtable_count": 5347,
+    "vtable_slot20_count": 2630,
+    "unique_slot20_targets": 123,
+    "xpath_candidate_ldr_sites": [
+      {
+        "nro_va": 27010720,
+        "insn": "ldr x20, [x8, #0xa0]",
+        "word": 4181741844
+      },
+      {
+        "nro_va": 27059532,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27060028,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27063544,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27063596,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27065032,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27065124,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27082544,
+        "insn": "ldr x0, [sp, #0xa0]",
+        "word": 4181742560
+      },
+      {
+        "nro_va": 27118580,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27118604,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27118712,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27118744,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27119176,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27122768,
+        "insn": "ldr x27, [sp, #0xa0]",
+        "word": 4181742587
+      },
+      {
+        "nro_va": 27172308,
+        "insn": "ldr x0, [x0, #0xa0]",
+        "word": 4181741568
+      }
+    ],
+    "sample_slot20": [
+      {
+        "vtable_base_nro_va": "0x1f38ff0",
+        "vptr_nro_va": "0x1f39000",
+        "slots": 151,
+        "target_nro_va": "0x4e759c"
+      },
+      {
+        "vtable_base_nro_va": "0x1f39608",
+        "vptr_nro_va": "0x1f39618",
+        "slots": 26,
+        "target_nro_va": "0x68e6c"
+      },
+      {
+        "vtable_base_nro_va": "0x1f396e8",
+        "vptr_nro_va": "0x1f396f8",
+        "slots": 26,
+        "target_nro_va": "0x68e6c"
+      }
+    ]
+  },
+  "23.5.0": {
+    "artifact": "C:\\Users\\ianbo\\Desktop\\switch 1 codex\\switch\\switch\\analysis\\nro_unpacked\\23.5.0\\nro\\netfront\\core_3\\Default\\cfi_nncfi\\webkit_wkc.nro",
+    "size": 34684928,
+    "sha256": "fb7d856a36a3958ed11b6d64995922895490df34c9da7254a4ddd1e586b13892",
+    "text_end_nro_va": "0x1aa4000",
+    "dynamic_file_offset": "0x20ec6b8",
+    "dt_relr_nro_va": "0x1ab7620",
+    "dt_relrsz": "0x7680",
+    "dt_relrent": 8,
+    "relr_entries": 3792,
+    "decoded_relative_relocations": 188734,
+    "load_bias": "0 (analysis convention)",
+    "relocation_type": "R_AARCH64_RELATIVE (DT_RELR packed form)",
+    "vtable_count": 5343,
+    "vtable_slot20_count": 2630,
+    "unique_slot20_targets": 123,
+    "xpath_candidate_ldr_sites": [
+      {
+        "nro_va": 27014832,
+        "insn": "ldr x20, [x8, #0xa0]",
+        "word": 4181741844
+      },
+      {
+        "nro_va": 27063644,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27064140,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27067928,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27067980,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27069496,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27069588,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27088104,
+        "insn": "ldr x0, [sp, #0xa0]",
+        "word": 4181742560
+      },
+      {
+        "nro_va": 27124420,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27124444,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27124552,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27124584,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27125016,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27128576,
+        "insn": "ldr x27, [sp, #0xa0]",
+        "word": 4181742587
+      },
+      {
+        "nro_va": 27178116,
+        "insn": "ldr x0, [x0, #0xa0]",
+        "word": 4181741568
+      }
+    ],
+    "sample_slot20": [
+      {
+        "vtable_base_nro_va": "0x1f3cff0",
+        "vptr_nro_va": "0x1f3d000",
+        "slots": 151,
+        "target_nro_va": "0x4e7934"
+      },
+      {
+        "vtable_base_nro_va": "0x1f3d608",
+        "vptr_nro_va": "0x1f3d618",
+        "slots": 26,
+        "target_nro_va": "0x68e9c"
+      },
+      {
+        "vtable_base_nro_va": "0x1f3d6e8",
+        "vptr_nro_va": "0x1f3d6f8",
+        "slots": 26,
+        "target_nro_va": "0x68e9c"
+      }
+    ]
+  },
+  "23.6.0": {
+    "artifact": "C:\\Users\\ianbo\\Documents\\Codex\\2026-12-29\\role-you-are-a-security-researcher\\work\\webkit_23.6.0_core3.nro",
+    "size": 34689024,
+    "sha256": "40cd225a745a5c05d1e36520d8d25aa367362c944dc6efae8fc84088d39a40f3",
+    "text_end_nro_va": "0x1aa5000",
+    "dynamic_file_offset": "0x20ed6b8",
+    "dt_relr_nro_va": "0x1ab8620",
+    "dt_relrsz": "0x7680",
+    "dt_relrent": 8,
+    "relr_entries": 3792,
+    "decoded_relative_relocations": 188740,
+    "load_bias": "0 (analysis convention)",
+    "relocation_type": "R_AARCH64_RELATIVE (DT_RELR packed form)",
+    "vtable_count": 5343,
+    "vtable_slot20_count": 2630,
+    "unique_slot20_targets": 123,
+    "xpath_candidate_ldr_sites": [
+      {
+        "nro_va": 27020160,
+        "insn": "ldr x20, [x8, #0xa0]",
+        "word": 4181741844
+      },
+      {
+        "nro_va": 27068972,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27069468,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27073256,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27073308,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27074824,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27074916,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27093432,
+        "insn": "ldr x0, [sp, #0xa0]",
+        "word": 4181742560
+      },
+      {
+        "nro_va": 27129748,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27129772,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27129880,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27129912,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27130344,
+        "insn": "ldr x8, [x8, #0xa0]",
+        "word": 4181741832
+      },
+      {
+        "nro_va": 27133904,
+        "insn": "ldr x27, [sp, #0xa0]",
+        "word": 4181742587
+      },
+      {
+        "nro_va": 27183444,
+        "insn": "ldr x0, [x0, #0xa0]",
+        "word": 4181741568
+      }
+    ],
+    "sample_slot20": [
+      {
+        "vtable_base_nro_va": "0x1f3dff0",
+        "vptr_nro_va": "0x1f3e000",
+        "slots": 151,
+        "target_nro_va": "0x4e87a4"
+      },
+      {
+        "vtable_base_nro_va": "0x1f3e608",
+        "vptr_nro_va": "0x1f3e618",
+        "slots": 26,
+        "target_nro_va": "0x68e9c"
+      },
+      {
+        "vtable_base_nro_va": "0x1f3e6e8",
+        "vptr_nro_va": "0x1f3e6f8",
+        "slots": 26,
+        "target_nro_va": "0x68e9c"
+      }
+    ]
+  }
+}
