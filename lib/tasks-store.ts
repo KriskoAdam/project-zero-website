@@ -222,15 +222,15 @@ const OLD_TASK_IDS = new Set([
 /** Current Phase 4 seed ids, displayed in /tasks after the explicit KV migration. */
 const PHASE4_TASK_IDS = new Set([
   'bsdsocket-0x1e-message-payload-boundary',
-  'bsdsocket-descriptor-transport-contract',
-  'wc01-xpath-target-identity-cross-check-proof',
-  'wc01-vtable-relocation-target-resolution',
+  'bsdsocket-zero-length-rejection-observability',
+  'wc01-xpath-target-identity-cross-check',
+  'wc01-serializer-exposure-negative-controls',
   'peer-wkc-registration-coverage-gaps',
-  'peer-wkc-teardown-race-test-design-exposure',
-  'peer-wkc-host-registration-coverage',
-  'peer-wkc-callback-lifetime-synchronization',
+  'peer-wkc-teardown-race-test-design',
+  'ipc-cmif-matrix-provenance-audit',
+  'ipc-nifm-fsp-descriptor-consistency',
   'firmware-2360-component-hash-registry',
-  'firmware-236-package2-component-reproducibility',
+  'phase3-evidence-index-unknown-backlog',
 ]);
 
 /** Phase 7 seed task ids, appended to older KV copies on read. */
@@ -272,7 +272,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const parsed = sanitizeTasks(data);
           if (parsed) {
             return renumberTasks(
-              activatePHASE4(dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed)))),
+              activatePhase4(dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed)))),
             );
           }
         } else if (data && typeof data === 'object') {
@@ -280,10 +280,10 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
             if ((record.version === 21 || record.version === 20)) {
-              return renumberTasks(activatePHASE4(parsed));
+              return renumberTasks(activatePhase4(parsed));
             }
             if (record.version === 18 || record.version === 19) {
-              return renumberTasks(activatePHASE4(parsed));
+              return renumberTasks(activatePhase4(parsed));
             }
             const migrated =
               record.version === 16 || record.version === 15
@@ -295,7 +295,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
                     : record.version === 10 || record.version === 11
                       ? appendNewTasks(replaceTasks1And7(parsed))
                       : migrateToPhase7(parsed);
-            return renumberTasks(activatePHASE4(dropObsoleteTasks(activateChatGpt10(migrated))));
+            return renumberTasks(activatePhase4(dropObsoleteTasks(activateChatGpt10(migrated))));
           }
         }
       }
@@ -305,7 +305,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
   }
   // Seed fallback (no KV copy / reset): the ten seed tasks,
   // displayed as 1.0-10.0.
-  return activatePHASE4([]);
+  return activatePhase4([]);
 }
 
 /** Drop old/completed tasks, keep unfinished Tasks 3 and 7 exactly
@@ -391,7 +391,7 @@ function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
 /** Project Phase 4 projection. Existing Phase 4 records (if any) keep
  * their status/reviewed/assignee fields; previous phases are archived
  * on saveTasks and are not exposed in the active task list. */
-function activatePHASE4(tasks: ResearchTask[]): ResearchTask[] {
+function activatePhase4(tasks: ResearchTask[]): ResearchTask[] {
   const existing = new Map(
     tasks
       .filter((task) => PHASE4_TASK_IDS.has(task.id))
