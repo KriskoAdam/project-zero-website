@@ -11,47 +11,20 @@ import {
 /**
  * Shared, editable task data.
  *
- * lib/tasks.ts is the seed (tasks 1.0-7.0 only;
- * on 2026-12-28 tasks 8.0-14.0 were deleted, including
- * claimed Task 10.0, by Adam's decision. Task 1.0 was replaced with a new bsdsocket task
- * for Valtranx and Task 7.0 was replaced with an fsp-srv
-audit (WC-01 only in Discord #tests-and-results); other
- * tasks unchanged). The admin panel (/admin)
- * edits a copy stored in KV under pz:tasks-data; /tasks reads
- * that copy, so changes apply immediately in all languages
- * without a redeploy. When KV has no copy (or KV is not
- * connected), the seed from lib/tasks.ts is used. Resetting in
- * the admin panel deletes the KV copy.
+ * lib/tasks.ts is the Phase 3 seed (ten tasks numbered 1.0-10.0).
+ * The admin panel (/admin) edits a copy stored in KV under
+ * pz:tasks-data; /tasks reads that copy when present. A KV copy
+ * therefore overrides seed changes until the explicit Phase 3
+ * migration is performed.
  *
- * Storage format: current saves wrap the list as
- * { version: 18, tasks: [...] }. Version 18 is exactly the ten
- * evidence-driven tasks displayed as 1.0-10.0: on read, any copy
- * older than 18 is migrated by dropping only the seven obsolete
- * tasks (PHASE7_TASK_IDS), adding any of the ten new
- * seed tasks that are missing, and renumbering the ten by seed
- * order to 1.0-10.0. Task IDs are unchanged. Existing
- * copies of the ten are kept exactly as stored (status,
- * reviewed flag, assignee); claims and submissions are separate
- * hashes and are never touched, and old reports stay on GitHub.
- * A version-13 or 14 copy is
- * migrated on read by deleting tasks 8.0-14.0.
- * A version-12 copy is migrated the same way;
- * every existing task is kept exactly as stored. A
- * version-10 or version-11
- * copy is migrated on read by replacing Task 1.0 with the new
- * bsdsocket seed task for Valtranx and Task 7.0
- * (wc01-shutdown-open-console) with the new fsp-srv seed
- * task; every other task is kept exactly as stored in KV,
- * including its status and reviewed flag.
- * Older copies (legacy bare array or version <= 9) use the
- * Phase 7 migration below. Claims and submissions are
- * untouched; the new task id has no claim, so it starts Free.
- * The next admin save persists the migrated list in the
- * version-18 format, after which deletions are respected
- * exactly as saved (no seed tasks are re-added).
- *
- * Claims (pz:task-claims) and submissions (pz:task-submissions)
- * are separate hashes and are never touched by task edits.
+ * Storage format version 20 contains the ten Phase 3 tasks plus
+ * archived prior task records. Phase 2 version 18/19 copies are
+ * projected to the Phase 3 seed on read. On save, every non-Phase-3
+ * task record is retained in the KV task archive and only the
+ * Phase 3 tasks are kept in the active set. Report files are never
+ * deleted. Claims (pz:task-claims) and submissions
+ * (pz:task-submissions) are separate hashes and are not changed
+ * by this migration.
  */
 
 const TASKS_KEY = 'pz:tasks-data';
@@ -246,6 +219,20 @@ const OLD_TASK_IDS = new Set([
   'proxy-preference-caller-hunt',
 ]);
 
+/** Current Phase 3 seed ids, displayed in /tasks after the explicit KV migration. */
+const PHASE3_TASK_IDS = new Set([
+  'bsdsocket-end-to-end-count-contract',
+  'bsdsocket-descriptor-transport-contract',
+  'bsdsocket-retail-command-path-proof',
+  'wc01-vtable-relocation-target-resolution',
+  'wc01-xpath-page-to-sink-reachability',
+  'wc01-serializer-runtime-binding-exposure',
+  'peer-wkc-host-registration-coverage',
+  'peer-wkc-callback-lifetime-synchronization',
+  'ipc-cmif-command-descriptor-matrix',
+  'firmware-236-package2-component-reproducibility',
+]);
+
 /** Phase 7 seed task ids, appended to older KV copies on read. */
 const PHASE2_TASK_IDS = new Set([
   'bsdsocket-message-count-validation',
@@ -285,18 +272,21 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const parsed = sanitizeTasks(data);
           if (parsed) {
             return renumberTasks(
-              dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed))),
+              activatePhase3(dropObsoleteTasks(activateChatGpt10(migrateToPhase7(parsed)))),
             );
           }
         } else if (data && typeof data === 'object') {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            if (record.version === 18 || record.version === 19) {
-              const visible = parsed.filter((task) => PHASE2_TASK_IDS.has(task.id));
+            if (record.version === 20) {
+              const visible = parsed.filter((task) => PHASE3_TASK_IDS.has(task.id));
               return renumberTasks(
                 visible.length > 0 ? visible : researchTasks.map(ensurePromptOutput),
               );
+            }
+            if (record.version === 18 || record.version === 19) {
+              return renumberTasks(activatePhase3(parsed));
             }
             const migrated =
               record.version === 16 || record.version === 15
@@ -308,7 +298,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
                     : record.version === 10 || record.version === 11
                       ? appendNewTasks(replaceTasks1And7(parsed))
                       : migrateToPhase7(parsed);
-            return renumberTasks(dropObsoleteTasks(activateChatGpt10(migrated)));
+            return renumberTasks(activatePhase3(dropObsoleteTasks(activateChatGpt10(migrated))));
           }
         }
       }
@@ -318,7 +308,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
   }
   // Seed fallback (no KV copy / reset): the ten seed tasks,
   // displayed as 1.0-10.0.
-  return activateChatGpt10([]);
+  return activatePhase3([]);
 }
 
 /** Drop old/completed tasks, keep unfinished Tasks 3 and 7 exactly
@@ -401,12 +391,22 @@ function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
 }
 
 
-/** ChatGPT's ten evidence-driven tasks (seed in lib/tasks.ts),
- * activated 2026-12-28 WITHOUT resetting KV: existing tasks are
- * kept exactly as stored (status, reviewed flag, assignee;
- * claims/submissions are separate hashes and untouched, reports
- * stay on GitHub) and the ten new tasks are appended renumbered
- * 1.0-10.0 so nobody loses claimed or reviewed work. */
+/** Project Phase 3 projection. Existing Phase 3 records (if any) keep
+ * their status/reviewed/assignee fields; previous phases are archived
+ * on saveTasks and are not exposed in the active task list. */
+function activatePhase3(tasks: ResearchTask[]): ResearchTask[] {
+  const existing = new Map(
+    tasks
+      .filter((task) => PHASE3_TASK_IDS.has(task.id))
+      .map((task) => [task.id, task]),
+  );
+  return researchTasks.map((seed) =>
+    ensurePromptOutput(existing.get(seed.id) ?? seed),
+  );
+}
+
+/** Legacy helper used while normalizing pre-Phase-2 KV copies.
+ * Phase 3 projection is applied immediately afterwards. */
 function activateChatGpt10(tasks: ResearchTask[]): ResearchTask[] {
   const have = new Set(tasks.map((t) => t.id));
   const added = researchTasks
@@ -425,23 +425,13 @@ function activateChatGpt10(tasks: ResearchTask[]): ResearchTask[] {
   return [...tasks, ...added];
 }
 
-/** Production cleanup 2026-12-28 (KV v17/v18): remove only the seven
- * obsolete tasks. The ten evidence-driven tasks
- * are kept exactly as stored. Claims (pz:task-claims),
- * submissions (pz:task-submissions) and report files on GitHub
- * are separate and untouched, so old claims/reports remain
- * accessible even though their tasks are no longer listed. This
- * also removes the duplicate "bsdsocket: Three Handler Input
- * Audit" title (old task vs new Task 6.0). */
+/** Remove the legacy Phase 7 tasks from pre-Phase-2 KV copies.
+ * Their claims, submissions and report files are retained separately. */
 function dropObsoleteTasks(tasks: ResearchTask[]): ResearchTask[] {
   return tasks.filter((t) => !PHASE7_TASK_IDS.has(t.id));
 }
 
-/** Display renumbering 2026-12-28 (KV v18): the ten tasks are
- * shown as 1.0-10.0 in seed order. Only the display number (and
- * the AI TASK number inside the prompt) changes; task IDs,
- * status, reviewed flag, assignee, claims, submissions and
- * reports are all preserved exactly. */
+/** Display the active ten Phase 3 tasks as 1.0-10.0 in seed order. */
 function renumberTasks(tasks: ResearchTask[]): ResearchTask[] {
   const order = new Map(researchTasks.map((seed, i) => [seed.id, i]));
   return [...tasks]
@@ -464,26 +454,26 @@ function renumberTasks(tasks: ResearchTask[]): ResearchTask[] {
 export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
 
-  // Preserve every previous-series task in the KV archive. Only Phase 2
+  // Preserve every previous-series task in the KV archive. Only Phase 3
   // tasks are returned by getTasks() and shown on the public /tasks page.
   let archived: ResearchTask[] = [];
   try {
     const raw = (await kv(['GET', TASKS_KEY])) as string | null;
     if (raw) {
       const parsed = sanitizeTasks((JSON.parse(raw) as { tasks?: unknown }).tasks);
-      if (parsed) archived = parsed.filter((task) => !PHASE2_TASK_IDS.has(task.id));
+      if (parsed) archived = parsed.filter((task) => !PHASE3_TASK_IDS.has(task.id));
     }
   } catch {
     // A malformed or unavailable old copy must not block saving the new series.
   }
   const merged = [
     ...archived,
-    ...tasks.filter((task) => PHASE2_TASK_IDS.has(task.id)),
+    ...tasks.filter((task) => PHASE3_TASK_IDS.has(task.id)),
   ];
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 19, tasks: merged }),
+    JSON.stringify({ version: 20, tasks: merged }),
   ]);
 }
 
