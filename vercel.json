@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "project-zero-research.vercel.app"
+        }
+      ],
+      "destination": "https://project-zero.adam-krisko.workers.dev/:path*",
+      "permanent": false
+    }
+  ]
+}
