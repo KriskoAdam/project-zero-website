@@ -355,3 +355,8 @@ Checklist against the original prompt:
 | 11 | Fix anything wrong/missing that can still be fixed; list anything not fixable openly | DONE | Fixed CMN display in `arm64.mjs`; missing input reports and untraced output bounds listed openly in Sections 0, 7, 9. |
 
 Self-review result: all prompt requirements addressed; remaining gaps are the absent named reports, untested runtime behavior, unanalyzed output/reply-buffer bounds, and unproven downstream handling of the separate entry-length overflow question. None of these gaps is hidden.
+
+
+## Correction (review, 2026-12-29)
+
+This correction supersedes contrary statements in Sections 0, 9 and 12 (including self-review items 1 and 11 and the self-review conclusion) and any earlier correction. Both named input reports are available in the project repository: BSDSOCKET_HANDLER_INPUT_AUDIT.md under reports/bsdsocket-handler-input-audit/ and BSDSOCKET_MESSAGE_COUNT_AUDIT.md at reports/bsdsocket-message-count-validation/BSDSOCKET_MESSAGE_COUNT_AUDIT.md. They were absent only from the local task workspace; they must not be described as absent from the project, and no UNKNOWN branch based on their supposed project absence applies. The verdict CHECK_GAP_CONFIRMED remains, qualified as a parser-layer gap only: the shared helper 0x68860 enforces the effective <=0x400 limit, and no memory-safety defect, crash or exploit is proven.
