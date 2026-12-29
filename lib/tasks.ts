@@ -1,15 +1,15 @@
-import type { Locale } from '@/lib/content';
+import { locales, type Locale } from '@/lib/content';
 
 export type TaskStatus = 'active' | 'in-progress' | 'review' | 'done';
+export type TaskPriority = 'high' | 'medium' | 'low';
 export type TaskIcon = 'network' | 'lock' | 'certificate' | 'layers' | 'ipc' | 'nfc' | 'i18n';
 export interface TaskText { description: string; checklist: string[]; }
 export interface ResearchTask {
   id: string; number: string; title: string; icon: TaskIcon; color: string;
-  priority: 'high' | 'medium' | 'low'; phase: number; tags: string[]; due: string;
+  priority: TaskPriority; phase: number; tags: string[]; due: string;
   status: TaskStatus; assignee: string | null; output: string; prompt: string;
-  text: Record<Locale, TaskText>;
+  reviewed?: boolean; text: Record<Locale, TaskText>;
 }
-const locales: Locale[] = ['en', 'sk', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'ru', 'pt', 'it', 'pl'];
 function taskText(description: string, checklist: string[]): Record<Locale, TaskText> {
   return Object.fromEntries(locales.map((l) => [l, { description, checklist }])) as Record<Locale, TaskText>;
 }
@@ -37,9 +37,10 @@ const ui = {
   clearFiles: 'Clear', submitReport: 'Submit report', uploading: 'Uploading...', thankYou: 'Thank you, your report was submitted.',
   uploadError: 'Upload failed. Please try again.', uploadNotConfigured: 'Uploads are not configured yet.',
   fileTooLarge: 'File is too large (max 25 MB).', badFileType: 'Unsupported file type.', submitted: 'Submitted', viewReport: 'View report',
-  status: { active: 'Active', 'in-progress': 'In progress', review: 'In review', done: 'Done' },
+  status: { active: 'Active', 'in-progress': 'In progress', review: 'In review', done: 'Done' } as Record<TaskStatus, string>,
   commonTitle: 'Common rules', common: ['Work only on your own devices.', 'Cite evidence for every claim.', 'Never include secrets or personal data.'],
   noteTitle: 'Note', note: 'Tasks are in English only. Use the AI prompt on each card to start.',
   metaTitle: 'Research tasks - PROJECT ZERO', metaDescription: 'Phase 5 research tasks for PROJECT ZERO.',
 };
-export const tasksUi = Object.fromEntries(locales.map((l) => [l, ui])) as Record<Locale, typeof ui>;
+export type TasksUi = typeof ui;
+export const tasksUi = Object.fromEntries(locales.map((l) => [l, ui])) as Record<Locale, TasksUi>;
