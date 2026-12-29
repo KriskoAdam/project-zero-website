@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/content';
 
-/** PROJECT ZERO Research Phase 2 task seed.
- * The public /tasks page displays only these ten new tasks (1.0-10.0).
+/** PROJECT ZERO Research Phase 3 task seed.
+ * The public /tasks page displays only these ten Phase 3 tasks (1.0-10.0).
  * Earlier task records, claims, submissions and report files are retained
  * in storage/repository history and are not deleted by this phase switch.
  */
@@ -58,305 +58,322 @@ PROJECT ZERO RESEARCH RULES:
 
 export const researchTasks: ResearchTask[] = [
   {
-    id: 'bsdsocket-message-count-validation',
+    id: 'bsdsocket-end-to-end-count-contract',
     number: '1.0',
     icon: 'network',
     color: '#ef4444',
     priority: 'high',
     status: 'active',
     assignee: null,
-    title: 'bsdsocket: Message Count Validation and Allocation',
-    output: 'BSDSOCKET_MESSAGE_COUNT_AUDIT.md',
-    prompt: `AI TASK 1.0 — BSDSOCKET MESSAGE COUNT VALIDATION
-Objective: independently resolve the message-count check gap reported for bsdsocket handlers 0x1d (RecvMMsg) and 0x1e (SendMMsg). This is a static audit, not an exploit-development task.
-Inputs:
-- BSDSOCKET_HANDLER_INPUT_AUDIT.md
-- Existing bsdsocket dispatch and disassembly reports
-- Exact matching 23.6.0 bsdsocket binary and address maps, if available
+    title: 'bsdsocket: End-to-End Message and Iovec Count Contract',
+    output: 'BSDSOCKET_END_TO_END_COUNT_CONTRACT.md',
+    prompt: `AI TASK 1.0 — BSDSOCKET END-TO-END MESSAGE AND IOVEC COUNT CONTRACT
+Objective: determine whether the parser-layer count gaps from Phase 2 are bounded by a separately proven caller or transport contract, without treating an absent check as an exploit.
+Inputs (exact repository paths):
+- reports/bsdsocket-message-count-validation/BSDSOCKET_MESSAGE_COUNT_AUDIT.md
+- reports/bsdsocket-iovec-count-validation/BSDSOCKET_IOVEC_VALIDATION.md
+- reports/bsdsocket-retail-service-reachability/BSDSOCKET_RETAIL_REACHABILITY.md
+- reports/bsdsocket-zero-length-descriptor-read/BSDSOCKET_ZERO_LENGTH_BUFFER_AUDIT.md
+- reports/ipc-dispatch-auth-boundaries/IPC_DISPATCH_AUTH_BOUNDARIES.md
 Tasks:
-1. Reconstruct the complete provenance of each client-controlled message count.
-2. Verify signedness, extension, arithmetic width, multiplication, overflow behavior and allocation size.
-3. Trace allocation failure handling and every subsequent use of the allocated object.
-4. Check whether an earlier protocol, descriptor or caller layer imposes a proven upper bound.
-5. Compare both handlers and identify any inconsistent validation.
-6. State the exact evidence needed to determine whether the gap has a security consequence.
-Required verdict: VALIDATED, CHECK_GAP_CONFIRMED, PARTIAL or UNKNOWN.
-Do not send malformed requests to a console or claim exploitability from a missing upper bound alone.
+1. Reconstruct the count values for commands 0x1d and 0x1e from the client-facing request through the final allocation and loop.
+2. Reconcile message count, iovec count, element width, allocation arithmetic, signedness and all narrowing/widening conversions.
+3. Identify every independently proven limit before the handler; distinguish protocol specification, client convention, service policy and an enforced server-side check.
+4. Verify whether the 0x400 guard applies to the relevant count, both commands, and all paths; do not generalize beyond its actual branch.
+5. Produce a path matrix for normal, error, zero-count and allocation-failure cases, marking unproven transitions UNKNOWN.
+6. State the smallest missing artifact or instruction trace needed to prove an effective upper bound.
+Required verdict: END_TO_END_BOUND_PROVEN, PARSER_GAP_ONLY, EFFECTIVE_BOUND_UNKNOWN or UNKNOWN.
+No malformed live requests, payload construction, exploit claims or destructive testing.
 ${common}
-OUTPUT FILE (REQUIRED): BSDSOCKET_MESSAGE_COUNT_AUDIT.md`,
-    text: taskText('Trace message-count provenance, arithmetic and allocation bounds in bsdsocket handlers 0x1d and 0x1e.', 'Sleduj pôvod počtu správ, aritmetiku a hranice alokácie v bsdsocket handleroch 0x1d a 0x1e.', ['Client count traced to allocation', 'Integer arithmetic and overflow checked', 'All post-allocation uses reviewed', 'Caller limits and missing evidence documented'], ['Klientsky počet sledovaný po alokáciu', 'Overená celočíselná aritmetika a overflow', 'Preverené všetky následné použitia', 'Zdokumentované limity volajúceho a chýbajúce dôkazy']),
+OUTPUT FILE (REQUIRED): BSDSOCKET_END_TO_END_COUNT_CONTRACT.md`,
+    text: taskText('Reconcile Phase 2 message/iovec count findings with all proven upstream limits.', 'Zosúlaď zistenia o počte správ a iovec s preukázanými limitmi na vyšších vrstvách.', ['Both commands traced end to end', 'Arithmetic and conversions reconciled', 'Enforced limits distinguished from conventions', 'Unknown edges and counter-evidence listed'], ['Oba príkazy sledované end-to-end', 'Zosúladená aritmetika a konverzie', 'Oddelené vynucované limity od konvencií', 'Vymenované neznáme hrany a protidôkazy']),
   },
   {
-    id: 'bsdsocket-iovec-count-validation',
+    id: 'bsdsocket-descriptor-transport-contract',
     number: '2.0',
     icon: 'network',
     color: '#ef4444',
     priority: 'high',
     status: 'active',
     assignee: null,
-    title: 'bsdsocket: Iovec Count and Bounds',
-    output: 'BSDSOCKET_IOVEC_VALIDATION.md',
-    prompt: `AI TASK 2.0 — BSDSOCKET IOVEC COUNT AND BOUNDS
-Objective: resolve the reported difference in iovec-count validation between handlers 0x1d and 0x1e.
-Inputs:
-- BSDSOCKET_HANDLER_INPUT_AUDIT.md
-- BSDSOCKET_MESSAGE_COUNT_AUDIT.md, if available
-- Exact matching 23.6.0 bsdsocket disassembly
+    title: 'bsdsocket: Descriptor Transport and Zero-Length Contract',
+    output: 'BSDSOCKET_DESCRIPTOR_TRANSPORT_CONTRACT.md',
+    prompt: `AI TASK 2.0 — BSDSOCKET DESCRIPTOR TRANSPORT AND ZERO-LENGTH CONTRACT
+Objective: independently establish the transport-level pointer/length contract relevant to the Phase 2 zero-length descriptor investigation.
+Inputs (exact repository paths):
+- reports/bsdsocket-zero-length-descriptor-read/BSDSOCKET_ZERO_LENGTH_BUFFER_AUDIT.md
+- reports/ipc-cmif-descriptor-boundary-audit/IPC_CMIF_DESCRIPTOR_BOUNDARY_AUDIT.md
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md
+- reports/ipc-client-callsite-survey/IPC_CLIENT_CALLSITE_SURVEY.md
+- reports/ipc-dispatch-auth-boundaries/IPC_DISPATCH_AUTH_BOUNDARIES.md
 Tasks:
-1. Identify every source and transformation of the iovec count in both handlers.
-2. Verify element size, multiplication width, allocation size and loop termination conditions.
-3. Compare explicit limits, including the reported 0x400 guard, without assuming it is the only possible bound.
-4. Trace all error paths and confirm whether partially initialized arrays can be consumed.
-5. Distinguish input-vector bounds from reply/output-buffer bounds.
-6. Determine whether another independently proven layer constrains the effective count.
-Required verdict: BOUNDS_PROVEN, CHECK_GAP_CONFIRMED, PARTIAL or UNKNOWN.
-Do not generate exploit payloads or perform malformed live requests.
+1. Identify the exact IPC transport and descriptor forms used by the selected bsdsocket commands.
+2. Trace descriptor address, declared size, direction, mapping and ownership from client construction to server handler.
+3. Verify zero-length behavior separately for each descriptor kind; do not transfer rules between HIPC, CMIF, mapped and copied buffers.
+4. Compare client-side descriptor construction with server-side decode and any kernel/IPC contract evidence actually present.
+5. Reconcile the Phase 2 first-read ordering with the proven transport contract and explain what pointer validity does and does not guarantee.
+6. Produce a command-by-command evidence table and identify missing build-matched client/server artifacts.
+Required verdict: ZERO_LENGTH_CONTRACT_PROVEN, TRANSPORT_RULE_ONLY, CONTRACT_UNKNOWN or UNKNOWN.
+No malformed IPC, console probing or assumptions imported from unrelated Horizon versions.
 ${common}
-OUTPUT FILE (REQUIRED): BSDSOCKET_IOVEC_VALIDATION.md`,
-    text: taskText('Compare iovec count validation, allocation arithmetic and loop bounds in the two message-vector handlers.', 'Porovnaj validáciu počtu iovec položiek, alokačnú aritmetiku a hranice cyklov v oboch handleroch.', ['Both handler paths reconstructed', 'Element and allocation arithmetic verified', 'Explicit and implicit limits compared', 'Error paths and remaining gaps recorded'], ['Zrekonštruované obe cesty handlerov', 'Overená veľkosť prvku a alokačná aritmetika', 'Porovnané explicitné a implicitné limity', 'Zaznamenané chybové cesty a medzery']),
+OUTPUT FILE (REQUIRED): BSDSOCKET_DESCRIPTOR_TRANSPORT_CONTRACT.md`,
+    text: taskText('Prove descriptor pointer/length semantics at the transport boundary for bsdsocket.', 'Preukáž význam ukazovateľa a dĺžky deskriptora na transportnej hranici bsdsocket.', ['Descriptor kinds identified exactly', 'Client and server paths compared', 'Zero-length behavior separated by transport', 'Pointer validity limits documented'], ['Presne určené typy deskriptorov', 'Porovnané cesty klienta a servera', 'Správanie nulovej dĺžky oddelené podľa transportu', 'Zdokumentované limity platnosti ukazovateľa']),
   },
   {
-    id: 'bsdsocket-zero-length-descriptor-read',
+    id: 'bsdsocket-retail-command-path-proof',
     number: '3.0',
-    icon: 'network',
-    color: '#f59e0b',
-    priority: 'high',
-    status: 'active',
-    assignee: null,
-    title: 'bsdsocket: Zero-Length Descriptor Read',
-    output: 'BSDSOCKET_ZERO_LENGTH_BUFFER_AUDIT.md',
-    prompt: `AI TASK 3.0 — BSDSOCKET ZERO-LENGTH DESCRIPTOR READ
-Objective: resolve the reported first-byte read that appears before a declared-length check in handlers 0x1d and 0x1e.
-Inputs:
-- BSDSOCKET_HANDLER_INPUT_AUDIT.md
-- Exact matching 23.6.0 bsdsocket binary
-- Existing IPC descriptor-layout and CMIF reports
-Tasks:
-1. Trace the pointer and declared length from the IPC request descriptor into each handler.
-2. Establish descriptor ownership, mapping guarantees and pointer validity rules from local evidence.
-3. Verify instruction order for the first-byte read and subsequent length checks.
-4. Determine whether zero-length descriptors can legally carry null or non-null pointers under the actual transport contract.
-5. Separate a logically invalid zero-length read from a memory-safety violation; identify the precise conditions for either.
-6. State whether those conditions are reachable through a retail client path or remain UNKNOWN.
-Required verdict: SAFE_BY_CONTRACT, CHECK_GAP_CONFIRMED, PARTIAL or UNKNOWN.
-Do not claim an out-of-bounds read or crash without pointer-provenance and reachability evidence.
-${common}
-OUTPUT FILE (REQUIRED): BSDSOCKET_ZERO_LENGTH_BUFFER_AUDIT.md`,
-    text: taskText('Determine pointer and length semantics for the early descriptor read in the two bsdsocket handlers.', 'Urči význam ukazovateľa a dĺžky pri skorom čítaní deskriptora v dvoch bsdsocket handleroch.', ['Pointer and length provenance mapped', 'Descriptor contract verified from evidence', 'Read/check instruction order documented', 'Memory-safety and reachability verdict separated'], ['Zmapovaný pôvod ukazovateľa a dĺžky', 'Overený kontrakt deskriptora', 'Zdokumentované poradie čítania a kontroly', 'Oddelený záver o bezpečnosti pamäte a dosiahnuteľnosti']),
-  },
-  {
-    id: 'bsdsocket-retail-service-reachability',
-    number: '4.0',
     icon: 'ipc',
     color: '#38c8f0',
     priority: 'high',
     status: 'active',
     assignee: null,
-    title: 'bsdsocket: Service Binding and Retail Reachability',
-    output: 'BSDSOCKET_RETAIL_REACHABILITY.md',
-    prompt: `AI TASK 4.0 — BSDSOCKET SERVICE BINDING AND RETAIL REACHABILITY
-Objective: determine whether the specific bsdsocket handlers audited in the previous phase are reachable through retail service bindings.
-Inputs:
-- BSDSOCKET_HANDLER_INPUT_AUDIT.md
-- IPC_DISPATCH_AUTH_BOUNDARIES.md
-- Existing bsdsocket dispatch and Process Manager reports
-- Matching 23.6.0 service artifacts
+    title: 'bsdsocket: Retail Command Path and Caller Constraints',
+    output: 'BSDSOCKET_RETAIL_COMMAND_PATH_PROOF.md',
+    prompt: `AI TASK 3.0 — BSDSOCKET RETAIL COMMAND PATH AND CALLER CONSTRAINTS
+Objective: close the remaining gap between the Phase 2 service-binding map and a proven retail client-to-handler path for commands 0x1d and 0x1e.
+Inputs (exact repository paths):
+- reports/bsdsocket-retail-service-reachability/BSDSOCKET_RETAIL_REACHABILITY.md
+- reports/bsdsocket-end-to-end-count-contract/BSDSOCKET_END_TO_END_COUNT_CONTRACT.md (if available; otherwise mark that branch UNKNOWN)
+- reports/bsdsocket-descriptor-transport-contract/BSDSOCKET_DESCRIPTOR_TRANSPORT_CONTRACT.md (if available; otherwise mark that branch UNKNOWN)
+- reports/ipc-client-callsite-survey/IPC_CLIENT_CALLSITE_SURVEY.md
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md
+- reports/ipc-dispatch-auth-boundaries/IPC_DISPATCH_AUTH_BOUNDARIES.md
 Tasks:
-1. Reconcile the complete 143-handler inventory against the supplied dispatch evidence.
-2. Map service names and Process Manager registration to the relevant dispatch groups.
-3. Trace client service acquisition to dispatch entry and selected handler.
-4. Distinguish nsd:a and nsd:u where the artifacts show separate registrations or permissions.
-5. Separate ACL declarations, service availability, caller presence and proven command reachability.
-6. Mark every unsupported edge UNKNOWN and list the exact artifact needed to close it.
-Required verdict: RETAIL_REACHABILITY_CONFIRMED, NOT_ESTABLISHED, PARTIAL or UNKNOWN.
-Do not infer retail reachability from public documentation or an ACL entry alone.
+1. Trace service acquisition, session creation, command construction and dispatch for 0x1d and 0x1e using matching artifacts.
+2. Identify concrete retail clients and distinguish observed callers from hypothetical clients.
+3. Reconcile service ACLs, registration, command dispatch, caller permissions and actual client callsites as separate facts.
+4. Verify whether the relevant client can supply the audited count/descriptor fields and under which preconditions.
+5. Keep nsd:a/nsd:u and build variants separate; do not infer a client path from an ACL or command-table entry.
+6. Provide a reachability graph with every edge labelled VERIFIED, INFERRED, NOT TESTED or UNKNOWN.
+Required verdict: RETAIL_PATH_CONFIRMED, RETAIL_PATH_NOT_ESTABLISHED, PARTIAL or UNKNOWN.
+No attempts to bypass access controls or send malformed requests.
 ${common}
-OUTPUT FILE (REQUIRED): BSDSOCKET_RETAIL_REACHABILITY.md`,
-    text: taskText('Map bsdsocket service registration and prove or qualify retail reachability for the audited handlers.', 'Zmapuj registráciu bsdsocket služby a preukáž alebo ohranič retail dosiahnuteľnosť auditovaných handlerov.', ['143-handler inventory reconciled', 'Service and Process Manager map', 'Client-to-handler path evidenced', 'ACL and reachability distinctions explicit'], ['Zosúladený inventár 143 handlerov', 'Mapa služby a Process Managera', 'Doložená cesta klient-handler', 'Jasne oddelené ACL a dosiahnuteľnosť']),
+OUTPUT FILE (REQUIRED): BSDSOCKET_RETAIL_COMMAND_PATH_PROOF.md`,
+    text: taskText('Trace concrete retail callers and constraints for bsdsocket message-vector commands.', 'Sleduj konkrétnych retail volajúcich a obmedzenia príkazov bsdsocket pre vektory správ.', ['Client-to-handler path traced', 'Caller-controlled fields established or UNKNOWN', 'ACL and reachability kept distinct', 'All graph edges evidence-labelled'], ['Sledovaná cesta klient-handler', 'Polia ovládané klientom preukázané alebo UNKNOWN', 'Oddelené ACL a dosiahnuteľnosť', 'Všetky hrany grafu označené dôkazmi']),
   },
   {
-    id: 'wc01-xpath-virtual-dispatch',
+    id: 'wc01-vtable-relocation-target-resolution',
+    number: '4.0',
+    icon: 'layers',
+    color: '#f59e0b',
+    priority: 'high',
+    status: 'active',
+    assignee: null,
+    title: 'WC-01: XPath Vtable Relocation and +0xa0 Target Resolution',
+    output: 'WC01_VTABLE_RELOCATION_TARGETS.md',
+    prompt: `AI TASK 4.0 — WC-01 XPATH VTABLE RELOCATION AND +0xa0 TARGET RESOLUTION
+Objective: resolve the currently UNKNOWN target set for XPath-related virtual dispatch at vtable slot +0xa0 using the exact matching relocation-bearing artifact.
+Inputs (exact repository paths):
+- reports/wc01-xpath-virtual-dispatch/WC01_XPATH_VIRTUAL_DISPATCH.md
+- reports/wc01-page-reachability/WC01_PAGE_REACHABILITY_AUDIT.md
+- reports/wc01-serializer-binding-audit/WC01_SERIALIZER_BINDING_AUDIT.md
+- Existing exact core_3 webkit_wkc NROs, relocation-bearing sections, symbol maps and hash manifests referenced by those reports
+Tasks:
+1. Re-identify exact NROs by filename, build label, byte size and SHA-256 before analysis.
+2. Recover the complete relocation-bearing vtable region; document relocation types, addends, load-bias assumptions and the exact reconstruction algorithm.
+3. Enumerate the relevant XPath vtables and resolve every slot +0xa0 target without relying on raw unrelocated byte matches.
+4. Verify each target's function boundary, CFI entry, symbol identity (if available), and address convention.
+5. Keep core_0/core_3 and firmware versions separate; no cross-build offset transfer.
+6. Reconcile the earlier UNKNOWN finding and include negative-search coverage and counter-evidence.
+Required verdict: VTABLE_TARGETS_RESOLVED, TARGET_SET_PARTIAL or UNKNOWN.
+This is static analysis only. Do not execute binaries or attempt OOM/crash tests.
+${common}
+OUTPUT FILE (REQUIRED): WC01_VTABLE_RELOCATION_TARGETS.md`,
+    text: taskText('Resolve XPath vtable +0xa0 targets from relocation-bearing WebKit artifacts.', 'Urči ciele XPath vtable +0xa0 z WebKit artefaktov s relokáciami.', ['Relocation method reproducible', 'All scoped +0xa0 targets enumerated', 'Function boundaries and hashes verified', 'Core/build boundaries preserved'], ['Reprodukovateľná metóda relokácií', 'Vymenované všetky ciele +0xa0 v rozsahu', 'Overené hranice funkcií a hashe', 'Zachované hranice jadier a buildov']),
+  },
+  {
+    id: 'wc01-xpath-page-to-sink-reachability',
     number: '5.0',
     icon: 'layers',
     color: '#f59e0b',
     priority: 'high',
     status: 'active',
     assignee: null,
-    title: 'WC-01: XPath Virtual Dispatch Resolution',
-    output: 'WC01_XPATH_VIRTUAL_DISPATCH.md',
-    prompt: `AI TASK 5.0 — WC-01 XPATH VIRTUAL DISPATCH RESOLUTION
-Objective: resolve the missing virtual-dispatch edge in the WC-01 XPath page-to-allocation investigation.
-Inputs:
-- WC01_PAGE_REACHABILITY_AUDIT.md
-- Existing WebKit and BrowserDll reports
-- Exact matching core_3 binary, vtable scans and address maps
+    title: 'WC-01: XPath Page-to-Sink Reachability Proof',
+    output: 'WC01_XPATH_PAGE_TO_SINK_REACHABILITY.md',
+    prompt: `AI TASK 5.0 — WC-01 XPATH PAGE-TO-SINK REACHABILITY PROOF
+Objective: determine whether page-controlled XPath input can reach the specific allocation/null-use sink after the vtable target set is resolved.
+Inputs (exact repository paths):
+- reports/wc01-page-reachability/WC01_PAGE_REACHABILITY_AUDIT.md
+- reports/wc01-xpath-virtual-dispatch/WC01_XPATH_VIRTUAL_DISPATCH.md
+- reports/wc01-vtable-relocation-target-resolution/WC01_VTABLE_RELOCATION_TARGETS.md (if available; otherwise target branch UNKNOWN)
+- reports/wc01-serializer-binding-audit/WC01_SERIALIZER_BINDING_AUDIT.md
 Tasks:
-1. Resolve the candidate vtable slot at +0xa0 using the exact matching artifact.
-2. Verify the target function, function boundary and address convention.
-3. Trace the caller and XPath evaluation path to the virtual call.
-4. Establish whether page-controlled XPath input reaches the candidate target; otherwise identify the missing edge.
-5. Keep core_0 and core_3 evidence separate and record hashes.
-6. Document counter-evidence and alternative dispatch targets.
-7. Propose only a benign, bounded validation test if static evidence is insufficient; do not perform it.
-Required verdict: PAGE_REACHABLE, STATIC_ONLY, UNREACHABLE_IN_SCOPED_EVIDENCE or UNKNOWN.
-Do not induce allocation failure or claim a crash/exploit.
+1. Build a single evidence graph from page input and JavaScript API exposure through XPath parsing/evaluation, virtual dispatch, candidate target and allocation/use site.
+2. Verify each call edge and data-flow edge independently; distinguish direct calls, virtual calls, callbacks and inferred semantic names.
+3. Establish whether the page controls the relevant XPath expression and whether the target is selected under ordinary supported operation.
+4. Identify guards, feature flags, null checks, error paths and alternative dispatch targets.
+5. Reconcile 23.0.0/23.5.0 evidence without transferring conclusions to 23.6.0 or another build.
+6. If any edge is absent, mark it UNKNOWN and specify the exact binary or runtime log needed; do not fill gaps by analogy.
+7. Propose a benign validation plan only if static evidence is insufficient; do not execute it.
+Required verdict: PAGE_TO_SINK_CONFIRMED, STATIC_PATH_ONLY, PATH_NOT_ESTABLISHED or UNKNOWN.
+No OOM induction, crash claims, exploit development or console testing.
 ${common}
-OUTPUT FILE (REQUIRED): WC01_XPATH_VIRTUAL_DISPATCH.md`,
-    text: taskText('Resolve the XPath virtual-call target and determine whether page-controlled input reaches it.', 'Urči cieľ XPath virtuálneho volania a či sa k nemu dostane vstup ovládaný stránkou.', ['Vtable slot and target independently resolved', 'Caller chain and address convention verified', 'Page-to-target edge proven or marked missing', 'core_0/core_3 kept separate'], ['Nezávisle určený vtable slot a cieľ', 'Overený reťazec volaní a konvencia adries', 'Preukázaná alebo chýbajúca cesta stránka-cieľ', 'Oddelené dôkazy core_0 a core_3']),
+OUTPUT FILE (REQUIRED): WC01_XPATH_PAGE_TO_SINK_REACHABILITY.md`,
+    text: taskText('Join the page-facing XPath input path to the candidate allocation sink, or identify the missing edge.', 'Prepoj vstup XPath ovládaný stránkou s kandidátnym alokačným sinkom alebo urč chýbajúcu hranu.', ['Page API and XPath data flow traced', 'Virtual target independently evidenced', 'Guards and alternative targets checked', 'Missing edges remain UNKNOWN'], ['Sledované API stránky a XPath dáta', 'Nezávisle doložený virtuálny cieľ', 'Preverené ochrany a alternatívne ciele', 'Chýbajúce hrany ostávajú UNKNOWN']),
   },
   {
-    id: 'wc01-serializer-binding-audit',
+    id: 'wc01-serializer-runtime-binding-exposure',
     number: '6.0',
     icon: 'layers',
     color: '#f59e0b',
     priority: 'medium',
     status: 'active',
     assignee: null,
-    title: 'WC-01: Serializer Binding and Allocation Path',
-    output: 'WC01_SERIALIZER_BINDING_AUDIT.md',
-    prompt: `AI TASK 6.0 — WC-01 SERIALIZER BINDING AND ALLOCATION PATH
-Objective: resolve the serializer page-binding-to-allocation edge left open by the WC-01 investigation.
-Inputs:
-- WC01_PAGE_REACHABILITY_AUDIT.md
-- Existing WebKit serializer and JavaScript binding reports
-- Matching core_0 and core_3 artifacts, where available
+    title: 'WC-01: Serializer Runtime Binding and Page Exposure',
+    output: 'WC01_SERIALIZER_RUNTIME_BINDING_EXPOSURE.md',
+    prompt: `AI TASK 6.0 — WC-01 SERIALIZER RUNTIME BINDING AND PAGE EXPOSURE
+Objective: determine whether the statically recovered XMLSerializer/serializeToString binding is actually registered and exposed to page script in the scoped retail WebKit builds.
+Inputs (exact repository paths):
+- reports/wc01-serializer-binding-audit/WC01_SERIALIZER_BINDING_AUDIT.md
+- reports/wc01-page-reachability/WC01_PAGE_REACHABILITY_AUDIT.md
+- reports/wc01-xpath-virtual-dispatch/WC01_XPATH_VIRTUAL_DISPATCH.md
+- Exact matching core_0/core_3 WebKit, BrowserDll and applet artifacts referenced by the reports
 Tasks:
-1. Locate serializer registration, binding descriptors and relevant callsites.
-2. Reconstruct wrapper, virtual-call and evaluator relationships.
-3. Identify the allocation site and caller chain with exact address conventions.
-4. Determine whether page-controlled values can reach the serializer and under what preconditions.
-5. Compare core_0 and core_3 independently; never transfer a finding across different hashes.
-6. Record negative-search scope and missing artifacts.
-7. Define a benign validation test only if needed; do not execute destructive tests.
-Required verdict: PAGE_REACHABLE, STATIC_ONLY, PARTIAL or UNKNOWN.
+1. Trace binding descriptor, registration table, initialization caller and JavaScript global/interface exposure.
+2. Distinguish compiled binding presence, registration, feature-flag gating, runtime object creation and page-observable API exposure.
+3. Trace the exact argument conversion and wrapper path into the serializer implementation and allocation site.
+4. Compare core_0 and core_3 independently, including build hashes and symbol/address conventions.
+5. Identify whether page-controlled strings and DOM state reach the relevant allocation; separate static data flow from runtime reachability.
+6. Record negative searches and missing host/applicable applet artifacts; no similarly named substitute.
+Required verdict: PAGE_API_EXPOSURE_CONFIRMED, BINDING_PRESENT_EXPOSURE_UNKNOWN, NOT_EXPOSED_FOR_SCOPE or UNKNOWN.
+No runtime exploitability, crash or OOM claim without independent evidence.
 ${common}
-OUTPUT FILE (REQUIRED): WC01_SERIALIZER_BINDING_AUDIT.md`,
-    text: taskText('Trace the serializer from page-facing registration through wrappers to its allocation site.', 'Sleduj serializer od registrácie dostupnej stránke cez wrappery až po miesto alokácie.', ['Registration and binding callsites found or scoped', 'Wrapper and virtual-call chain mapped', 'Allocation path traced', 'Core differences and missing evidence documented'], ['Nájdené alebo ohraničené registračné a binding callsites', 'Zmapovaný wrapper a virtuálne volanie', 'Sledovaná alokačná cesta', 'Zdokumentované rozdiely jadier a chýbajúce dôkazy']),
+OUTPUT FILE (REQUIRED): WC01_SERIALIZER_RUNTIME_BINDING_EXPOSURE.md`,
+    text: taskText('Verify runtime registration and page exposure of the statically identified serializer binding.', 'Over registráciu a sprístupnenie staticky identifikovaného serializer bindingu stránke.', ['Descriptor-to-registration path mapped', 'Feature gates and host initialization checked', 'Page exposure distinguished from compiled code', 'Core/build scope and unknowns explicit'], ['Zmapovaná cesta descriptor-registrácia', 'Preverené feature flagy a inicializácia hostiteľa', 'Oddelené sprístupnenie stránky od skompilovaného kódu', 'Jasný rozsah jadier/buildov a neznáme']),
   },
   {
-    id: 'peer-wkc-callback-setter-callers',
+    id: 'peer-wkc-host-registration-coverage',
     number: '7.0',
     icon: 'layers',
     color: '#a78bfa',
     priority: 'medium',
     status: 'active',
     assignee: null,
-    title: 'Peer_WKC: Callback Setter Callers',
-    output: 'PEER_WKC_CALLBACK_CALLERS.md',
-    prompt: `AI TASK 7.0 — PEER_WKC CALLBACK SETTER CALLERS
-Objective: identify the actual callers and lifecycle conditions of wkcPasteboardCallbackSetPeer.
-Inputs:
-- PEER_WKC_PASTEBOARD_LIFECYCLE.md
-- Existing peer_wkc and webkit_wkc symbol maps
-- Matching core_0 and core_3 binaries
+    title: 'Peer_WKC: Host-Applet Registration Coverage',
+    output: 'PEER_WKC_HOST_REGISTRATION_COVERAGE.md',
+    prompt: `AI TASK 7.0 — PEER_WKC HOST-APPLET REGISTRATION COVERAGE
+Objective: establish which shipped web applet hosts register each Peer_WKC callback table, especially pasteboard, across the exact available builds.
+Inputs (exact repository paths):
+- reports/peer-wkc-callback-setter-callers/PEER_WKC_CALLBACK_CALLERS.md
+- reports/peer-wkc-table-construction/PEER_WKC_TABLE_CONSTRUCTION.md
+- reports/peer-wkc-provider-callers/PEER_WKC_PROVIDER_CALLERS.md
+- reports/peer-wkc-provider-lifecycle/PEER_WKC_PROVIDER_LIFECYCLE.md
+- reports/peer-wkc-lifecycle-ownership/PEER_WKC_LIFECYCLE_OWNERSHIP.md
 Tasks:
-1. Find every import, reference and callsite for wkcPasteboardCallbackSetPeer.
-2. Identify the registering component and initialization sequence.
-3. Trace callback registration, replacement and clearing.
-4. Determine whether registration can occur during normal page operation or only during setup/teardown.
-5. Identify ownership, synchronization and thread-affinity guarantees from instructions or source.
-6. Assess whether web content has any demonstrated influence over registration or teardown.
-7. Keep core-specific findings separate and record exact hashes.
-Required verdict: LIFECYCLE_CONFIRMED, PARTIAL or UNKNOWN.
-Do not infer a stale-pointer issue from an unresolved caller.
+1. Inventory all available web applet NSOs/NPDMs and their build labels; record hashes and sizes.
+2. Enumerate imports, relocations and callsites for all five callback setters in every available host.
+3. Bind each host to the exact peer_wkc/webkit_wkc NRO hashes using NRR or equivalent local evidence.
+4. Determine which callback tables are constructed, passed, left zero-initialized or cleared by each host.
+5. Treat absence as scoped only to the fully enumerated artifact set; list missing applets/builds explicitly.
+6. Separate applet identity, registration presence, exactly-once behavior and runtime reachability.
+Required verdict: HOST_COVERAGE_COMPLETE_FOR_SCOPE, REGISTRATION_PARTIAL or UNKNOWN.
+Do not infer that an unlisted applet never registers a callback.
 ${common}
-OUTPUT FILE (REQUIRED): PEER_WKC_CALLBACK_CALLERS.md`,
-    text: taskText('Find callback setter callers and establish registration, replacement and clearing conditions.', 'Nájdi volajúcich callback setter a urč podmienky registrácie, výmeny a zrušenia.', ['All setter references and callsites enumerated', 'Initialization and teardown paths mapped', 'Ownership and synchronization evidence recorded', 'Web-content influence proven or UNKNOWN'], ['Vymenované všetky referencie a callsites setteru', 'Zmapovaná inicializácia a ukončenie', 'Zaznamenané dôkazy vlastníctva a synchronizácie', 'Vplyv webového obsahu preukázaný alebo UNKNOWN']),
+OUTPUT FILE (REQUIRED): PEER_WKC_HOST_REGISTRATION_COVERAGE.md`,
+    text: taskText('Map callback registration across the available retail web applet hosts and builds.', 'Zmapuj registráciu callbackov naprieč dostupnými retail web appletmi a buildmi.', ['Host inventory and hashes complete for scope', 'Setter imports and callsites enumerated', 'NRR-to-NRO binding evidenced', 'Absence claims strictly scoped'], ['Inventár hostiteľov a hashov v rozsahu', 'Vymenované importy a callsites setterov', 'Doložené väzby NRR na NRO', 'Tvrdenia o absencii striktne ohraničené']),
   },
   {
-    id: 'peer-wkc-provider-teardown-lifetime',
+    id: 'peer-wkc-callback-lifetime-synchronization',
     number: '8.0',
     icon: 'layers',
     color: '#a78bfa',
-    priority: 'medium',
+    priority: 'high',
     status: 'active',
     assignee: null,
-    title: 'Peer_WKC: Provider Teardown and Lifetime',
-    output: 'PEER_WKC_PROVIDER_TEARDOWN.md',
-    prompt: `AI TASK 8.0 — PEER_WKC PROVIDER TEARDOWN AND LIFETIME
-Objective: determine whether pasteboard provider objects and callback targets have a statically supported lifetime guarantee.
-Inputs:
-- PEER_WKC_PASTEBOARD_LIFECYCLE.md
-- PEER_WKC_CALLBACK_CALLERS.md, if available
-- peer_wkc and webkit_wkc disassembly reports
+    title: 'Peer_WKC: Callback Lifetime and Teardown Synchronization',
+    output: 'PEER_WKC_CALLBACK_LIFETIME_SYNCHRONIZATION.md',
+    prompt: `AI TASK 8.0 — PEER_WKC CALLBACK LIFETIME AND TEARDOWN SYNCHRONIZATION
+Objective: determine whether callback target and provider lifetimes are protected across registration, replacement, clearing, invocation and host teardown.
+Inputs (exact repository paths):
+- reports/peer-wkc-callback-setter-callers/PEER_WKC_CALLBACK_CALLERS.md
+- reports/peer-wkc-provider-teardown-lifetime/PEER_WKC_PROVIDER_TEARDOWN.md
+- reports/peer-wkc-table-construction/PEER_WKC_TABLE_CONSTRUCTION.md
+- reports/peer-wkc-lifecycle-ownership/PEER_WKC_LIFECYCLE_OWNERSHIP.md
+- reports/peer-wkc-provider-lifecycle/PEER_WKC_PROVIDER_LIFECYCLE.md
+- reports/peer-wkc-host-registration-coverage/PEER_WKC_HOST_REGISTRATION_COVERAGE.md (if available; otherwise host-coverage branch UNKNOWN)
 Tasks:
-1. Identify provider creation, ownership transfer, replacement and destruction paths.
-2. Trace all teardown paths and callback clearing behavior.
-3. Identify reference counting, locking, synchronization or thread-affinity mechanisms.
-4. Determine whether callback execution can overlap provider teardown based on actual synchronization evidence.
-5. Check whether object reuse or delayed callbacks are possible in the scoped implementation.
-6. State whether a stale-resource scenario is proven, refuted for scope, or UNKNOWN.
-7. Define the smallest benign test that could resolve any remaining uncertainty.
-Required verdict: LIFETIME_GUARANTEED_FOR_SCOPE, LIFETIME_GAP, PARTIAL or UNKNOWN.
-Do not claim use-after-free without a complete lifetime and reachability chain.
+1. Reconstruct each setter's write/clear behavior and every observed consumer read/dispatch path.
+2. Identify the true owner of each callback table and every pointer-valued field; distinguish code pointers from context/object pointers.
+3. Trace provider creation, retain/release, replacement, deregistration, destruction and module unload.
+4. Search for locks, atomics, refcounts, thread-affinity constraints, barriers and quiescence; state the exact inspected scope.
+5. Determine whether a callback can execute concurrently with table mutation or provider destruction; do not infer concurrency from lock-free code alone.
+6. Reconcile the Phase 2 UNKNOWN verdict with new evidence and include counterexamples/alternative safe designs.
+7. Propose a benign project-owned test only for residual questions; do not execute teardown races or malformed callbacks.
+Required verdict: LIFETIME_PROVEN_FOR_SCOPE, LIFETIME_GAP_PROVEN, PARTIAL or UNKNOWN.
+No use-after-free, race or vulnerability claim without a complete ownership, synchronization and reachability chain.
 ${common}
-OUTPUT FILE (REQUIRED): PEER_WKC_PROVIDER_TEARDOWN.md`,
-    text: taskText('Audit provider ownership, callback clearing and teardown synchronization in Peer_WKC.', 'Skontroluj vlastníctvo provider objektov, rušenie callbackov a synchronizáciu ukončenia v Peer_WKC.', ['Creation and destruction paths mapped', 'Reference and synchronization rules verified', 'Callback/teardown overlap assessed', 'No unsupported use-after-free claim'], ['Zmapované vytváranie a ničenie objektov', 'Overené pravidlá referencií a synchronizácie', 'Posúdený súbeh callbacku a teardownu', 'Bez nepodloženého tvrdenia use-after-free']),
+OUTPUT FILE (REQUIRED): PEER_WKC_CALLBACK_LIFETIME_SYNCHRONIZATION.md`,
+    text: taskText('Trace callback ownership and synchronization through replacement and teardown.', 'Sleduj vlastníctvo callbackov a synchronizáciu počas výmeny a ukončenia.', ['Table owners and pointer fields classified', 'Mutation and consumer paths mapped', 'Concurrency and teardown synchronization checked', 'No unsupported UAF/race claim'], ['Určení vlastníci tabuliek a typy ukazovateľov', 'Zmapované zmeny a cesty konzumentov', 'Preverená synchronizácia súbehu a teardownu', 'Bez nepodloženého UAF/race tvrdenia']),
   },
   {
-    id: 'ipc-cmif-descriptor-boundary-audit',
+    id: 'ipc-cmif-command-descriptor-matrix',
     number: '9.0',
     icon: 'ipc',
     color: '#38c8f0',
-    priority: 'medium',
+    priority: 'high',
     status: 'active',
     assignee: null,
-    title: 'IPC: CMIF Descriptor and Buffer Boundary Audit',
-    output: 'IPC_CMIF_DESCRIPTOR_BOUNDARY_AUDIT.md',
-    prompt: `AI TASK 9.0 — IPC CMIF DESCRIPTOR AND BUFFER BOUNDARY AUDIT
-Objective: close the request-frame and descriptor interpretation gaps that prevent reliable reachability conclusions across the selected IPC services.
-Inputs:
-- IPC_DISPATCH_AUTH_BOUNDARIES.md
-- IPC_SERVER_DISPATCH_DECODE.md
-- IPC_CLIENT_CALLSITE_SURVEY.md
-- Existing fsp-srv, bsdsocket and nifm handler reports
+    title: 'IPC: Build-Matched CMIF Command and Descriptor Matrix',
+    output: 'IPC_CMIF_COMMAND_DESCRIPTOR_MATRIX.md',
+    prompt: `AI TASK 9.0 — IPC BUILD-MATCHED CMIF COMMAND AND DESCRIPTOR MATRIX
+Objective: replace broad descriptor assumptions with a build-matched, command-specific CMIF request/descriptor matrix for the already audited bsdsocket, fsp-srv and nifm paths.
+Inputs (exact repository paths):
+- reports/ipc-cmif-descriptor-boundary-audit/IPC_CMIF_DESCRIPTOR_BOUNDARY_AUDIT.md
+- reports/ipc-dispatch-auth-boundaries/IPC_DISPATCH_AUTH_BOUNDARIES.md
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md
+- reports/ipc-client-callsite-survey/IPC_CLIENT_CALLSITE_SURVEY.md
+- reports/bsdsocket-zero-length-descriptor-read/BSDSOCKET_ZERO_LENGTH_BUFFER_AUDIT.md
+- reports/bsdsocket-retail-service-reachability/BSDSOCKET_RETAIL_REACHABILITY.md
+- Existing exact fsp-srv and nifm client/server reports cited by the named IPC reports
 Tasks:
-1. Reconstruct the CMIF request frame for a small, evidence-justified set of previously audited commands.
-2. Separate raw message bytes, CMIF headers, domain objects, input/output buffers, mapped buffers and copied handles.
-3. Verify descriptor count, size, direction, alignment and ownership at the dispatch boundary.
-4. Trace client-supplied lengths to handler-visible spans and identify any truncation or conversion.
-5. Compare client-side construction with server-side decoding where both artifacts exist.
-6. Mark unavailable PID/domain/handle semantics UNKNOWN rather than importing assumptions from unrelated Horizon versions.
-Required verdict: DESCRIPTOR_CONTRACT_CONFIRMED, PARTIAL or UNKNOWN.
-This is a static format and boundary audit; do not send malformed IPC to a console.
+1. Select a bounded set of commands with both client and server evidence; justify every selection.
+2. Reconstruct raw HIPC message layout, CMIF header/domain metadata, descriptors, handles and buffer mapping separately.
+3. Record per command descriptor type, count, size, direction, alignment, address/size encoding and ownership evidence.
+4. Match client construction to server decode for the same firmware/build; do not combine unrelated versions.
+5. Correct earlier descriptor-size/direction/ownership statements where context or vtable evidence was insufficient.
+6. Explicitly identify commands for which only one side exists; mark the missing side UNKNOWN.
+7. Include machine-readable TSV/CSV matrix and a minimal reproducibility script if practical.
+Required verdict: COMMAND_MATRIX_RECONCILED, PARTIAL or UNKNOWN.
+Static protocol audit only; no malformed IPC or access-control bypass.
 ${common}
-OUTPUT FILE (REQUIRED): IPC_CMIF_DESCRIPTOR_BOUNDARY_AUDIT.md`,
-    text: taskText('Reconstruct CMIF request and descriptor semantics for selected audited commands.', 'Zrekonštruuj význam CMIF požiadaviek a deskriptorov pre vybrané auditované príkazy.', ['Request frame reconstructed from local evidence', 'Buffers and handles distinguished', 'Descriptor sizes and directions verified', 'Client/server discrepancies documented'], ['Požiadavka zrekonštruovaná z lokálnych dôkazov', 'Rozlíšené buffery a handly', 'Overené veľkosti a smery deskriptorov', 'Zdokumentované rozdiely klient/server']),
+OUTPUT FILE (REQUIRED): IPC_CMIF_COMMAND_DESCRIPTOR_MATRIX.md`,
+    text: taskText('Build a command-specific CMIF descriptor matrix from matched client and server evidence.', 'Vytvor maticu CMIF deskriptorov pre konkrétne príkazy z párovaných dôkazov klienta a servera.', ['Bounded command set justified', 'Client/server builds matched', 'Descriptor semantics recorded per command', 'Unsupported fields remain UNKNOWN'], ['Odôvodnený obmedzený výber príkazov', 'Spárované buildy klienta a servera', 'Význam deskriptorov zaznamenaný pre každý príkaz', 'Nepodložené polia ostávajú UNKNOWN']),
   },
   {
-    id: 'firmware-artifact-provenance-reproducibility',
+    id: 'firmware-236-package2-component-reproducibility',
     number: '10.0',
     icon: 'lock',
     color: '#22c55e',
     priority: 'high',
     status: 'active',
     assignee: null,
-    title: 'Firmware: 23.6.0 Artifact Provenance and Reproducibility',
-    output: 'FIRMWARE_236_ARTIFACT_PROVENANCE.md',
-    prompt: `AI TASK 10.0 — FIRMWARE 23.6.0 ARTIFACT PROVENANCE AND REPRODUCIBILITY
-Objective: make the evidence base for the next Mariko audit independently reproducible and distinguish firmware labels from verified artifact identity.
-Inputs:
-- ARTIFACT_IDENTITY_FILESYSTEM_GAP.md
-- ARTIFACT_ACQUISITION_236.md
-- ARTIFACT_PACKAGE2_KIP1_EXTRACT.md
-- SOURCE_MAP.md and all available manifests
+    title: 'Firmware: 23.6.0 Package2/INI1 Component Reproducibility',
+    output: 'FIRMWARE_236_PACKAGE2_COMPONENT_REPRODUCIBILITY.md',
+    prompt: `AI TASK 10.0 — FIRMWARE 23.6.0 PACKAGE2/INI1 COMPONENT REPRODUCIBILITY
+Objective: close the artifact-provenance gaps that block reliable 23.6.0 component attribution, especially embedded FS.kip1/SPL.kip1 and the build-matched binaries required by Phase 3.
+Inputs (exact repository paths):
+- reports/firmware-artifact-provenance-reproducibility/FIRMWARE_236_ARTIFACT_PROVENANCE.md
+- reports/artifact-identity-and-filesystem-gap/ARTIFACT_IDENTITY_FILESYSTEM_GAP.md
+- reports/artifact-acquisition-236/ARTIFACT_ACQUISITION_236.md
+- reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md
+- Existing bsdsocket, WebKit and Peer_WKC artifact manifests cited by those reports
 Tasks:
-1. Inventory each exact artifact relevant to the next bsdsocket, WebKit, Peer_WKC, FS and SPL audits.
-2. Record filename, byte size, SHA-256, acquisition source, extraction method and firmware/build label.
-3. Separate user-reported version, device metadata, log labels, internal build consistency and cryptographic authenticity.
-4. Verify Package2/INI1 component relationships only from the supplied local evidence; do not assume FS.kip1 or SPL.kip1 are standalone NCAs.
-5. Identify missing binaries and produce a reproducible acquisition/verification checklist that does not request console keys or secrets.
-6. Re-run hash checks against the manifest and identify duplicate, mismatched or mislabeled artifacts.
-7. Produce a dependency matrix showing which of Tasks 1-9 can proceed with current artifacts and which are blocked.
-Required verdict: PROVENANCE_REPRODUCIBLE_FOR_SCOPE, PARTIAL or UNKNOWN.
-Do not claim Nintendo authenticity or physical-console attribution from filenames or log labels alone.
+1. Reconcile the exact source archive/container identity, Package2 identity, INI1 contents and extracted KIP1 component identities.
+2. Demonstrate the FS.kip1 and SPL.kip1 extraction path from Package2/INI1; do not search only for standalone NCAs or label embedded components ABSENT.
+3. Recompute file sizes and SHA-256 for each available input/output and compare against recorded manifests.
+4. Separate archive identity, internal build consistency, Nintendo cryptographic authenticity and physical-console attribution.
+5. Identify exact build-matched 23.6.0 server, BrowserDll, applet and client artifacts needed for Tasks 1-9; distinguish available, missing, stale-hash and carried-forward files.
+6. Provide a reproducible extraction/verification manifest and dependency matrix; do not request or expose console keys, secrets or copyrighted firmware contents.
+Required verdict: PACKAGE2_COMPONENTS_REPRODUCED, PROVENANCE_PARTIAL or UNKNOWN.
+Do not claim authenticity from filenames, directory labels or a matching hash alone.
 ${common}
-OUTPUT FILE (REQUIRED): FIRMWARE_236_ARTIFACT_PROVENANCE.md`,
-    text: taskText('Build a reproducible artifact inventory and dependency matrix for the next 23.6.0 audits.', 'Vytvor reprodukovateľný inventár artefaktov a maticu závislostí pre ďalšie audity 23.6.0.', ['Exact artifact inventory and hashes', 'Provenance and firmware identity separated', 'Package2/INI1 mapping evidence-based', 'Missing inputs and task dependencies listed'], ['Presný inventár artefaktov a hashov', 'Oddelený pôvod a identita firmvéru', 'Mapovanie Package2/INI1 podložené dôkazmi', 'Vymenované chýbajúce vstupy a závislosti']),
+OUTPUT FILE (REQUIRED): FIRMWARE_236_PACKAGE2_COMPONENT_REPRODUCIBILITY.md`,
+    text: taskText('Reproduce Package2/INI1 component extraction and verify the 23.6.0 evidence inventory.', 'Zopakuj extrakciu komponentov Package2/INI1 a over inventár dôkazov 23.6.0.', ['Package2 and INI1 chain documented', 'Embedded FS/SPL KIP1 identities verified', 'Hashes and provenance claims reconciled', 'Build dependency matrix delivered'], ['Zdokumentovaný reťazec Package2 a INI1', 'Overené identity vložených FS/SPL KIP1', 'Zosúladené hashe a tvrdenia o pôvode', 'Dodaná matica závislostí buildov']),
   },
 ];
 
-export const noteEn = "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.";
+export const noteEn = "WC-01 console testing remains restricted to Discord #tests-and-results. Upload ALL generated supporting files with the main report.";
 
 export interface TasksUi {
   nav: string; heading: string; subheading: string; phase: string;
@@ -415,7 +432,7 @@ export const tasksUi: Record<Locale, TasksUi> = {
     noteTitle: "Note",
     note: "WC-01 console testing lives only in Discord #tests-and-results, not on this page. Upload ALL files your AI generated, not only the main report.",
     metaTitle: "Research Tasks — PROJECT ZERO | Nintendo Switch Mariko Security Research",
-    metaDescription: "Current PROJECT ZERO Research Phase 2 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
+    metaDescription: "Current PROJECT ZERO Research Phase 3 tasks for Nintendo Switch Mariko: bsdsocket three-handler input audit, I18N runtime/23.6.0 identity, fsp-srv dispatch, csrng output audit, nifm client artifacts, lp2p remaining commands, fsp-srv path handler audit.",
   },
   sk: {
     nav: "Úlohy",
