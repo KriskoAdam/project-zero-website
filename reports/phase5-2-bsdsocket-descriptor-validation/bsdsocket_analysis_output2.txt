@@ -1,0 +1,833 @@
+=== BSDSOCKET DESCRIPTOR/COUNT/MEMORY VALIDATION ANALYSIS ===
+Build ID: 4603B9B03EB98311F46D17E666810D68B4E1C023000000000000000000000000
+
+Block: ram  0x0 - 0x19a097  size=0x19a098  execute=true  read=true  write=true
+
+=== FUNCTIONS AT KNOWN ADDRESSES ===
+0x51290: CODE (no function) - mov x0,x20
+  Created function: FUN_00051290
+--- Decompilation of FUN_00051290 (00051290) ---
+
+int FUN_00051290(undefined8 param_1)
+
+{
+  uint uVar1;
+  int iVar2;
+  undefined1 *puVar3;
+  long lVar4;
+  undefined1 unaff_w20;
+  undefined4 unaff_w23;
+  undefined8 *unaff_x25;
+  long unaff_x29;
+  
+  puVar3 = (undefined1 *)FUN_00063480();
+  iVar2 = FUN_000687f0();
+  if (iVar2 != 0) {
+    FUN_00063620(puVar3,DAT_00179fb0);
+    puVar3 = (undefined1 *)0x0;
+    goto LAB_00051360;
+  }
+  *puVar3 = unaff_w20;
+  *unaff_x25 = puVar3;
+  lVar4 = unaff_x25[4];
+  if (lVar4 != 0) {
+    uVar1 = *(uint *)(unaff_x25 + 5);
+    if (uVar1 < 0xc) {
+      iVar2 = 0x16;
+      goto LAB_00051360;
+    }
+    *(undefined8 *)(unaff_x29 + 0x18) = 0;
+    iVar2 = FUN_00052910(unaff_x29 + 0x18,lVar4,uVar1,0xe);
+    if (iVar2 != 0) goto LAB_00051360;
+  }
+  iVar2 = FUN_00050fb0(param_1,unaff_w23);
+LAB_00051360:
+  FUN_00063620(puVar3,&DAT_00183c18);
+  return iVar2;
+}
+
+
+
+0x517a0: FUN_000517a0
+--- Decompilation of FUN_000517a0 (000517a0) ---
+
+undefined8 FUN_000517a0(undefined8 param_1,undefined4 *param_2)
+
+{
+  undefined8 uVar1;
+  long lVar2;
+  undefined8 local_70;
+  undefined8 local_68;
+  undefined8 local_60;
+  undefined8 local_58;
+  undefined1 *local_50;
+  undefined8 local_48;
+  undefined8 local_40;
+  undefined8 uStack_38;
+  
+  local_40 = 0;
+  uStack_38 = 0;
+  local_50 = (undefined1 *)0x0;
+  local_48 = 0;
+  local_60 = 0;
+  local_58 = 0;
+  if (*(long *)(param_2 + 10) == 0) {
+    lVar2 = 0;
+    local_58 = 0;
+  }
+  else {
+    uVar1 = FUN_000687f0(*(long *)(param_2 + 10),&local_58,4);
+    if ((int)uVar1 != 0) {
+      return uVar1;
+    }
+    lVar2 = *(long *)(param_2 + 10);
+  }
+  local_70 = *(undefined8 *)(param_2 + 2);
+  local_68 = *(undefined8 *)(param_2 + 4);
+  local_48 = CONCAT44(local_48._4_4_,1);
+  local_60 = *(undefined8 *)(param_2 + 8);
+  local_40 = 0;
+  uStack_38 = CONCAT44(param_2[6],(undefined4)uStack_38);
+  local_50 = (undefined1 *)&local_70;
+  uVar1 = FUN_00051500(param_1,*param_2,&local_60,0,0);
+  if ((int)uVar1 != 0) {
+    return uVar1;
+  }
+  if (lVar2 == 0) {
+    return 0;
+  }
+  uVar1 = FUN_000687f0(&local_58,lVar2,4);
+  return uVar1;
+}
+
+
+
+0x51bb0: CODE (no function) - mov w24,wzr
+  Created function: FUN_00051bb0
+--- Decompilation of FUN_00051bb0 (00051bb0) ---
+
+undefined8 FUN_00051bb0(void)
+
+{
+  long unaff_x19;
+  undefined8 unaff_x27;
+  
+  *(undefined8 *)(unaff_x19 + 0xd0) = unaff_x27;
+  FUN_000521b0();
+  return 0;
+}
+
+
+
+0x6b7f0: FUN_0006b7f0
+--- Decompilation of FUN_0006b7f0 (0006b7f0) ---
+
+undefined8
+FUN_0006b7f0(long param_1,int *param_2,undefined4 *param_3,undefined4 param_4,undefined8 *param_5,
+            undefined4 param_6)
+
+{
+  undefined8 uVar1;
+  int iVar2;
+  undefined4 *puVar3;
+  
+  uVar1 = 0;
+  if (param_5[1] != 0) {
+    uVar1 = *param_5;
+  }
+  iVar2 = FUN_00065b90(param_4,uVar1,param_5[1],param_6,*(undefined8 *)(param_1 + 8));
+  *param_2 = iVar2;
+  if (iVar2 < 0) {
+    puVar3 = (undefined4 *)FUN_000675a0();
+    *param_3 = *puVar3;
+    return 0;
+  }
+  return 0;
+}
+
+
+
+0x6be70: CODE (no function) - b 0x0006bc1c
+  Created function: FUN_0006be70
+--- Decompilation of FUN_0006be70 (0006be70) ---
+
+undefined8 FUN_0006be70(void)
+
+{
+  uint unaff_w20;
+  ulong uVar1;
+  long *plVar2;
+  long unaff_x29;
+  
+  if (0 < (int)unaff_w20) {
+    uVar1 = (ulong)unaff_w20;
+    plVar2 = (long *)(*(long *)(unaff_x29 + -0x18) + 0x10);
+    do {
+      if (*plVar2 != 0) {
+        thunk_FUN_0009b1e0();
+      }
+      uVar1 = uVar1 - 1;
+      plVar2 = plVar2 + 7;
+    } while (uVar1 != 0);
+  }
+  thunk_FUN_0009b1e0(*(undefined8 *)(unaff_x29 + -0x18));
+  return 0;
+}
+
+
+
+0x6d3a0: NO CODE
+0x6fc40: CODE (no function) - blr x8
+  Created function: FUN_0006fc40
+--- Decompilation of FUN_0006fc40 (0006fc40) ---
+
+void FUN_0006fc40(code *param_1)
+
+{
+  undefined8 *puVar1;
+  
+  puVar1 = (undefined8 *)(*param_1)();
+                    /* WARNING: Could not recover jumptable at 0x0006fc50. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+  (**(code **)*puVar1)();
+  return;
+}
+
+
+
+0x6ff00: CODE (no function) - mov w22,w0
+  Created function: FUN_0006ff00
+--- Decompilation of FUN_0006ff00 (0006ff00) ---
+
+undefined4 FUN_0006ff00(long param_1,undefined4 param_2)
+
+{
+  long *plVar1;
+  undefined8 *unaff_x20;
+  undefined4 unaff_w21;
+  long unaff_x29;
+  undefined8 uStack0000000000000000;
+  ulong uStack0000000000000008;
+  long *in_stack_00000018;
+  
+  uStack0000000000000000 = 0;
+  uStack0000000000000008 = 0;
+  (**(code **)(param_1 + 0x48))();
+  if (0xf < uStack0000000000000008) {
+    *unaff_x20 = uStack0000000000000000;
+    unaff_w21 = param_2;
+  }
+  if (in_stack_00000018 != (long *)0x0) {
+    (**(code **)(*in_stack_00000018 + 8))(in_stack_00000018);
+  }
+  plVar1 = *(long **)(unaff_x29 + -0x10);
+  if (plVar1 == (long *)0x0) {
+    return unaff_w21;
+  }
+  (**(code **)(*plVar1 + 8))(plVar1);
+  return unaff_w21;
+}
+
+
+
+0x70520: CODE (no function) - ldr x8,[x8, #0x30]
+  Created function: FUN_00070520
+--- Decompilation of FUN_00070520 (00070520) ---
+
+/* WARNING: Removing unreachable block (ram,0x00070584) */
+/* WARNING: Removing unreachable block (ram,0x000705b8) */
+
+ulong FUN_00070520(long param_1)
+
+{
+  uint uVar1;
+  ulong uVar2;
+  long *unaff_x20;
+  long unaff_x29;
+  
+  uVar2 = (**(code **)(param_1 + 0x30))();
+  uVar1 = (uint)uVar2;
+  if (((uVar1 & 0x1ff) != 10) || (99 < (uVar1 >> 9 & 0x1ffc) - 800)) {
+    if (uVar1 == 0) {
+      (**(code **)(*unaff_x20 + 0x28))();
+    }
+    else {
+      (**(code **)(*unaff_x20 + 0x48))();
+    }
+    uVar2 = 0x1940a;
+  }
+  if (*(char *)(unaff_x29 + -4) == '\x01') {
+    FUN_000a9bc0(*(undefined4 *)(unaff_x29 + -8));
+    return uVar2 & 0xffffffff;
+  }
+  return uVar2;
+}
+
+
+
+0x71e60: CODE (no function) - orr x9,xzr,#-0x5555555555555556
+  Created function: FUN_00071e60
+--- Decompilation of FUN_00071e60 (00071e60) ---
+
+void FUN_00071e60(long param_1)
+
+{
+  long unaff_x20;
+  
+  *(undefined1 *)(unaff_x20 + (param_1 + -0x27750 >> 4) * -0x5555555555555555 + 0x27810) = 0;
+  FUN_000a9410(unaff_x20 + 0x198);
+  return;
+}
+
+
+
+0x74bf0: CODE (no function) - mov x0,x21
+  Created function: FUN_00074bf0
+--- Decompilation of FUN_00074bf0 (00074bf0) ---
+
+/* WARNING: Removing unreachable block (ram,0x00074cac) */
+/* WARNING: Removing unreachable block (ram,0x00074cc8) */
+/* WARNING: Removing unreachable block (ram,0x00074c78) */
+/* WARNING: Removing unreachable block (ram,0x00074cc0) */
+
+undefined8 FUN_00074bf0(long param_1)
+
+{
+  uint uVar1;
+  undefined8 uVar2;
+  long in_x9;
+  long lVar3;
+  long *unaff_x20;
+  long *unaff_x21;
+  long *unaff_x22;
+  long unaff_x29;
+  
+  *unaff_x22 = in_x9 + 0xc;
+  unaff_x22[1] = param_1;
+  lVar3 = *unaff_x21;
+  *(undefined8 *)(unaff_x29 + 0x18) = 0;
+  uVar2 = (**(code **)(lVar3 + 0xc0))();
+  uVar1 = (uint)uVar2;
+  if (((uVar1 & 0x1ff) == 10) && ((uVar1 >> 9 & 0x1ffc) - 800 < 100)) {
+    return uVar2;
+  }
+  if (uVar1 == 0) {
+    (**(code **)(*unaff_x20 + 0x28))();
+  }
+  else {
+    (**(code **)(*unaff_x20 + 0x48))();
+  }
+  return 0x1940a;
+}
+
+
+
+0x75960: CODE (no function) - ldr x9,[x9, #0x100]
+  Created function: FUN_00075960
+--- Decompilation of FUN_00075960 (00075960) ---
+
+/* WARNING: Removing unreachable block (ram,0x000759f8) */
+/* WARNING: Removing unreachable block (ram,0x00075a14) */
+/* WARNING: Removing unreachable block (ram,0x000759c4) */
+/* WARNING: Removing unreachable block (ram,0x00075a0c) */
+
+undefined8 FUN_00075960(void)
+
+{
+  uint uVar1;
+  undefined8 uVar2;
+  long in_x9;
+  long *unaff_x19;
+  
+  uVar2 = (**(code **)(in_x9 + 0x100))();
+  uVar1 = (uint)uVar2;
+  if (((uVar1 & 0x1ff) == 10) && ((uVar1 >> 9 & 0x1ffc) - 800 < 100)) {
+    return uVar2;
+  }
+  if (uVar1 == 0) {
+    (**(code **)(*unaff_x19 + 0x28))();
+  }
+  else {
+    (**(code **)(*unaff_x19 + 0x48))();
+  }
+  return 0x1940a;
+}
+
+
+
+0x75b40: NO CODE
+0x70f30: NO CODE
+0x77920: CODE (no function) - subs x21,x21,#0x88
+  Created function: FUN_00077920
+--- Decompilation of FUN_00077920 (00077920) ---
+
+void FUN_00077920(void)
+
+{
+  long *plVar1;
+  long unaff_x19;
+  long unaff_x21;
+  
+  while (unaff_x21 = unaff_x21 + -0x88, unaff_x21 != 0) {
+    plVar1 = *(long **)(unaff_x19 + unaff_x21 + 0x220);
+    if (plVar1 != (long *)0x0) {
+      (**(code **)(*plVar1 + 8))();
+    }
+  }
+  if (*(long **)(unaff_x19 + 0x220) != (long *)0x0) {
+    (**(code **)(**(long **)(unaff_x19 + 0x220) + 8))();
+  }
+  FUN_000cf540();
+  thunk_FUN_0009b1e0();
+  return;
+}
+
+
+
+
+=== SEARCHING FOR SOCKET-RELATED FUNCTIONS BY NAME ===
+0x4fda0: FUN_0004fda0
+0x5fd40: FUN_0005fd40
+0x61fd0: FUN_00061fd0
+0x68fd0: FUN_00068fd0
+0x7fde0: FUN_0007fde0
+0x83fd0: FUN_00083fd0
+0x8bfd0: FUN_0008bfd0
+0xafd20: FUN_000afd20
+0xafdb0: FUN_000afdb0
+0xbdfd0: FUN_000bdfd0
+0xcfd50: FUN_000cfd50
+0xe9fd0: FUN_000e9fd0
+0xfd0e0: FUN_000fd0e0
+0xfdcd0: FUN_000fdcd0
+0xfdf70: FUN_000fdf70
+0xfefd0: FUN_000fefd0
+0x10fd00: FUN_0010fd00
+0x10fd10: FUN_0010fd10
+0x10fd20: FUN_0010fd20
+0x10fd40: FUN_0010fd40
+0x10fd50: FUN_0010fd50
+0x10fd60: FUN_0010fd60
+0x10fd70: FUN_0010fd70
+0x114fd0: FUN_00114fd0
+0x11cfd0: FUN_0011cfd0
+Found 25 socket-related functions by name
+
+=== DEEP ANALYSIS OF KEY SOCKET FUNCTIONS ===
+
+=== SINK at 0x51290: FUN_00051290 ===
+--- Decompilation of FUN_00051290 (00051290) ---
+
+int FUN_00051290(undefined8 param_1)
+
+{
+  uint uVar1;
+  int iVar2;
+  undefined1 *puVar3;
+  long lVar4;
+  undefined1 unaff_w20;
+  undefined4 unaff_w23;
+  undefined8 *unaff_x25;
+  long unaff_x29;
+  
+  puVar3 = (undefined1 *)FUN_00063480();
+  iVar2 = FUN_000687f0();
+  if (iVar2 != 0) {
+    FUN_00063620(puVar3,DAT_00179fb0);
+    puVar3 = (undefined1 *)0x0;
+    goto LAB_00051360;
+  }
+  *puVar3 = unaff_w20;
+  *unaff_x25 = puVar3;
+  lVar4 = unaff_x25[4];
+  if (lVar4 != 0) {
+    uVar1 = *(uint *)(unaff_x25 + 5);
+    if (uVar1 < 0xc) {
+      iVar2 = 0x16;
+      goto LAB_00051360;
+    }
+    *(undefined8 *)(unaff_x29 + 0x18) = 0;
+    iVar2 = FUN_00052910(unaff_x29 + 0x18,lVar4,uVar1,0xe);
+    if (iVar2 != 0) goto LAB_00051360;
+  }
+  iVar2 = FUN_00050fb0(param_1,unaff_w23);
+LAB_00051360:
+  FUN_00063620(puVar3,&DAT_00183c18);
+  return iVar2;
+}
+
+
+
+Callers (0):
+
+=== SINK at 0x517a0: FUN_000517a0 ===
+--- Decompilation of FUN_000517a0 (000517a0) ---
+
+undefined8 FUN_000517a0(undefined8 param_1,undefined4 *param_2)
+
+{
+  undefined8 uVar1;
+  long lVar2;
+  undefined8 local_70;
+  undefined8 local_68;
+  undefined8 local_60;
+  undefined8 local_58;
+  undefined1 *local_50;
+  undefined8 local_48;
+  undefined8 local_40;
+  undefined8 uStack_38;
+  
+  local_40 = 0;
+  uStack_38 = 0;
+  local_50 = (undefined1 *)0x0;
+  local_48 = 0;
+  local_60 = 0;
+  local_58 = 0;
+  if (*(long *)(param_2 + 10) == 0) {
+    lVar2 = 0;
+    local_58 = 0;
+  }
+  else {
+    uVar1 = FUN_000687f0(*(long *)(param_2 + 10),&local_58,4);
+    if ((int)uVar1 != 0) {
+      return uVar1;
+    }
+    lVar2 = *(long *)(param_2 + 10);
+  }
+  local_70 = *(undefined8 *)(param_2 + 2);
+  local_68 = *(undefined8 *)(param_2 + 4);
+  local_48 = CONCAT44(local_48._4_4_,1);
+  local_60 = *(undefined8 *)(param_2 + 8);
+  local_40 = 0;
+  uStack_38 = CONCAT44(param_2[6],(undefined4)uStack_38);
+  local_50 = (undefined1 *)&local_70;
+  uVar1 = FUN_00051500(param_1,*param_2,&local_60,0,0);
+  if ((int)uVar1 != 0) {
+    return uVar1;
+  }
+  if (lVar2 == 0) {
+    return 0;
+  }
+  uVar1 = FUN_000687f0(&local_58,lVar2,4);
+  return uVar1;
+}
+
+
+
+Callers (2):
+  0x657b0: FUN_00065710
+  0x65c24: FUN_00065b90
+
+=== SINK at 0x51bb0: FUN_00051bb0 ===
+--- Decompilation of FUN_00051bb0 (00051bb0) ---
+
+undefined8 FUN_00051bb0(void)
+
+{
+  long unaff_x19;
+  undefined8 unaff_x27;
+  
+  *(undefined8 *)(unaff_x19 + 0xd0) = unaff_x27;
+  FUN_000521b0();
+  return 0;
+}
+
+
+
+Callers (3):
+  0x51b50: FUN_000518a0
+  0x51b90: FUN_000518a0
+  0x51ba0: FUN_000518a0
+
+=== DISPATCH at 0x6b7f0: FUN_0006b7f0 ===
+--- Decompilation of FUN_0006b7f0 (0006b7f0) ---
+
+undefined8
+FUN_0006b7f0(long param_1,int *param_2,undefined4 *param_3,undefined4 param_4,undefined8 *param_5,
+            undefined4 param_6)
+
+{
+  undefined8 uVar1;
+  int iVar2;
+  undefined4 *puVar3;
+  
+  uVar1 = 0;
+  if (param_5[1] != 0) {
+    uVar1 = *param_5;
+  }
+  iVar2 = FUN_00065b90(param_4,uVar1,param_5[1],param_6,*(undefined8 *)(param_1 + 8));
+  *param_2 = iVar2;
+  if (iVar2 < 0) {
+    puVar3 = (undefined4 *)FUN_000675a0();
+    *param_3 = *puVar3;
+    return 0;
+  }
+  return 0;
+}
+
+
+
+
+=== DISPATCH at 0x6be70: FUN_0006be70 ===
+--- Decompilation of FUN_0006be70 (0006be70) ---
+
+undefined8 FUN_0006be70(void)
+
+{
+  uint unaff_w20;
+  ulong uVar1;
+  long *plVar2;
+  long unaff_x29;
+  
+  if (0 < (int)unaff_w20) {
+    uVar1 = (ulong)unaff_w20;
+    plVar2 = (long *)(*(long *)(unaff_x29 + -0x18) + 0x10);
+    do {
+      if (*plVar2 != 0) {
+        thunk_FUN_0009b1e0();
+      }
+      uVar1 = uVar1 - 1;
+      plVar2 = plVar2 + 7;
+    } while (uVar1 != 0);
+  }
+  thunk_FUN_0009b1e0(*(undefined8 *)(unaff_x29 + -0x18));
+  return 0;
+}
+
+
+
+
+=== DISPATCH at 0x74bf0: FUN_00074bf0 ===
+--- Decompilation of FUN_00074bf0 (00074bf0) ---
+
+/* WARNING: Removing unreachable block (ram,0x00074cac) */
+/* WARNING: Removing unreachable block (ram,0x00074cc8) */
+/* WARNING: Removing unreachable block (ram,0x00074c78) */
+/* WARNING: Removing unreachable block (ram,0x00074cc0) */
+
+undefined8 FUN_00074bf0(long param_1)
+
+{
+  uint uVar1;
+  undefined8 uVar2;
+  long in_x9;
+  long lVar3;
+  long *unaff_x20;
+  long *unaff_x21;
+  long *unaff_x22;
+  long unaff_x29;
+  
+  *unaff_x22 = in_x9 + 0xc;
+  unaff_x22[1] = param_1;
+  lVar3 = *unaff_x21;
+  *(undefined8 *)(unaff_x29 + 0x18) = 0;
+  uVar2 = (**(code **)(lVar3 + 0xc0))();
+  uVar1 = (uint)uVar2;
+  if (((uVar1 & 0x1ff) == 10) && ((uVar1 >> 9 & 0x1ffc) - 800 < 100)) {
+    return uVar2;
+  }
+  if (uVar1 == 0) {
+    (**(code **)(*unaff_x20 + 0x28))();
+  }
+  else {
+    (**(code **)(*unaff_x20 + 0x48))();
+  }
+  return 0x1940a;
+}
+
+
+
+
+=== DISPATCH at 0x75960: FUN_00075960 ===
+--- Decompilation of FUN_00075960 (00075960) ---
+
+/* WARNING: Removing unreachable block (ram,0x000759f8) */
+/* WARNING: Removing unreachable block (ram,0x00075a14) */
+/* WARNING: Removing unreachable block (ram,0x000759c4) */
+/* WARNING: Removing unreachable block (ram,0x00075a0c) */
+
+undefined8 FUN_00075960(void)
+
+{
+  uint uVar1;
+  undefined8 uVar2;
+  long in_x9;
+  long *unaff_x19;
+  
+  uVar2 = (**(code **)(in_x9 + 0x100))();
+  uVar1 = (uint)uVar2;
+  if (((uVar1 & 0x1ff) == 10) && ((uVar1 >> 9 & 0x1ffc) - 800 < 100)) {
+    return uVar2;
+  }
+  if (uVar1 == 0) {
+    (**(code **)(*unaff_x19 + 0x28))();
+  }
+  else {
+    (**(code **)(*unaff_x19 + 0x48))();
+  }
+  return 0x1940a;
+}
+
+
+
+
+=== DESCRIPTOR/COUNT/MEMORY VALIDATION IN KEY FUNCTIONS ===
+Function 0x580 (FUN_00000580) - patterns: fd, ptr
+Function 0x810 (FUN_00000810) - patterns: size, buffer, ptr
+Function 0x890 (FUN_00000890) - patterns: address
+Function 0x940 (FUN_00000940) - patterns: socket, size, buffer, ptr
+Function 0xea0 (FUN_00000ea0) - patterns: ptr, address
+Function 0xfc0 (FUN_00000fc0) - patterns: ptr
+Function 0x1060 (FUN_00001060) - patterns: socket, size, ptr, address, max
+Function 0x1500 (FUN_00001500) - patterns: ptr
+Function 0x1620 (FUN_00001620) - patterns: ptr
+Function 0x1680 (FUN_00001680) - patterns: socket, size, ptr
+Function 0x1d10 (FUN_00001d10) - patterns: socket, ptr, max
+Function 0x20a0 (FUN_000020a0) - patterns: socket, address
+Function 0x23c0 (FUN_000023c0) - patterns: address
+Function 0x24e0 (FUN_000024e0) - patterns: socket, size, max
+Function 0x25c0 (FUN_000025c0) - patterns: address
+Function 0x26e0 (FUN_000026e0) - patterns: address
+Function 0x27d0 (FUN_000027d0) - patterns: address
+Function 0x2960 (FUN_00002960) - patterns: ptr
+Function 0x2f50 (FUN_00002f50) - patterns: address
+Function 0x2fe0 (FUN_00002fe0) - patterns: address
+Function 0x40d0 (FUN_000040d0) - patterns: fd
+Function 0x4210 (FUN_00004210) - patterns: fd
+Function 0x4d60 (FUN_00004d60) - patterns: size
+Function 0x4e50 (FUN_00004e50) - patterns: ptr
+Function 0x50f0 (FUN_000050f0) - patterns: address
+Function 0x5190 (FUN_00005190) - patterns: address
+Function 0x5220 (FUN_00005220) - patterns: address
+Function 0x52f0 (FUN_000052f0) - patterns: address
+Function 0x5460 (FUN_00005460) - patterns: ptr, address
+Function 0x5550 (FUN_00005550) - patterns: socket, size
+Function 0x5590 (FUN_00005590) - patterns: ptr
+Function 0x5740 (FUN_00005740) - patterns: ptr
+Function 0x593c (FUN_0000593c) - patterns: size
+Function 0x5990 (FUN_00005990) - patterns: address
+Function 0x5a80 (FUN_00005a80) - patterns: ptr
+Function 0x5d80 (FUN_00005d80) - patterns: address
+Function 0x5e40 (FUN_00005e40) - patterns: address
+Function 0x5f80 (FUN_00005f80) - patterns: address
+Function 0x60b0 (FUN_000060b0) - patterns: address
+Function 0x61d0 (FUN_000061d0) - patterns: address
+Function 0x6870 (FUN_00006870) - patterns: address
+Function 0x6bd0 (FUN_00006bd0) - patterns: address
+Function 0x6e40 (FUN_00006e40) - patterns: ptr
+Function 0x86a0 (FUN_000086a0) - patterns: address
+Function 0x87c0 (FUN_000087c0) - patterns: address
+Function 0x8ba0 (FUN_00008ba0) - patterns: socket, size, address
+Function 0x8cd0 (FUN_00008cd0) - patterns: address
+Function 0x92f0 (FUN_000092f0) - patterns: socket, address
+Function 0x9cf0 (FUN_00009cf0) - patterns: ptr
+Function 0xa460 (thunk_FUN_00005e40) - patterns: address
+Function 0xbcb0 (FUN_0000bcb0) - patterns: ptr
+Function 0xbfa0 (FUN_0000bfa0) - patterns: socket, size
+Function 0xd040 (FUN_0000d040) - patterns: ptr
+Function 0xd280 (FUN_0000d280) - patterns: size, address
+Function 0xd510 (FUN_0000d510) - patterns: address
+Function 0xd550 (FUN_0000d550) - patterns: ptr
+Function 0xd7e0 (FUN_0000d7e0) - patterns: socket, buffer, max
+Function 0xda60 (FUN_0000da60) - patterns: address
+Function 0xdc90 (FUN_0000dc90) - patterns: address
+Function 0xddb0 (FUN_0000ddb0) - patterns: size, buffer
+Function 0xe0c0 (FUN_0000e0c0) - patterns: size
+Function 0xe2f0 (FUN_0000e2f0) - patterns: address
+Function 0xe5f0 (FUN_0000e5f0) - patterns: address
+Function 0xe680 (FUN_0000e680) - patterns: address
+Function 0xead0 (FUN_0000ead0) - patterns: socket, address
+Function 0xf1f0 (FUN_0000f1f0) - patterns: socket
+Function 0xf4c0 (FUN_0000f4c0) - patterns: fd, socket, ptr, address, max
+Function 0xf5e0 (FUN_0000f5e0) - patterns: address
+Function 0xf7e0 (FUN_0000f7e0) - patterns: socket, address, min
+Function 0xfe50 (FUN_0000fe50) - patterns: socket
+Function 0x119c0 (FUN_000119c0) - patterns: socket
+Function 0x11bc0 (FUN_00011bc0) - patterns: address
+Function 0x11cd0 (FUN_00011cd0) - patterns: socket
+Function 0x11dd0 (FUN_00011dd0) - patterns: address
+Function 0x121e0 (FUN_000121e0) - patterns: socket
+Function 0x122e0 (FUN_000122e0) - patterns: fd, socket, ptr
+Function 0x12450 (FUN_00012450) - patterns: ptr, address
+Function 0x12c60 (FUN_00012c60) - patterns: socket, address
+Function 0x12d90 (FUN_00012d90) - patterns: ptr
+Function 0x130c8 (FUN_000130c8) - patterns: ptr
+Function 0x13180 (FUN_00013180) - patterns: address
+Function 0x13400 (FUN_00013400) - patterns: fd, address
+Function 0x13b50 (FUN_00013b50) - patterns: socket, address
+Function 0x13c60 (FUN_00013c60) - patterns: count
+Function 0x13d90 (FUN_00013d90) - patterns: address
+Function 0x13f90 (FUN_00013f90) - patterns: ptr
+Function 0x14280 (FUN_00014280) - patterns: ptr, address
+Function 0x14420 (FUN_00014420) - patterns: ptr
+Function 0x15f90 (FUN_00015f90) - patterns: ptr
+Function 0x167a0 (FUN_000167a0) - patterns: fd, ptr
+Function 0x17260 (FUN_00017260) - patterns: ptr
+Function 0x17780 (FUN_00017780) - patterns: ptr, address
+Function 0x17c10 (FUN_00017c10) - patterns: address
+Function 0x18d10 (FUN_00018d10) - patterns: fd
+Function 0x18db0 (FUN_00018db0) - patterns: address
+Function 0x18e20 (FUN_00018e20) - patterns: address
+Function 0x18f50 (FUN_00018f50) - patterns: socket, ptr, address
+Function 0x19de0 (FUN_00019de0) - patterns: ptr, address
+Function 0x1a250 (FUN_0001a250) - patterns: address
+Function 0x1a5e0 (FUN_0001a5e0) - patterns: address
+Function 0x1a910 (FUN_0001a910) - patterns: ptr
+Function 0x1aaf0 (FUN_0001aaf0) - patterns: address, max
+Function 0x1b5e0 (FUN_0001b5e0) - patterns: ptr, address
+Function 0x1b920 (FUN_0001b920) - patterns: address
+Function 0x1c2c0 (FUN_0001c2c0) - patterns: ptr
+Function 0x1cbf0 (FUN_0001cbf0) - patterns: fd, ptr
+Function 0x1cda0 (FUN_0001cda0) - patterns: fd, ptr
+Function 0x1d470 (FUN_0001d470) - patterns: socket
+Function 0x1d7a0 (FUN_0001d7a0) - patterns: socket, size
+Function 0x1db10 (FUN_0001db10) - patterns: ptr
+Function 0x1dd80 (FUN_0001dd80) - patterns: ptr, address
+Function 0x1e800 (thunk_FUN_00008cd0) - patterns: address
+Function 0x1e9b0 (FUN_0001e9b0) - patterns: ptr
+Function 0x1f0f0 (FUN_0001f0f0) - patterns: ptr
+Function 0x1f710 (FUN_0001f710) - patterns: ptr
+Function 0x486c0 (FUN_000486c0) - patterns: fd, address
+Function 0x4b980 (FUN_0004b980) - patterns: fd
+Function 0x4fda0 (FUN_0004fda0) - patterns: fd, ptr, address
+Function 0x5f8d0 (FUN_0005f8d0) - patterns: fd, socket, ptr, address
+Function 0x5fd40 (FUN_0005fd40) - patterns: fd, ptr, address, max
+Function 0x603e0 (FUN_000603e0) - patterns: fd, size, address
+Function 0x61fd0 (FUN_00061fd0) - patterns: fd
+Function 0x63f90 (FUN_00063f90) - patterns: fd, size, ptr, address
+Function 0x68fd0 (FUN_00068fd0) - patterns: fd, len
+Function 0x69e20 (FUN_00069e20) - patterns: fd, socket, size, ptr, address, limit, max, min
+Function 0x6d8f0 (FUN_0006d8f0) - patterns: fd
+Function 0x7fde0 (FUN_0007fde0) - patterns: fd
+Function 0x80e40 (FUN_00080e40) - patterns: fd, count
+Function 0x83ae0 (FUN_00083ae0) - patterns: fd, ptr
+Function 0x83fd0 (FUN_00083fd0) - patterns: fd
+Function 0x8bfd0 (FUN_0008bfd0) - patterns: fd
+Function 0xa91c0 (FUN_000a91c0) - patterns: fd
+Function 0xa9b80 (FUN_000a9b80) - patterns: fd
+Function 0xaf570 (FUN_000af570) - patterns: fd, ptr
+Function 0xafd20 (FUN_000afd20) - patterns: fd
+Function 0xafdb0 (FUN_000afdb0) - patterns: fd
+Function 0xbdfd0 (FUN_000bdfd0) - patterns: fd
+Function 0xbfb30 (FUN_000bfb30) - patterns: fd, socket, max
+Function 0xcfd50 (FUN_000cfd50) - patterns: fd
+Function 0xe9fd0 (FUN_000e9fd0) - patterns: fd
+Function 0xfd0e0 (FUN_000fd0e0) - patterns: fd, ptr
+Function 0xfdcd0 (FUN_000fdcd0) - patterns: fd
+Function 0xfdf70 (FUN_000fdf70) - patterns: fd
+Function 0xfefd0 (FUN_000fefd0) - patterns: fd
+Function 0x10fd00 (FUN_0010fd00) - patterns: fd
+Function 0x10fd10 (FUN_0010fd10) - patterns: fd
+Function 0x10fd20 (FUN_0010fd20) - patterns: fd
+Function 0x10fd40 (FUN_0010fd40) - patterns: fd
+Function 0x10fd50 (FUN_0010fd50) - patterns: fd
+Function 0x10fd60 (FUN_0010fd60) - patterns: fd
+Function 0x10fd70 (FUN_0010fd70) - patterns: fd, ptr
+Function 0x1141c0 (FUN_001141c0) - patterns: fd, ptr, address
+Function 0x114fd0 (FUN_00114fd0) - patterns: fd, address
+Function 0x11cfd0 (FUN_0011cfd0) - patterns: fd
+
+=== DESCRIPTOR TABLES IN DATA SECTIONS ===
+
+=== BOUNDARY CHECKS IN SOCKET FUNCTIONS ===
+Total boundary checks found: 0

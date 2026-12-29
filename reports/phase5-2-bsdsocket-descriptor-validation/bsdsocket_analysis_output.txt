@@ -1,0 +1,866 @@
+=== BSDSOCKET DESCRIPTOR/COUNT/MEMORY VALIDATION ANALYSIS ===
+Build ID: 4603B9B03EB98311F46D17E666810D68B4E1C023000000000000000000000000
+
+=== KNOWN ADDRESSES FROM PRIOR AUDIT ===
+0x51290: NO FUNCTION
+0x517a0: FUN_000517a0
+--- Decompilation of FUN_000517a0 (000517a0) ---
+
+undefined8 FUN_000517a0(undefined8 param_1,undefined4 *param_2)
+
+{
+  undefined8 uVar1;
+  long lVar2;
+  undefined8 local_70;
+  undefined8 local_68;
+  undefined8 local_60;
+  undefined8 local_58;
+  undefined1 *local_50;
+  undefined8 local_48;
+  undefined8 local_40;
+  undefined8 uStack_38;
+  
+  local_40 = 0;
+  uStack_38 = 0;
+  local_50 = (undefined1 *)0x0;
+  local_48 = 0;
+  local_60 = 0;
+  local_58 = 0;
+  if (*(long *)(param_2 + 10) == 0) {
+    lVar2 = 0;
+    local_58 = 0;
+  }
+  else {
+    uVar1 = FUN_000687f0(*(long *)(param_2 + 10),&local_58,4);
+    if ((int)uVar1 != 0) {
+      return uVar1;
+    }
+    lVar2 = *(long *)(param_2 + 10);
+  }
+  local_70 = *(undefined8 *)(param_2 + 2);
+  local_68 = *(undefined8 *)(param_2 + 4);
+  local_48 = CONCAT44(local_48._4_4_,1);
+  local_60 = *(undefined8 *)(param_2 + 8);
+  local_40 = 0;
+  uStack_38 = CONCAT44(param_2[6],(undefined4)uStack_38);
+  local_50 = (undefined1 *)&local_70;
+  uVar1 = FUN_00051500(param_1,*param_2,&local_60,0,0);
+  if ((int)uVar1 != 0) {
+    return uVar1;
+  }
+  if (lVar2 == 0) {
+    return 0;
+  }
+  uVar1 = FUN_000687f0(&local_58,lVar2,4);
+  return uVar1;
+}
+
+
+
+0x51bb0: NO FUNCTION
+0x6b7f0: FUN_0006b7f0
+--- Decompilation of FUN_0006b7f0 (0006b7f0) ---
+
+undefined8
+FUN_0006b7f0(long param_1,int *param_2,undefined4 *param_3,undefined4 param_4,undefined8 *param_5,
+            undefined4 param_6)
+
+{
+  undefined8 uVar1;
+  int iVar2;
+  undefined4 *puVar3;
+  
+  uVar1 = 0;
+  if (param_5[1] != 0) {
+    uVar1 = *param_5;
+  }
+  iVar2 = FUN_00065b90(param_4,uVar1,param_5[1],param_6,*(undefined8 *)(param_1 + 8));
+  *param_2 = iVar2;
+  if (iVar2 < 0) {
+    puVar3 = (undefined4 *)FUN_000675a0();
+    *param_3 = *puVar3;
+    return 0;
+  }
+  return 0;
+}
+
+
+
+0x6be70: NO FUNCTION
+0x6d3a0: NO FUNCTION
+0x6fc40: NO FUNCTION
+0x6ff00: NO FUNCTION
+0x70520: NO FUNCTION
+0x71e60: NO FUNCTION
+0x74bf0: NO FUNCTION
+0x75960: NO FUNCTION
+0x75b40: NO FUNCTION
+0x70f30: NO FUNCTION
+0x77920: NO FUNCTION
+
+=== SEARCHING FOR DESCRIPTOR/COUNT/MEMORY VALIDATION PATTERNS ===
+Function 0x580 (FUN_00000580) contains validation-related patterns
+Function 0x810 (FUN_00000810) contains validation-related patterns
+Function 0x890 (FUN_00000890) contains validation-related patterns
+Function 0x940 (FUN_00000940) contains validation-related patterns
+Function 0xea0 (FUN_00000ea0) contains validation-related patterns
+Function 0xfc0 (FUN_00000fc0) contains validation-related patterns
+Function 0x1060 (FUN_00001060) contains validation-related patterns
+Function 0x1500 (FUN_00001500) contains validation-related patterns
+Function 0x1620 (FUN_00001620) contains validation-related patterns
+Function 0x1680 (FUN_00001680) contains validation-related patterns
+Function 0x1d10 (FUN_00001d10) contains validation-related patterns
+Function 0x20a0 (FUN_000020a0) contains validation-related patterns
+Function 0x23c0 (FUN_000023c0) contains validation-related patterns
+Function 0x24e0 (FUN_000024e0) contains validation-related patterns
+Function 0x25c0 (FUN_000025c0) contains validation-related patterns
+Function 0x26e0 (FUN_000026e0) contains validation-related patterns
+Function 0x27d0 (FUN_000027d0) contains validation-related patterns
+Function 0x2960 (FUN_00002960) contains validation-related patterns
+Function 0x2f50 (FUN_00002f50) contains validation-related patterns
+Function 0x2fe0 (FUN_00002fe0) contains validation-related patterns
+Function 0x40d0 (FUN_000040d0) contains validation-related patterns
+Function 0x4210 (FUN_00004210) contains validation-related patterns
+Function 0x4d60 (FUN_00004d60) contains validation-related patterns
+Function 0x4e50 (FUN_00004e50) contains validation-related patterns
+Function 0x50f0 (FUN_000050f0) contains validation-related patterns
+Function 0x5190 (FUN_00005190) contains validation-related patterns
+Function 0x5220 (FUN_00005220) contains validation-related patterns
+Function 0x52f0 (FUN_000052f0) contains validation-related patterns
+Function 0x5460 (FUN_00005460) contains validation-related patterns
+Function 0x5550 (FUN_00005550) contains validation-related patterns
+Function 0x5590 (FUN_00005590) contains validation-related patterns
+Function 0x5740 (FUN_00005740) contains validation-related patterns
+Function 0x593c (FUN_0000593c) contains validation-related patterns
+Function 0x5990 (FUN_00005990) contains validation-related patterns
+Function 0x5a80 (FUN_00005a80) contains validation-related patterns
+Function 0x5d80 (FUN_00005d80) contains validation-related patterns
+Function 0x5e40 (FUN_00005e40) contains validation-related patterns
+Function 0x5f80 (FUN_00005f80) contains validation-related patterns
+Function 0x60b0 (FUN_000060b0) contains validation-related patterns
+Function 0x61d0 (FUN_000061d0) contains validation-related patterns
+Function 0x6870 (FUN_00006870) contains validation-related patterns
+Function 0x6bd0 (FUN_00006bd0) contains validation-related patterns
+Function 0x6e40 (FUN_00006e40) contains validation-related patterns
+Function 0x86a0 (FUN_000086a0) contains validation-related patterns
+Function 0x87c0 (FUN_000087c0) contains validation-related patterns
+Function 0x8ba0 (FUN_00008ba0) contains validation-related patterns
+Function 0x8cd0 (FUN_00008cd0) contains validation-related patterns
+Function 0x92f0 (FUN_000092f0) contains validation-related patterns
+Function 0x9cf0 (FUN_00009cf0) contains validation-related patterns
+Function 0xa460 (thunk_FUN_00005e40) contains validation-related patterns
+Function 0xbcb0 (FUN_0000bcb0) contains validation-related patterns
+Function 0xbfa0 (FUN_0000bfa0) contains validation-related patterns
+Function 0xd040 (FUN_0000d040) contains validation-related patterns
+Function 0xd280 (FUN_0000d280) contains validation-related patterns
+Function 0xd510 (FUN_0000d510) contains validation-related patterns
+Function 0xd550 (FUN_0000d550) contains validation-related patterns
+Function 0xd7e0 (FUN_0000d7e0) contains validation-related patterns
+Function 0xda60 (FUN_0000da60) contains validation-related patterns
+Function 0xdc90 (FUN_0000dc90) contains validation-related patterns
+Function 0xddb0 (FUN_0000ddb0) contains validation-related patterns
+Function 0xe0c0 (FUN_0000e0c0) contains validation-related patterns
+Function 0xe2f0 (FUN_0000e2f0) contains validation-related patterns
+Function 0xe5f0 (FUN_0000e5f0) contains validation-related patterns
+Function 0xe680 (FUN_0000e680) contains validation-related patterns
+Function 0xead0 (FUN_0000ead0) contains validation-related patterns
+Function 0xf1f0 (FUN_0000f1f0) contains validation-related patterns
+Function 0xf4c0 (FUN_0000f4c0) contains validation-related patterns
+Function 0xf5e0 (FUN_0000f5e0) contains validation-related patterns
+Function 0xf7e0 (FUN_0000f7e0) contains validation-related patterns
+Function 0xfe50 (FUN_0000fe50) contains validation-related patterns
+Function 0x119c0 (FUN_000119c0) contains validation-related patterns
+Function 0x11bc0 (FUN_00011bc0) contains validation-related patterns
+Function 0x11cd0 (FUN_00011cd0) contains validation-related patterns
+Function 0x11dd0 (FUN_00011dd0) contains validation-related patterns
+Function 0x121e0 (FUN_000121e0) contains validation-related patterns
+Function 0x122e0 (FUN_000122e0) contains validation-related patterns
+Function 0x12450 (FUN_00012450) contains validation-related patterns
+Function 0x12c60 (FUN_00012c60) contains validation-related patterns
+Function 0x12d90 (FUN_00012d90) contains validation-related patterns
+Function 0x130c8 (FUN_000130c8) contains validation-related patterns
+Function 0x13180 (FUN_00013180) contains validation-related patterns
+Function 0x13400 (FUN_00013400) contains validation-related patterns
+Function 0x13b50 (FUN_00013b50) contains validation-related patterns
+Function 0x13c60 (FUN_00013c60) contains validation-related patterns
+Function 0x13d90 (FUN_00013d90) contains validation-related patterns
+Function 0x13f90 (FUN_00013f90) contains validation-related patterns
+Function 0x14280 (FUN_00014280) contains validation-related patterns
+Function 0x14420 (FUN_00014420) contains validation-related patterns
+Function 0x15f90 (FUN_00015f90) contains validation-related patterns
+Function 0x167a0 (FUN_000167a0) contains validation-related patterns
+Function 0x17260 (FUN_00017260) contains validation-related patterns
+Function 0x17780 (FUN_00017780) contains validation-related patterns
+Function 0x17c10 (FUN_00017c10) contains validation-related patterns
+Function 0x18d10 (FUN_00018d10) contains validation-related patterns
+Function 0x18db0 (FUN_00018db0) contains validation-related patterns
+Function 0x18e20 (FUN_00018e20) contains validation-related patterns
+Function 0x18f50 (FUN_00018f50) contains validation-related patterns
+Function 0x19de0 (FUN_00019de0) contains validation-related patterns
+Function 0x1a250 (FUN_0001a250) contains validation-related patterns
+Function 0x1a5e0 (FUN_0001a5e0) contains validation-related patterns
+Function 0x1a910 (FUN_0001a910) contains validation-related patterns
+Function 0x1aaf0 (FUN_0001aaf0) contains validation-related patterns
+Function 0x1b5e0 (FUN_0001b5e0) contains validation-related patterns
+Function 0x1b920 (FUN_0001b920) contains validation-related patterns
+Function 0x1c2c0 (FUN_0001c2c0) contains validation-related patterns
+Function 0x1cbf0 (FUN_0001cbf0) contains validation-related patterns
+Function 0x1cda0 (FUN_0001cda0) contains validation-related patterns
+Function 0x1d470 (FUN_0001d470) contains validation-related patterns
+Function 0x1d7a0 (FUN_0001d7a0) contains validation-related patterns
+Function 0x1db10 (FUN_0001db10) contains validation-related patterns
+Function 0x1dd80 (FUN_0001dd80) contains validation-related patterns
+Function 0x1e800 (thunk_FUN_00008cd0) contains validation-related patterns
+Function 0x1e9b0 (FUN_0001e9b0) contains validation-related patterns
+Function 0x1f0f0 (FUN_0001f0f0) contains validation-related patterns
+Function 0x1f710 (FUN_0001f710) contains validation-related patterns
+Function 0x20c80 (FUN_00020c80) contains validation-related patterns
+Function 0x21db0 (FUN_00021db0) contains validation-related patterns
+Function 0x23400 (FUN_00023400) contains validation-related patterns
+Function 0x23580 (FUN_00023580) contains validation-related patterns
+Function 0x236d0 (FUN_000236d0) contains validation-related patterns
+Function 0x23870 (FUN_00023870) contains validation-related patterns
+Function 0x23c40 (FUN_00023c40) contains validation-related patterns
+Function 0x269f0 (FUN_000269f0) contains validation-related patterns
+Function 0x26c70 (FUN_00026c70) contains validation-related patterns
+Function 0x27260 (FUN_00027260) contains validation-related patterns
+Function 0x27340 (FUN_00027340) contains validation-related patterns
+Function 0x28090 (FUN_00028090) contains validation-related patterns
+Function 0x291f0 (FUN_000291f0) contains validation-related patterns
+Function 0x29a70 (FUN_00029a70) contains validation-related patterns
+Function 0x2a300 (FUN_0002a300) contains validation-related patterns
+Function 0x2b540 (FUN_0002b540) contains validation-related patterns
+Function 0x2b640 (FUN_0002b640) contains validation-related patterns
+Function 0x2b700 (FUN_0002b700) contains validation-related patterns
+Function 0x2bd60 (FUN_0002bd60) contains validation-related patterns
+Function 0x2c2f0 (FUN_0002c2f0) contains validation-related patterns
+Function 0x2c420 (FUN_0002c420) contains validation-related patterns
+Function 0x2c540 (FUN_0002c540) contains validation-related patterns
+Function 0x2c7d0 (FUN_0002c7d0) contains validation-related patterns
+Function 0x2d000 (FUN_0002d000) contains validation-related patterns
+Function 0x2d1c0 (FUN_0002d1c0) contains validation-related patterns
+Function 0x2d730 (FUN_0002d730) contains validation-related patterns
+Function 0x2dfa0 (FUN_0002dfa0) contains validation-related patterns
+Function 0x2e86c (FUN_0002e86c) contains validation-related patterns
+Function 0x2eaf0 (FUN_0002eaf0) contains validation-related patterns
+Function 0x310d0 (FUN_000310d0) contains validation-related patterns
+Function 0x31370 (FUN_00031370) contains validation-related patterns
+Function 0x318a0 (FUN_000318a0) contains validation-related patterns
+Function 0x31d30 (FUN_00031d30) contains validation-related patterns
+Function 0x320d0 (FUN_000320d0) contains validation-related patterns
+Function 0x321c0 (FUN_000321c0) contains validation-related patterns
+Function 0x32f00 (FUN_00032f00) contains validation-related patterns
+Function 0x37bf0 (FUN_00037bf0) contains validation-related patterns
+Function 0x37f00 (FUN_00037f00) contains validation-related patterns
+Function 0x38630 (FUN_00038630) contains validation-related patterns
+Function 0x39be0 (FUN_00039be0) contains validation-related patterns
+Function 0x39cc0 (FUN_00039cc0) contains validation-related patterns
+Function 0x3a1f0 (FUN_0003a1f0) contains validation-related patterns
+Function 0x3a438 (FUN_0003a438) contains validation-related patterns
+Function 0x3a640 (FUN_0003a640) contains validation-related patterns
+Function 0x3b680 (FUN_0003b680) contains validation-related patterns
+Function 0x3b8a0 (FUN_0003b8a0) contains validation-related patterns
+Function 0x3c540 (FUN_0003c540) contains validation-related patterns
+Function 0x3c840 (FUN_0003c840) contains validation-related patterns
+Function 0x3c8e0 (FUN_0003c8e0) contains validation-related patterns
+Function 0x3cc00 (FUN_0003cc00) contains validation-related patterns
+Function 0x3cc14 (FUN_0003cc14) contains validation-related patterns
+Function 0x3d230 (FUN_0003d230) contains validation-related patterns
+Function 0x3d380 (FUN_0003d380) contains validation-related patterns
+Function 0x3d5e0 (FUN_0003d5e0) contains validation-related patterns
+Function 0x3d7c0 (FUN_0003d7c0) contains validation-related patterns
+Function 0x3dcd0 (FUN_0003dcd0) contains validation-related patterns
+Function 0x3e260 (FUN_0003e260) contains validation-related patterns
+Function 0x3e410 (FUN_0003e410) contains validation-related patterns
+Function 0x3e5b0 (FUN_0003e5b0) contains validation-related patterns
+Function 0x3e7b0 (FUN_0003e7b0) contains validation-related patterns
+Function 0x3f0dc (FUN_0003f0dc) contains validation-related patterns
+Function 0x3f250 (FUN_0003f250) contains validation-related patterns
+Function 0x3f470 (FUN_0003f470) contains validation-related patterns
+Function 0x3f860 (FUN_0003f860) contains validation-related patterns
+Function 0x40550 (FUN_00040550) contains validation-related patterns
+Function 0x419d0 (FUN_000419d0) contains validation-related patterns
+Function 0x41d50 (FUN_00041d50) contains validation-related patterns
+Function 0x41f10 (FUN_00041f10) contains validation-related patterns
+Function 0x42260 (FUN_00042260) contains validation-related patterns
+Function 0x42720 (FUN_00042720) contains validation-related patterns
+Function 0x427c0 (FUN_000427c0) contains validation-related patterns
+Function 0x428a0 (FUN_000428a0) contains validation-related patterns
+Function 0x42900 (FUN_00042900) contains validation-related patterns
+Function 0x429a0 (FUN_000429a0) contains validation-related patterns
+Function 0x437d0 (FUN_000437d0) contains validation-related patterns
+Function 0x44120 (FUN_00044120) contains validation-related patterns
+Function 0x44250 (FUN_00044250) contains validation-related patterns
+Function 0x44390 (FUN_00044390) contains validation-related patterns
+Function 0x44840 (FUN_00044840) contains validation-related patterns
+Function 0x45a40 (FUN_00045a40) contains validation-related patterns
+Function 0x45b20 (FUN_00045b20) contains validation-related patterns
+Function 0x461a0 (FUN_000461a0) contains validation-related patterns
+Function 0x46390 (FUN_00046390) contains validation-related patterns
+Function 0x46590 (FUN_00046590) contains validation-related patterns
+Function 0x46a00 (FUN_00046a00) contains validation-related patterns
+Function 0x470f0 (FUN_000470f0) contains validation-related patterns
+Function 0x47570 (FUN_00047570) contains validation-related patterns
+Function 0x47840 (FUN_00047840) contains validation-related patterns
+Function 0x47cf0 (FUN_00047cf0) contains validation-related patterns
+Function 0x47d50 (FUN_00047d50) contains validation-related patterns
+Function 0x48100 (FUN_00048100) contains validation-related patterns
+Function 0x485e0 (FUN_000485e0) contains validation-related patterns
+Function 0x486c0 (FUN_000486c0) contains validation-related patterns
+Function 0x48de0 (FUN_00048de0) contains validation-related patterns
+Function 0x4b980 (FUN_0004b980) contains validation-related patterns
+Function 0x4bee0 (FUN_0004bee0) contains validation-related patterns
+Function 0x4c5a0 (FUN_0004c5a0) contains validation-related patterns
+Function 0x4c850 (FUN_0004c850) contains validation-related patterns
+Function 0x4cc70 (FUN_0004cc70) contains validation-related patterns
+Function 0x4d1e0 (FUN_0004d1e0) contains validation-related patterns
+Function 0x4d8a0 (FUN_0004d8a0) contains validation-related patterns
+Function 0x4d9a0 (FUN_0004d9a0) contains validation-related patterns
+Function 0x4da50 (FUN_0004da50) contains validation-related patterns
+Function 0x4dbf0 (FUN_0004dbf0) contains validation-related patterns
+Function 0x4e070 (FUN_0004e070) contains validation-related patterns
+Function 0x4ea10 (FUN_0004ea10) contains validation-related patterns
+Function 0x4ed00 (FUN_0004ed00) contains validation-related patterns
+Function 0x4ef80 (FUN_0004ef80) contains validation-related patterns
+Function 0x4f2e0 (FUN_0004f2e0) contains validation-related patterns
+Function 0x4fce0 (FUN_0004fce0) contains validation-related patterns
+Function 0x4fda0 (FUN_0004fda0) contains validation-related patterns
+Function 0x50770 (FUN_00050770) contains validation-related patterns
+Function 0x51390 (FUN_00051390) contains validation-related patterns
+Function 0x518a0 (FUN_000518a0) contains validation-related patterns
+Function 0x521b0 (FUN_000521b0) contains validation-related patterns
+Function 0x52320 (FUN_00052320) contains validation-related patterns
+Function 0x52910 (FUN_00052910) contains validation-related patterns
+Function 0x52920 (FUN_00052920) contains validation-related patterns
+Function 0x53150 (FUN_00053150) contains validation-related patterns
+Function 0x53360 (FUN_00053360) contains validation-related patterns
+Function 0x537f0 (FUN_000537f0) contains validation-related patterns
+Function 0x53f70 (FUN_00053f70) contains validation-related patterns
+Function 0x54250 (FUN_00054250) contains validation-related patterns
+Function 0x54570 (FUN_00054570) contains validation-related patterns
+Function 0x552e0 (FUN_000552e0) contains validation-related patterns
+Function 0x55590 (FUN_00055590) contains validation-related patterns
+Function 0x56040 (FUN_00056040) contains validation-related patterns
+Function 0x56190 (FUN_00056190) contains validation-related patterns
+Function 0x562e0 (FUN_000562e0) contains validation-related patterns
+Function 0x568d0 (FUN_000568d0) contains validation-related patterns
+Function 0x56a90 (FUN_00056a90) contains validation-related patterns
+Function 0x56bd0 (FUN_00056bd0) contains validation-related patterns
+Function 0x56f00 (FUN_00056f00) contains validation-related patterns
+Function 0x56fa0 (FUN_00056fa0) contains validation-related patterns
+Function 0x576d0 (FUN_000576d0) contains validation-related patterns
+Function 0x57750 (FUN_00057750) contains validation-related patterns
+Function 0x581b0 (FUN_000581b0) contains validation-related patterns
+Function 0x58260 (FUN_00058260) contains validation-related patterns
+Function 0x585a0 (FUN_000585a0) contains validation-related patterns
+Function 0x58d30 (FUN_00058d30) contains validation-related patterns
+Function 0x5abd0 (FUN_0005abd0) contains validation-related patterns
+Function 0x5b250 (FUN_0005b250) contains validation-related patterns
+Function 0x5b950 (FUN_0005b950) contains validation-related patterns
+Function 0x5c010 (FUN_0005c010) contains validation-related patterns
+Function 0x5c2a0 (FUN_0005c2a0) contains validation-related patterns
+Function 0x5c360 (FUN_0005c360) contains validation-related patterns
+Function 0x5c400 (FUN_0005c400) contains validation-related patterns
+Function 0x5c980 (FUN_0005c980) contains validation-related patterns
+Function 0x5cdb0 (FUN_0005cdb0) contains validation-related patterns
+Function 0x5d210 (FUN_0005d210) contains validation-related patterns
+Function 0x5d420 (FUN_0005d420) contains validation-related patterns
+Function 0x5d5a0 (FUN_0005d5a0) contains validation-related patterns
+Function 0x5d9c0 (FUN_0005d9c0) contains validation-related patterns
+Function 0x5dea0 (FUN_0005dea0) contains validation-related patterns
+Function 0x5e560 (FUN_0005e560) contains validation-related patterns
+Function 0x5e800 (FUN_0005e800) contains validation-related patterns
+Function 0x5e940 (FUN_0005e940) contains validation-related patterns
+Function 0x5eb10 (FUN_0005eb10) contains validation-related patterns
+Function 0x5ebf0 (FUN_0005ebf0) contains validation-related patterns
+Function 0x5ec10 (FUN_0005ec10) contains validation-related patterns
+Function 0x5f1b0 (FUN_0005f1b0) contains validation-related patterns
+Function 0x5f5d0 (FUN_0005f5d0) contains validation-related patterns
+Function 0x5f6d0 (FUN_0005f6d0) contains validation-related patterns
+Function 0x5f8d0 (FUN_0005f8d0) contains validation-related patterns
+Function 0x5fca0 (FUN_0005fca0) contains validation-related patterns
+Function 0x5fd40 (FUN_0005fd40) contains validation-related patterns
+Function 0x5ff60 (FUN_0005ff60) contains validation-related patterns
+Function 0x603e0 (FUN_000603e0) contains validation-related patterns
+Function 0x60b50 (FUN_00060b50) contains validation-related patterns
+Function 0x615e0 (FUN_000615e0) contains validation-related patterns
+Function 0x618a0 (FUN_000618a0) contains validation-related patterns
+Function 0x619e0 (FUN_000619e0) contains validation-related patterns
+Function 0x61b40 (FUN_00061b40) contains validation-related patterns
+Function 0x61fd0 (FUN_00061fd0) contains validation-related patterns
+Function 0x62480 (FUN_00062480) contains validation-related patterns
+Function 0x62580 (FUN_00062580) contains validation-related patterns
+Function 0x625e0 (FUN_000625e0) contains validation-related patterns
+Function 0x62b60 (FUN_00062b60) contains validation-related patterns
+Function 0x63300 (FUN_00063300) contains validation-related patterns
+Function 0x639c0 (FUN_000639c0) contains validation-related patterns
+Function 0x63a90 (FUN_00063a90) contains validation-related patterns
+Function 0x63e00 (FUN_00063e00) contains validation-related patterns
+Function 0x63ee0 (FUN_00063ee0) contains validation-related patterns
+Function 0x63f40 (FUN_00063f40) contains validation-related patterns
+Function 0x63f90 (FUN_00063f90) contains validation-related patterns
+Function 0x640d0 (FUN_000640d0) contains validation-related patterns
+Function 0x64150 (FUN_00064150) contains validation-related patterns
+Function 0x64630 (FUN_00064630) contains validation-related patterns
+Function 0x649d0 (FUN_000649d0) contains validation-related patterns
+Function 0x64b60 (FUN_00064b60) contains validation-related patterns
+Function 0x64c40 (FUN_00064c40) contains validation-related patterns
+Function 0x64d50 (FUN_00064d50) contains validation-related patterns
+Function 0x64e40 (FUN_00064e40) contains validation-related patterns
+Function 0x64f20 (FUN_00064f20) contains validation-related patterns
+Function 0x65000 (FUN_00065000) contains validation-related patterns
+Function 0x650f0 (FUN_000650f0) contains validation-related patterns
+Function 0x651c0 (FUN_000651c0) contains validation-related patterns
+Function 0x65290 (FUN_00065290) contains validation-related patterns
+Function 0x65450 (FUN_00065450) contains validation-related patterns
+Function 0x65520 (FUN_00065520) contains validation-related patterns
+Function 0x65620 (FUN_00065620) contains validation-related patterns
+Function 0x65710 (FUN_00065710) contains validation-related patterns
+Function 0x65800 (FUN_00065800) contains validation-related patterns
+Function 0x658f0 (FUN_000658f0) contains validation-related patterns
+Function 0x659c0 (FUN_000659c0) contains validation-related patterns
+Function 0x65aa0 (FUN_00065aa0) contains validation-related patterns
+Function 0x65b90 (FUN_00065b90) contains validation-related patterns
+Function 0x65c90 (FUN_00065c90) contains validation-related patterns
+Function 0x65e60 (FUN_00065e60) contains validation-related patterns
+Function 0x65f10 (FUN_00065f10) contains validation-related patterns
+Function 0x65fe0 (FUN_00065fe0) contains validation-related patterns
+Function 0x660b0 (FUN_000660b0) contains validation-related patterns
+Function 0x66190 (FUN_00066190) contains validation-related patterns
+Function 0x66520 (FUN_00066520) contains validation-related patterns
+Function 0x665e0 (FUN_000665e0) contains validation-related patterns
+Function 0x666d0 (FUN_000666d0) contains validation-related patterns
+Function 0x66790 (FUN_00066790) contains validation-related patterns
+Function 0x66a50 (FUN_00066a50) contains validation-related patterns
+Function 0x66b20 (FUN_00066b20) contains validation-related patterns
+Function 0x66c00 (FUN_00066c00) contains validation-related patterns
+Function 0x670f0 (FUN_000670f0) contains validation-related patterns
+Function 0x672f0 (FUN_000672f0) contains validation-related patterns
+Function 0x67390 (FUN_00067390) contains validation-related patterns
+Function 0x67600 (FUN_00067600) contains validation-related patterns
+Function 0x67760 (FUN_00067760) contains validation-related patterns
+Function 0x67980 (FUN_00067980) contains validation-related patterns
+Function 0x67a60 (FUN_00067a60) contains validation-related patterns
+Function 0x689e0 (FUN_000689e0) contains validation-related patterns
+Function 0x68dc0 (FUN_00068dc0) contains validation-related patterns
+Function 0x68e60 (FUN_00068e60) contains validation-related patterns
+Function 0x68fd0 (FUN_00068fd0) contains validation-related patterns
+Function 0x69730 (FUN_00069730) contains validation-related patterns
+Function 0x69900 (FUN_00069900) contains validation-related patterns
+Function 0x69ad0 (FUN_00069ad0) contains validation-related patterns
+Function 0x69ba0 (FUN_00069ba0) contains validation-related patterns
+Function 0x69c00 (FUN_00069c00) contains validation-related patterns
+Function 0x69c60 (FUN_00069c60) contains validation-related patterns
+Function 0x69e20 (FUN_00069e20) contains validation-related patterns
+Function 0x6a980 (FUN_0006a980) contains validation-related patterns
+Function 0x6abe0 (FUN_0006abe0) contains validation-related patterns
+Function 0x6ae10 (FUN_0006ae10) contains validation-related patterns
+Function 0x6d8f0 (FUN_0006d8f0) contains validation-related patterns
+Function 0x6e1c0 (FUN_0006e1c0) contains validation-related patterns
+Function 0x6fa70 (FUN_0006fa70) contains validation-related patterns
+Function 0x708a0 (FUN_000708a0) contains validation-related patterns
+Function 0x70ae0 (FUN_00070ae0) contains validation-related patterns
+Function 0x70c30 (FUN_00070c30) contains validation-related patterns
+Function 0x72be0 (FUN_00072be0) contains validation-related patterns
+Function 0x72d60 (FUN_00072d60) contains validation-related patterns
+Function 0x747b0 (FUN_000747b0) contains validation-related patterns
+Function 0x74b70 (FUN_00074b70) contains validation-related patterns
+Function 0x74cf0 (FUN_00074cf0) contains validation-related patterns
+Function 0x75860 (FUN_00075860) contains validation-related patterns
+Function 0x75c40 (FUN_00075c40) contains validation-related patterns
+Function 0x75f90 (FUN_00075f90) contains validation-related patterns
+Function 0x76d80 (FUN_00076d80) contains validation-related patterns
+Function 0x77430 (FUN_00077430) contains validation-related patterns
+Function 0x7a670 (FUN_0007a670) contains validation-related patterns
+Function 0x7aa00 (FUN_0007aa00) contains validation-related patterns
+Function 0x7b4e0 (FUN_0007b4e0) contains validation-related patterns
+Function 0x7b5a0 (FUN_0007b5a0) contains validation-related patterns
+Function 0x7beb0 (FUN_0007beb0) contains validation-related patterns
+Function 0x7bf00 (FUN_0007bf00) contains validation-related patterns
+Function 0x7c2e0 (FUN_0007c2e0) contains validation-related patterns
+Function 0x7cfc0 (FUN_0007cfc0) contains validation-related patterns
+Function 0x7fde0 (FUN_0007fde0) contains validation-related patterns
+Function 0x807a0 (FUN_000807a0) contains validation-related patterns
+Function 0x80be0 (FUN_00080be0) contains validation-related patterns
+Function 0x80cf0 (FUN_00080cf0) contains validation-related patterns
+Function 0x80e40 (FUN_00080e40) contains validation-related patterns
+Function 0x81300 (FUN_00081300) contains validation-related patterns
+Function 0x81530 (FUN_00081530) contains validation-related patterns
+Function 0x81b10 (FUN_00081b10) contains validation-related patterns
+Function 0x81dc0 (FUN_00081dc0) contains validation-related patterns
+Function 0x81e40 (FUN_00081e40) contains validation-related patterns
+Function 0x81fc0 (FUN_00081fc0) contains validation-related patterns
+Function 0x82ae0 (FUN_00082ae0) contains validation-related patterns
+Function 0x83ae0 (FUN_00083ae0) contains validation-related patterns
+Function 0x83e90 (FUN_00083e90) contains validation-related patterns
+Function 0x83fd0 (FUN_00083fd0) contains validation-related patterns
+Function 0x84a90 (FUN_00084a90) contains validation-related patterns
+Function 0x84e40 (FUN_00084e40) contains validation-related patterns
+Function 0x851f0 (FUN_000851f0) contains validation-related patterns
+Function 0x86a70 (FUN_00086a70) contains validation-related patterns
+Function 0x86e30 (FUN_00086e30) contains validation-related patterns
+Function 0x871d0 (FUN_000871d0) contains validation-related patterns
+Function 0x87910 (FUN_00087910) contains validation-related patterns
+Function 0x885b0 (FUN_000885b0) contains validation-related patterns
+Function 0x88790 (FUN_00088790) contains validation-related patterns
+Function 0x88af0 (FUN_00088af0) contains validation-related patterns
+Function 0x88bf0 (FUN_00088bf0) contains validation-related patterns
+Function 0x88cb0 (FUN_00088cb0) contains validation-related patterns
+Function 0x88d50 (FUN_00088d50) contains validation-related patterns
+Function 0x88e70 (FUN_00088e70) contains validation-related patterns
+Function 0x88f70 (FUN_00088f70) contains validation-related patterns
+Function 0x89330 (FUN_00089330) contains validation-related patterns
+Function 0x894f0 (FUN_000894f0) contains validation-related patterns
+Function 0x8b110 (FUN_0008b110) contains validation-related patterns
+Function 0x8bfd0 (FUN_0008bfd0) contains validation-related patterns
+Function 0x8d570 (FUN_0008d570) contains validation-related patterns
+Function 0x8d730 (FUN_0008d730) contains validation-related patterns
+Function 0x8d960 (FUN_0008d960) contains validation-related patterns
+Function 0x8dc90 (FUN_0008dc90) contains validation-related patterns
+Function 0x8e8d0 (FUN_0008e8d0) contains validation-related patterns
+Function 0x8ecd0 (FUN_0008ecd0) contains validation-related patterns
+Function 0x8f4f0 (FUN_0008f4f0) contains validation-related patterns
+Function 0x8fa00 (FUN_0008fa00) contains validation-related patterns
+Function 0x90060 (FUN_00090060) contains validation-related patterns
+Function 0x90600 (FUN_00090600) contains validation-related patterns
+Function 0x907a0 (FUN_000907a0) contains validation-related patterns
+Function 0x90de0 (FUN_00090de0) contains validation-related patterns
+Function 0x91020 (FUN_00091020) contains validation-related patterns
+Function 0x91530 (FUN_00091530) contains validation-related patterns
+Function 0x91680 (FUN_00091680) contains validation-related patterns
+Function 0x918f0 (FUN_000918f0) contains validation-related patterns
+Function 0x91ac0 (FUN_00091ac0) contains validation-related patterns
+Function 0x928b0 (FUN_000928b0) contains validation-related patterns
+Function 0x92fa0 (FUN_00092fa0) contains validation-related patterns
+Function 0x937e0 (FUN_000937e0) contains validation-related patterns
+Function 0x93c90 (FUN_00093c90) contains validation-related patterns
+Function 0x948b0 (FUN_000948b0) contains validation-related patterns
+Function 0x94b20 (FUN_00094b20) contains validation-related patterns
+Function 0x95e40 (FUN_00095e40) contains validation-related patterns
+Function 0x97f20 (FUN_00097f20) contains validation-related patterns
+Function 0x981c0 (FUN_000981c0) contains validation-related patterns
+Function 0x98460 (FUN_00098460) contains validation-related patterns
+Function 0x98770 (FUN_00098770) contains validation-related patterns
+Function 0x98850 (FUN_00098850) contains validation-related patterns
+Function 0x99ca0 (FUN_00099ca0) contains validation-related patterns
+Function 0x99de0 (FUN_00099de0) contains validation-related patterns
+Function 0x99ec0 (FUN_00099ec0) contains validation-related patterns
+Function 0x99f50 (thunk_FUN_000e4ad0) contains validation-related patterns
+Function 0x9a0a0 (FUN_0009a0a0) contains validation-related patterns
+Function 0x9a910 (FUN_0009a910) contains validation-related patterns
+Function 0x9ab60 (FUN_0009ab60) contains validation-related patterns
+Function 0x9ac30 (FUN_0009ac30) contains validation-related patterns
+Function 0x9ad30 (FUN_0009ad30) contains validation-related patterns
+Function 0x9ae90 (FUN_0009ae90) contains validation-related patterns
+Function 0x9af10 (FUN_0009af10) contains validation-related patterns
+Function 0x9b140 (FUN_0009b140) contains validation-related patterns
+Function 0x9b190 (FUN_0009b190) contains validation-related patterns
+Function 0x9b200 (FUN_0009b200) contains validation-related patterns
+Function 0x9b2c0 (thunk_FUN_001189c0) contains validation-related patterns
+Function 0x9caa0 (FUN_0009caa0) contains validation-related patterns
+Function 0x9cba0 (FUN_0009cba0) contains validation-related patterns
+Function 0x9d060 (FUN_0009d060) contains validation-related patterns
+Function 0x9e090 (FUN_0009e090) contains validation-related patterns
+Function 0x9eb50 (FUN_0009eb50) contains validation-related patterns
+Function 0x9ef70 (FUN_0009ef70) contains validation-related patterns
+Function 0x9f460 (FUN_0009f460) contains validation-related patterns
+Function 0x9fab0 (FUN_0009fab0) contains validation-related patterns
+Function 0xa16a0 (FUN_000a16a0) contains validation-related patterns
+Function 0xa1af0 (FUN_000a1af0) contains validation-related patterns
+Function 0xa1fa0 (FUN_000a1fa0) contains validation-related patterns
+Function 0xa2130 (FUN_000a2130) contains validation-related patterns
+Function 0xa2300 (FUN_000a2300) contains validation-related patterns
+Function 0xa2af0 (FUN_000a2af0) contains validation-related patterns
+Function 0xa2e20 (FUN_000a2e20) contains validation-related patterns
+Function 0xa3030 (FUN_000a3030) contains validation-related patterns
+Function 0xa3190 (FUN_000a3190) contains validation-related patterns
+Function 0xa3620 (FUN_000a3620) contains validation-related patterns
+Function 0xa3720 (FUN_000a3720) contains validation-related patterns
+Function 0xa40f0 (FUN_000a40f0) contains validation-related patterns
+Function 0xa41c0 (FUN_000a41c0) contains validation-related patterns
+Function 0xa4370 (FUN_000a4370) contains validation-related patterns
+Function 0xa48d0 (FUN_000a48d0) contains validation-related patterns
+Function 0xa5eb0 (FUN_000a5eb0) contains validation-related patterns
+Function 0xa6060 (FUN_000a6060) contains validation-related patterns
+Function 0xa6250 (FUN_000a6250) contains validation-related patterns
+Function 0xa7b00 (FUN_000a7b00) contains validation-related patterns
+Function 0xa7f70 (FUN_000a7f70) contains validation-related patterns
+Function 0xa8a30 (FUN_000a8a30) contains validation-related patterns
+Function 0xa8bf0 (FUN_000a8bf0) contains validation-related patterns
+Function 0xa9050 (FUN_000a9050) contains validation-related patterns
+Function 0xa91c0 (FUN_000a91c0) contains validation-related patterns
+Function 0xa9b80 (FUN_000a9b80) contains validation-related patterns
+Function 0xab5e0 (thunk_FUN_000ad870) contains validation-related patterns
+Function 0xad7d0 (FUN_000ad7d0) contains validation-related patterns
+Function 0xad870 (FUN_000ad870) contains validation-related patterns
+Function 0xad940 (FUN_000ad940) contains validation-related patterns
+Function 0xadb10 (FUN_000adb10) contains validation-related patterns
+Function 0xae7a0 (FUN_000ae7a0) contains validation-related patterns
+Function 0xaef70 (FUN_000aef70) contains validation-related patterns
+Function 0xaf570 (FUN_000af570) contains validation-related patterns
+Function 0xafbc0 (FUN_000afbc0) contains validation-related patterns
+Function 0xafd20 (FUN_000afd20) contains validation-related patterns
+Function 0xafdb0 (FUN_000afdb0) contains validation-related patterns
+Function 0xb067c (FUN_000b067c) contains validation-related patterns
+Function 0xb0a60 (FUN_000b0a60) contains validation-related patterns
+Function 0xb1240 (FUN_000b1240) contains validation-related patterns
+Function 0xb14b0 (FUN_000b14b0) contains validation-related patterns
+Function 0xb17a0 (FUN_000b17a0) contains validation-related patterns
+Function 0xb1900 (FUN_000b1900) contains validation-related patterns
+Function 0xb47c0 (FUN_000b47c0) contains validation-related patterns
+Function 0xb4a00 (FUN_000b4a00) contains validation-related patterns
+Function 0xb58f0 (FUN_000b58f0) contains validation-related patterns
+Function 0xb6420 (FUN_000b6420) contains validation-related patterns
+Function 0xb66a0 (FUN_000b66a0) contains validation-related patterns
+Function 0xb69f0 (FUN_000b69f0) contains validation-related patterns
+Function 0xb6ca0 (FUN_000b6ca0) contains validation-related patterns
+Function 0xb7f70 (FUN_000b7f70) contains validation-related patterns
+Function 0xb86c0 (FUN_000b86c0) contains validation-related patterns
+Function 0xb8d70 (FUN_000b8d70) contains validation-related patterns
+Function 0xbbbc0 (FUN_000bbbc0) contains validation-related patterns
+Function 0xbbc30 (FUN_000bbc30) contains validation-related patterns
+Function 0xbc470 (FUN_000bc470) contains validation-related patterns
+Function 0xbc4e0 (FUN_000bc4e0) contains validation-related patterns
+Function 0xbcd10 (FUN_000bcd10) contains validation-related patterns
+Function 0xbcd30 (FUN_000bcd30) contains validation-related patterns
+Function 0xbcdc0 (FUN_000bcdc0) contains validation-related patterns
+Function 0xbd100 (FUN_000bd100) contains validation-related patterns
+Function 0xbd1b0 (FUN_000bd1b0) contains validation-related patterns
+Function 0xbd2e0 (FUN_000bd2e0) contains validation-related patterns
+Function 0xbdfd0 (FUN_000bdfd0) contains validation-related patterns
+Function 0xbe4c0 (FUN_000be4c0) contains validation-related patterns
+Function 0xbe760 (FUN_000be760) contains validation-related patterns
+Function 0xbec80 (FUN_000bec80) contains validation-related patterns
+Function 0xbeda0 (FUN_000beda0) contains validation-related patterns
+Function 0xbf140 (FUN_000bf140) contains validation-related patterns
+Function 0xbfb30 (FUN_000bfb30) contains validation-related patterns
+Function 0xc2290 (FUN_000c2290) contains validation-related patterns
+Function 0xc2a50 (FUN_000c2a50) contains validation-related patterns
+Function 0xc2b20 (FUN_000c2b20) contains validation-related patterns
+Function 0xc3150 (FUN_000c3150) contains validation-related patterns
+Function 0xc5aa0 (FUN_000c5aa0) contains validation-related patterns
+Function 0xc6184 (FUN_000c6184) contains validation-related patterns
+Function 0xc6660 (FUN_000c6660) contains validation-related patterns
+Function 0xc6d70 (FUN_000c6d70) contains validation-related patterns
+Function 0xc7ab0 (FUN_000c7ab0) contains validation-related patterns
+Function 0xc83b0 (FUN_000c83b0) contains validation-related patterns
+Function 0xc91c0 (FUN_000c91c0) contains validation-related patterns
+Function 0xc9c50 (FUN_000c9c50) contains validation-related patterns
+Function 0xcadb0 (FUN_000cadb0) contains validation-related patterns
+Function 0xcb180 (FUN_000cb180) contains validation-related patterns
+Function 0xcc9f0 (FUN_000cc9f0) contains validation-related patterns
+Function 0xccb00 (FUN_000ccb00) contains validation-related patterns
+Function 0xccd50 (FUN_000ccd50) contains validation-related patterns
+Function 0xcce50 (FUN_000cce50) contains validation-related patterns
+Function 0xcd810 (FUN_000cd810) contains validation-related patterns
+Function 0xce680 (FUN_000ce680) contains validation-related patterns
+Function 0xcea70 (FUN_000cea70) contains validation-related patterns
+Function 0xceaa0 (FUN_000ceaa0) contains validation-related patterns
+Function 0xcebf0 (FUN_000cebf0) contains validation-related patterns
+Function 0xcf480 (FUN_000cf480) contains validation-related patterns
+Function 0xcf540 (FUN_000cf540) contains validation-related patterns
+Function 0xcfd50 (FUN_000cfd50) contains validation-related patterns
+Function 0xd2520 (FUN_000d2520) contains validation-related patterns
+Function 0xd2f10 (thunk_FUN_000a9050) contains validation-related patterns
+Function 0xd31e0 (FUN_000d31e0) contains validation-related patterns
+Function 0xd3230 (FUN_000d3230) contains validation-related patterns
+Function 0xd3540 (FUN_000d3540) contains validation-related patterns
+Function 0xd36c0 (FUN_000d36c0) contains validation-related patterns
+Function 0xd3870 (FUN_000d3870) contains validation-related patterns
+Function 0xd3a30 (FUN_000d3a30) contains validation-related patterns
+Function 0xd3c40 (thunk_FUN_000d5ad0) contains validation-related patterns
+Function 0xd3c50 (thunk_FUN_000d5d10) contains validation-related patterns
+Function 0xd3c60 (thunk_FUN_000d6100) contains validation-related patterns
+Function 0xd3c70 (thunk_FUN_000d6300) contains validation-related patterns
+Function 0xd3c80 (thunk_FUN_000d6500) contains validation-related patterns
+Function 0xd3ca0 (thunk_FUN_000d6b90) contains validation-related patterns
+Function 0xd3cb0 (thunk_FUN_000d6d90) contains validation-related patterns
+Function 0xd3cc0 (thunk_FUN_000d8600) contains validation-related patterns
+Function 0xd3cd0 (thunk_FUN_000d87b0) contains validation-related patterns
+Function 0xd3ce0 (thunk_FUN_000d6f90) contains validation-related patterns
+Function 0xd3cf0 (thunk_FUN_000d71d0) contains validation-related patterns
+Function 0xd3d20 (thunk_FUN_000d82d0) contains validation-related patterns
+Function 0xd3da0 (thunk_FUN_000d9100) contains validation-related patterns
+Function 0xd3e90 (thunk_FUN_000d55c0) contains validation-related patterns
+Function 0xd3ea0 (thunk_FUN_000d4f50) contains validation-related patterns
+Function 0xd3eb0 (thunk_FUN_000d7c50) contains validation-related patterns
+Function 0xd3ec0 (thunk_FUN_000d8960) contains validation-related patterns
+Function 0xd3ed0 (thunk_FUN_000d5040) contains validation-related patterns
+Function 0xd3ef0 (thunk_FUN_000d8dc0) contains validation-related patterns
+Function 0xd3fa0 (thunk_FUN_000d5ad0) contains validation-related patterns
+Function 0xd3fb0 (thunk_FUN_000d6300) contains validation-related patterns
+Function 0xd3fc0 (thunk_FUN_000d6500) contains validation-related patterns
+Function 0xd3fe0 (thunk_FUN_000d6d90) contains validation-related patterns
+Function 0xd3ff0 (thunk_FUN_000d8600) contains validation-related patterns
+Function 0xd4010 (FUN_000d4010) contains validation-related patterns
+Function 0xd40d0 (thunk_FUN_000d4f50) contains validation-related patterns
+Function 0xd4f50 (FUN_000d4f50) contains validation-related patterns
+Function 0xd5040 (FUN_000d5040) contains validation-related patterns
+Function 0xd5190 (FUN_000d5190) contains validation-related patterns
+Function 0xd55c0 (FUN_000d55c0) contains validation-related patterns
+Function 0xd5610 (FUN_000d5610) contains validation-related patterns
+Function 0xd5ad0 (FUN_000d5ad0) contains validation-related patterns
+Function 0xd5d10 (FUN_000d5d10) contains validation-related patterns
+Function 0xd5f80 (FUN_000d5f80) contains validation-related patterns
+Function 0xd6100 (FUN_000d6100) contains validation-related patterns
+Function 0xd6300 (FUN_000d6300) contains validation-related patterns
+Function 0xd6500 (FUN_000d6500) contains validation-related patterns
+Function 0xd6910 (FUN_000d6910) contains validation-related patterns
+Function 0xd6b90 (FUN_000d6b90) contains validation-related patterns
+Function 0xd6d90 (FUN_000d6d90) contains validation-related patterns
+Function 0xd6f90 (FUN_000d6f90) contains validation-related patterns
+Function 0xd71d0 (FUN_000d71d0) contains validation-related patterns
+Function 0xd7c50 (FUN_000d7c50) contains validation-related patterns
+Function 0xd7f20 (FUN_000d7f20) contains validation-related patterns
+Function 0xd8100 (FUN_000d8100) contains validation-related patterns
+Function 0xd82d0 (FUN_000d82d0) contains validation-related patterns
+Function 0xd8600 (FUN_000d8600) contains validation-related patterns
+Function 0xd87b0 (FUN_000d87b0) contains validation-related patterns
+Function 0xd8960 (FUN_000d8960) contains validation-related patterns
+Function 0xd8dc0 (FUN_000d8dc0) contains validation-related patterns
+Function 0xd9100 (FUN_000d9100) contains validation-related patterns
+Function 0xd9310 (FUN_000d9310) contains validation-related patterns
+Function 0xd94d0 (FUN_000d94d0) contains validation-related patterns
+Function 0xd9900 (FUN_000d9900) contains validation-related patterns
+Function 0xe3650 (FUN_000e3650) contains validation-related patterns
+Function 0xe3710 (FUN_000e3710) contains validation-related patterns
+Function 0xe3a90 (FUN_000e3a90) contains validation-related patterns
+Function 0xe4060 (FUN_000e4060) contains validation-related patterns
+Function 0xe4ad0 (FUN_000e4ad0) contains validation-related patterns
+Function 0xe5490 (FUN_000e5490) contains validation-related patterns
+Function 0xe5990 (FUN_000e5990) contains validation-related patterns
+Function 0xe5a10 (FUN_000e5a10) contains validation-related patterns
+Function 0xe5b10 (FUN_000e5b10) contains validation-related patterns
+Function 0xe6bc0 (FUN_000e6bc0) contains validation-related patterns
+Function 0xe6c80 (FUN_000e6c80) contains validation-related patterns
+Function 0xe6d70 (FUN_000e6d70) contains validation-related patterns
+Function 0xe6f00 (FUN_000e6f00) contains validation-related patterns
+Function 0xe8140 (FUN_000e8140) contains validation-related patterns
+Function 0xe8520 (FUN_000e8520) contains validation-related patterns
+Function 0xe8aa0 (FUN_000e8aa0) contains validation-related patterns
+Function 0xe8b60 (FUN_000e8b60) contains validation-related patterns
+Function 0xe9fd0 (FUN_000e9fd0) contains validation-related patterns
+Function 0xeae10 (FUN_000eae10) contains validation-related patterns
+Function 0xeaf90 (FUN_000eaf90) contains validation-related patterns
+Function 0xeb420 (FUN_000eb420) contains validation-related patterns
+Function 0xeb480 (FUN_000eb480) contains validation-related patterns
+Function 0xec6d0 (FUN_000ec6d0) contains validation-related patterns
+Function 0xed5a0 (FUN_000ed5a0) contains validation-related patterns
+Function 0xee280 (FUN_000ee280) contains validation-related patterns
+Function 0xee410 (FUN_000ee410) contains validation-related patterns
+Function 0xee6c0 (FUN_000ee6c0) contains validation-related patterns
+Function 0xee850 (FUN_000ee850) contains validation-related patterns
+Function 0xeea40 (FUN_000eea40) contains validation-related patterns
+Function 0xeeb00 (FUN_000eeb00) contains validation-related patterns
+Function 0xeec40 (FUN_000eec40) contains validation-related patterns
+Function 0xeeca0 (FUN_000eeca0) contains validation-related patterns
+Function 0xeff80 (FUN_000eff80) contains validation-related patterns
+Function 0xf0520 (FUN_000f0520) contains validation-related patterns
+Function 0xf0610 (FUN_000f0610) contains validation-related patterns
+Function 0xf0620 (FUN_000f0620) contains validation-related patterns
+Function 0xf0640 (FUN_000f0640) contains validation-related patterns
+Function 0xf0710 (FUN_000f0710) contains validation-related patterns
+Function 0xf0720 (FUN_000f0720) contains validation-related patterns
+Function 0xf0730 (FUN_000f0730) contains validation-related patterns
+Function 0xf0740 (FUN_000f0740) contains validation-related patterns
+Function 0xf0a20 (FUN_000f0a20) contains validation-related patterns
+Function 0xf2c50 (FUN_000f2c50) contains validation-related patterns
+Function 0xf33d0 (FUN_000f33d0) contains validation-related patterns
+Function 0xf5670 (FUN_000f5670) contains validation-related patterns
+Function 0xf71c0 (FUN_000f71c0) contains validation-related patterns
+Function 0xf7500 (FUN_000f7500) contains validation-related patterns
+Function 0xf7920 (FUN_000f7920) contains validation-related patterns
+Function 0xf7940 (FUN_000f7940) contains validation-related patterns
+Function 0xf7960 (FUN_000f7960) contains validation-related patterns
+Function 0xf7c80 (FUN_000f7c80) contains validation-related patterns
+Function 0xf7d50 (FUN_000f7d50) contains validation-related patterns
+Function 0xf7dd0 (FUN_000f7dd0) contains validation-related patterns
+Function 0xf82d0 (FUN_000f82d0) contains validation-related patterns
+Function 0xf8400 (FUN_000f8400) contains validation-related patterns
+Function 0xf9400 (FUN_000f9400) contains validation-related patterns
+Function 0xf94a0 (FUN_000f94a0) contains validation-related patterns
+Function 0xfbad0 (FUN_000fbad0) contains validation-related patterns
+Function 0xfc820 (FUN_000fc820) contains validation-related patterns
+Function 0xfd0e0 (FUN_000fd0e0) contains validation-related patterns
+Function 0xfdcd0 (FUN_000fdcd0) contains validation-related patterns
+Function 0xfdf70 (FUN_000fdf70) contains validation-related patterns
+Function 0xfefd0 (FUN_000fefd0) contains validation-related patterns
+Function 0x100630 (FUN_00100630) contains validation-related patterns
+Function 0x102110 (FUN_00102110) contains validation-related patterns
+Function 0x1046b0 (FUN_001046b0) contains validation-related patterns
+Function 0x1074b0 (FUN_001074b0) contains validation-related patterns
+Function 0x107620 (FUN_00107620) contains validation-related patterns
+Function 0x107810 (FUN_00107810) contains validation-related patterns
+Function 0x107a50 (FUN_00107a50) contains validation-related patterns
+Function 0x107b30 (FUN_00107b30) contains validation-related patterns
+Function 0x108ee0 (FUN_00108ee0) contains validation-related patterns
+Function 0x1092f0 (FUN_001092f0) contains validation-related patterns
+Function 0x1093a0 (FUN_001093a0) contains validation-related patterns
+Function 0x1095f0 (FUN_001095f0) contains validation-related patterns
+Function 0x109760 (FUN_00109760) contains validation-related patterns
+Function 0x109810 (thunk_FUN_00109760) contains validation-related patterns
+Function 0x109ab0 (FUN_00109ab0) contains validation-related patterns
+Function 0x109f20 (FUN_00109f20) contains validation-related patterns
+Function 0x109ff0 (FUN_00109ff0) contains validation-related patterns
+Function 0x10a2e0 (FUN_0010a2e0) contains validation-related patterns
+Function 0x10a4a0 (FUN_0010a4a0) contains validation-related patterns
+Function 0x10a7b0 (FUN_0010a7b0) contains validation-related patterns
+Function 0x10a840 (FUN_0010a840) contains validation-related patterns
+Function 0x10aaa0 (FUN_0010aaa0) contains validation-related patterns
+Function 0x10b340 (FUN_0010b340) contains validation-related patterns
+Function 0x10fd00 (FUN_0010fd00) contains validation-related patterns
+Function 0x10fd10 (FUN_0010fd10) contains validation-related patterns
+Function 0x10fd20 (FUN_0010fd20) contains validation-related patterns
+Function 0x10fd40 (FUN_0010fd40) contains validation-related patterns
+Function 0x10fd50 (FUN_0010fd50) contains validation-related patterns
+Function 0x10fd60 (FUN_0010fd60) contains validation-related patterns
+Function 0x10fd70 (FUN_0010fd70) contains validation-related patterns
+Function 0x110a30 (FUN_00110a30) contains validation-related patterns
+Function 0x110d00 (FUN_00110d00) contains validation-related patterns
+Function 0x110f30 (FUN_00110f30) contains validation-related patterns
+Function 0x110f70 (FUN_00110f70) contains validation-related patterns
+Function 0x111260 (FUN_00111260) contains validation-related patterns
+Function 0x114110 (FUN_00114110) contains validation-related patterns
+Function 0x1141c0 (FUN_001141c0) contains validation-related patterns
+Function 0x114a50 (FUN_00114a50) contains validation-related patterns
+Function 0x114bb0 (FUN_00114bb0) contains validation-related patterns
+Function 0x114d10 (FUN_00114d10) contains validation-related patterns
+Function 0x114e70 (FUN_00114e70) contains validation-related patterns
+Function 0x114fd0 (FUN_00114fd0) contains validation-related patterns
+Function 0x115130 (FUN_00115130) contains validation-related patterns
+Function 0x1151c0 (FUN_001151c0) contains validation-related patterns
+Function 0x1154b0 (FUN_001154b0) contains validation-related patterns
+Function 0x115ab0 (FUN_00115ab0) contains validation-related patterns
+Function 0x117b10 (FUN_00117b10) contains validation-related patterns
+Function 0x117bf0 (thunk_FUN_00117e70) contains validation-related patterns
+Function 0x117da0 (FUN_00117da0) contains validation-related patterns
+Function 0x117e70 (FUN_00117e70) contains validation-related patterns
+Function 0x118040 (FUN_00118040) contains validation-related patterns
+Function 0x1181a0 (FUN_001181a0) contains validation-related patterns
+Function 0x118490 (FUN_00118490) contains validation-related patterns
+Function 0x1186f0 (FUN_001186f0) contains validation-related patterns
+Function 0x118930 (FUN_00118930) contains validation-related patterns
+Function 0x1189c0 (FUN_001189c0) contains validation-related patterns
+Function 0x118a50 (FUN_00118a50) contains validation-related patterns
+Function 0x118bb0 (FUN_00118bb0) contains validation-related patterns
+Function 0x119f40 (FUN_00119f40) contains validation-related patterns
+Function 0x11b4d0 (FUN_0011b4d0) contains validation-related patterns
+Function 0x11cfa0 (FUN_0011cfa0) contains validation-related patterns
+Function 0x11cfd0 (FUN_0011cfd0) contains validation-related patterns
+Function 0x11d130 (FUN_0011d130) contains validation-related patterns
+Function 0x11d140 (FUN_0011d140) contains validation-related patterns
+Function 0x11dee0 (FUN_0011dee0) contains validation-related patterns
+Function 0x11e510 (thunk_FUN_0011f600) contains validation-related patterns
+Function 0x11f2c0 (FUN_0011f2c0) contains validation-related patterns
+Function 0x11f600 (FUN_0011f600) contains validation-related patterns
+Function 0x11f700 (FUN_0011f700) contains validation-related patterns
+Function 0x11f800 (FUN_0011f800) contains validation-related patterns
+Function 0x120e60 (FUN_00120e60) contains validation-related patterns
+Function 0x120e70 (FUN_00120e70) contains validation-related patterns
+Function 0x121530 (FUN_00121530) contains validation-related patterns
+Function 0x1215a0 (FUN_001215a0) contains validation-related patterns
+Function 0x121600 (FUN_00121600) contains validation-related patterns
+
+=== SEARCHING FOR SOCKET DESCRIPTOR TABLES ===
+
+=== SEARCHING FOR BOUNDARY CHECKS ===
