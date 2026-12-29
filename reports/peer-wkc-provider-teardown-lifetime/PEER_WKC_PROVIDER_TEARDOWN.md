@@ -11,6 +11,11 @@ The requested evidence set is incomplete. Neither exact lifecycle input (`PEER_W
 Search scope: current workspace, `C:\Users\ianbo\Desktop\switch 1 codex`. The named Markdown inputs were not found. In `switch\switch\analysis\webkit_peer\objdump`, these `peer_wkc` disassembly files were present:
 
 | Artifact | Label in filename | Bytes | SHA-256 |
+
+
+## Correction (review, 2026-12-29)
+
+Missing-input claim corrected: relevant webkit_wkc evidence does exist in the repository in PEER_WKC_PROVIDER_CALLERS.md and CERT_BLOCKLIST_CALLBACK_RESOLUTION.md, including webkit_wkc artifacts. The exact named input PEER_WKC_PASTEBOARD_LIFECYCLE.md was not located and remains UNKNOWN/missing; that absence must not be conflated with absence of all relevant evidence. Verdict remains UNKNOWN. Provider creation/destruction, teardown, synchronization, callback overlap and delayed-callback requirements remain MISSING/incomplete until the available evidence above is incorporated. No use-after-free is claimed.
 |---|---:|---:|---|
 | `core_0_23.0.0_peer_wkc.disasm` | 23.0.0, core 0 | 1,653,227 | `AC926C3D7B4EE345213CC0BCCE4ED144450DE093EC5B3A31C0F515C5B184EBFA` |
 | `core_0_23.5.0_peer_wkc.disasm` | 23.5.0, core 0 | 1,653,227 | `AFAA9D3661E99DB49CCD445D7EF6FA9B1694CA84EA895658C517AEE478214608` |
