@@ -38,13 +38,13 @@ function parseTask(input: unknown, currentCount: number): ResearchTask {
 }
 
 export async function listIntegrationTasks(): Promise<ResearchTask[]> {
-  return getTasks();
+  return getTasks(true);
 }
 
 export async function addIntegrationTask(input: unknown): Promise<ResearchTask> {
   if (!kvConfigured) throw new IntegrationError(503, 'kv_not_configured');
   return withTaskStoreLock(async () => {
-    const current = await getTasks();
+    const current = await getTasks(true);
     const candidate = parseTask(input, current.length);
     const result = appendTask(current, candidate);
     if (!result.ok) throw new IntegrationError(result.status, result.code);
@@ -65,7 +65,7 @@ export async function removeIntegrationTask(id: string): Promise<void> {
     throw new IntegrationError(400, 'invalid_id');
   }
   return withTaskStoreLock(async () => {
-    const current = await getTasks();
+    const current = await getTasks(true);
     const [claim, submission] = await Promise.all([
       kv(['HGET', CLAIMS_KEY, id]),
       kv(['HGET', SUBMISSIONS_KEY, id]),
