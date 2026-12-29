@@ -4,7 +4,11 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feat/project-zero-oauth-mcp-admin]
+    branches: [main]
+
+concurrency:
+  group: integration-api-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
