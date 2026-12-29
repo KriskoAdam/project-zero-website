@@ -6,7 +6,7 @@ export type TaskIcon = 'network' | 'lock' | 'certificate' | 'layers' | 'ipc' | '
 export interface TaskText { description: string; checklist: string[]; }
 export interface ResearchTask {
   id: string; number: string; title: string; icon: TaskIcon; color: string;
-  priority: TaskPriority; phase: number; tags: string[]; due: string;
+  priority: TaskPriority; phase?: number; tags?: string[]; due?: string;
   status: TaskStatus; assignee: string | null; output: string; prompt: string;
   reviewed?: boolean; text: Record<Locale, TaskText>;
 }
