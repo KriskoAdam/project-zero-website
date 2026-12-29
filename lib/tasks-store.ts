@@ -280,10 +280,7 @@ export async function getTasks(): Promise<ResearchTask[]> {
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
             if (record.version === 20) {
-              const visible = parsed.filter((task) => PHASE3_TASK_IDS.has(task.id));
-              return renumberTasks(
-                visible.length > 0 ? visible : researchTasks.map(ensurePromptOutput),
-              );
+              return renumberTasks(activatePhase3(parsed));
             }
             if (record.version === 18 || record.version === 19) {
               return renumberTasks(activatePhase3(parsed));
