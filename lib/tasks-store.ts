@@ -399,9 +399,15 @@ function activatePhase5(tasks: ResearchTask[]): ResearchTask[] {
       .filter((task) => PHASE5_TASK_IDS.has(task.id))
       .map((task) => [task.id, task]),
   );
-  return researchTasks.map((seed) =>
-    ensurePromptOutput(existing.get(seed.id) ?? seed),
-  );
+  // Integration-managed tasks are explicitly namespaced and remain
+  // active alongside the twelve curated seed tasks.
+  const integrationTasks = tasks.filter((task) => task.id.startsWith('mcp-'));
+  return [
+    ...researchTasks.map((seed) =>
+      ensurePromptOutput(existing.get(seed.id) ?? seed),
+    ),
+    ...integrationTasks,
+  ];
 }
 
 /** Legacy helper used while normalizing pre-Phase-2 KV copies.
@@ -467,7 +473,9 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   }
   const merged = [
     ...archived,
-    ...tasks.filter((task) => PHASE5_TASK_IDS.has(task.id)),
+    ...tasks.filter(
+      (task) => PHASE5_TASK_IDS.has(task.id) || task.id.startsWith('mcp-'),
+    ),
   ];
   await kv([
     'SET',
