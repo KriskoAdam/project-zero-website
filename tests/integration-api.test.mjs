@@ -45,7 +45,7 @@ test('integration task namespace survives task projection and save', async () =>
 test('add validates namespaced IDs and rejects duplicates', async () => {
   const service = await read('../lib/integration-tasks.ts');
   const core = await read('../lib/integration-task-core.mjs');
-  assert.match(core, /\\^mcp-/);
+  assert.ok(core.includes('/^mcp-'));
   assert.match(core, /duplicate_id/);
   assert.match(core, /invalid_title_or_description/);
   assert.match(service, /sanitizeTasks\\(\\[result\\.task\\]\\)/);
