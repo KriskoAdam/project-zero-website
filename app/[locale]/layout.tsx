@@ -4,7 +4,7 @@ import { locales, localeTitle, type Locale } from '@/lib/content';
 import { ogLocales, siteOrigin } from '@/lib/site';
 import { MatrixIntro } from '@/components/MatrixIntro';
 import { ScrollReveal } from '@/components/ScrollReveal';
-
+import  AmbientEffects  from  '@/components/AmbientEffects';
 const inter = Inter({
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
@@ -93,6 +93,7 @@ export default async function LocaleLayout({
         />
         <MatrixIntro />
         <ScrollReveal />
+        <AmbientEffects  locale={locale}  />
         {children}
       </body>
     </html>
