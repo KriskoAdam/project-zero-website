@@ -45,6 +45,11 @@ Static edges exist (service registration, ProcessMessage dispatch tables, ACL de
 | Artifact | Path (relative to `.../switch/switch`) | Bytes | SHA-256 | Verified here |
 |---|---|---:|---|---|
 | bsdsocket NCA | `23.6.0/13e72855720adedf9ebdcf88a22f1e9d.nca` | 943,616 | `13e72855720adedf9ebdcf88a22f1e9dd27cc5199a20f11dd81bd38988fe2b14` | Yes, local hash |
+
+
+## Correction (review, 2026-12-29)
+
+The 143-handler inventory reconciles with the corrected dispatch report and the 143-row TSV. It was not independently re-disassembled for all 143 handlers: 13 compare-chain entries were not independently re-disassembled and rely on prior dispatch evidence. Verdict NOT_ESTABLISHED remains.
 | bsdsocket `main` (NSO0, flags `0x3f`) | `Firmware_23.6.0/titles/0100000000000012_bsdsocket/Program/13e72855720adedf9ebdcf88a22f1e9d.nca/section0/main` | 935,108 | `f1be57c1b95f9faa5f2c7a030c20a1bd224d71f03415ba3cf1f41b6ecff59361` | Yes; build-id `4603b9b03eb98311f46d17e666810d68b4e1c023000000000000000000000000` |
 | bsdsocket `main.npdm` | same directory, `main.npdm` | 1,196 | `802d4487d3d37399a3027149e57b1bb2e4d0708eb55bcea96622e016bc82dfe1` | Yes, local hash |
 | 23.6.0 `systemWeb` `main` | `Firmware_23.6.0/titles/0100000000001042_systemWeb/Program/2c500250512b7a14f504ac75e8388439.nca/section0/main` | 7,020,545 | `e671165cc4cc448eb676e73a9caa2e979405455513417c2bfff8c60f48892234` | Yes |
