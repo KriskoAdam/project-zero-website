@@ -14,5 +14,10 @@
       "service": "project-zero-research"
     }
   ],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://project-zero.adam-krisko.workers.dev",
+    "GITHUB_REPO": "KriskoAdam/project-zero-website",
+    "GITHUB_BRANCH": "main"
+  },
   "observability": { "enabled": true }
 }
