@@ -516,3 +516,16 @@ These are listed openly so a subsequent pass can either close them or keep the s
 ## Correction (review, 2026-12-29)
 
 This correction supersedes any contrary statement above, including §10.2 and any plain-language summary wording. The +0xa0 virtual target is UNKNOWN / UNREACHABLE_IN_SCOPED_EVIDENCE, not STATIC_ONLY and not PAGE_REACHABLE. The XPath::evaluatePredicate symbol identity and any page-reachability claim remain INFERRED/UNKNOWN and are not independently proven by this report; §9 was proposed only and was not performed. No crash, exploit, or page-reachability claim is made.
+
+
+## Correction (review, 2026-12-29, final)
+
+This correction supersedes the contradictory statements in Sections 6.1, 6.2, 10.2, 12 and the plain-language summary where applicable, and supersedes the earlier appended correction where it differs.
+
+WC01_PAGE_REACHABILITY_AUDIT.md is available in the project repository at reports/wc01-page-reachability/WC01_PAGE_REACHABILITY_AUDIT.md and was retrieved and used in Section 0.1. Section 6.2 must not describe this report as absent from the project or treat its contents as unavailable.
+
+The concrete target of the XPath vtable+0xa0 slot remains UNKNOWN. The zero-match scan covers the supplied ELF text and rodata extracts, but those extracts do not include the relocation-bearing vtable region. Consequently, the absence of a matching pointer in those scanned files does not establish that the slot cannot resolve to 0x195bfa4. Replace the specific-edge verdict UNREACHABLE_IN_SCOPED_EVIDENCE with UNKNOWN.
+
+The overall verdict remains STATIC_ONLY: static XPath-related callsites and allocation patterns are documented, but the complete page-controlled path through the candidate virtual dispatch is not established.
+
+The self-review's required-verdict row is corrected to STATIC_ONLY for the overall report and UNKNOWN for the specific virtual-dispatch target. No page-reachability, crash or exploit claim is made.
