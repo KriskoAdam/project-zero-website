@@ -10,6 +10,13 @@ import {
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
+const validInput = {
+  id: 'mcp-example-audit',
+  title: 'Example audit',
+  description: 'Inspect the target and document evidence.',
+  checklist: ['Inspect code', 'Record evidence'],
+};
+
 test('integration API requires authentication and exposes only GET/POST/DELETE', async () => {
   const route = await read('../app/api/integration/tasks/route.ts');
   const remove = await read('../app/api/integration/tasks/[id]/route.ts');
