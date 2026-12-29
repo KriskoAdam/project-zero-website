@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/content';
 
-/** PROJECT ZERO Research Phase 4 task seed.
- * The public /tasks page displays only these twelve Phase 4 tasks (1.0-12.0).
+/** PROJECT ZERO Research Phase 5 task seed.
+ * The public /tasks page displays only these twelve Phase 5 tasks (1.0-12.0).
  * Earlier task records, claims, submissions and report files are retained
  * in storage/repository history and are not deleted by this phase switch.
  */
