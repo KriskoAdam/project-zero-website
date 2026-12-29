@@ -44,25 +44,12 @@ test('integration task namespace survives task projection and save', async () =>
 
 test('add validates namespaced IDs and rejects duplicates', async () => {
   const service = await read('../lib/integration-tasks.ts');
-  assert.match(service, /\^mcp-/);
-  assert.match(service, /duplicate_id/);
-  assert.match(service, /invalid_title_or_description/);
-  assert.match(service, /sanitizeTasks\(\[task\]\)/);
+  const core = await read('../lib/integration-task-core.mjs');
+  assert.match(core, /\\^mcp-/);
+  assert.match(core, /duplicate_id/);
+  assert.match(core, /invalid_title_or_description/);
+  assert.match(service, /sanitizeTasks\\(\\[result\\.task\\]\\)/);
 });
-
-import {
-  appendTask,
-  createTaskCandidate,
-  removeTask,
-  secureTokenEqual,
-} from '../lib/integration-task-core.mjs';
-
-const validInput = {
-  id: 'mcp-example-audit',
-  title: 'Example audit',
-  description: 'Inspect the target and document evidence.',
-  checklist: ['Inspect code', 'Record evidence'],
-};
 
 test('bearer token comparison accepts only an exact token', () => {
   assert.equal(secureTokenEqual('a'.repeat(64), 'a'.repeat(64)), true);
