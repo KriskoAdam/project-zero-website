@@ -49,6 +49,14 @@ All hashes recomputed on disk during this task (`sha256sum`). Integrity is archi
 
 **Address convention summary:**
 - NSO server/app images: VMAs in decompressed flat NSO image, `.text` at VMA `0x0`; `image[vaddr]` = `file[vaddr + 0x100]` for flat NSO0 (flags `0x38`).
+
+
+## Correction (review, 2026-12-29)
+
+- Missing-input claim corrected: IPC_DISPATCH_AUTH_BOUNDARIES.md does exist in this repository at reports/ipc-dispatch-auth-boundaries/IPC_DISPATCH_AUTH_BOUNDARIES.md. It was absent only from the analyst's local directory; it must be incorporated or explicitly documented as not reviewed, not described as nonexistent.
+- HIPC header size corrected: word0 + word1 are two 32-bit words stored by a 64-bit str x8, i.e. 8 bytes total, not 16 bytes. Any 16-byte header statement in this report is superseded by this correction.
+- Downgrade: buffer ownership, kernel mapping, domain-object semantics and transfer assumptions that were labelled VERIFIED without local proof are downgraded to UNKNOWN until supported by local evidence. Pointer+size descriptor structure alone does not prove ownership or kernel mapping.
+- Verdict remains PARTIAL. PID/domain/handle semantics remain unconfirmed.
 - FS.kip1: module VA with load base = 0, identical to byte offset in decompressed `FS_image.bin`.
 - All addresses written `0x...` are hexadecimal.
 - No address convention mixing. No runtime VA convention used (module loader base unknown from static analysis).
