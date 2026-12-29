@@ -511,3 +511,8 @@ Items I would still need to flip the `+0xa0 → 0x195bfa4` edge from `UNREACHABL
 - Independent reconciliation of the audit's `0x0b63208` caller-function-head address with the local byte evidence (§5.1), either by locating the correct CFI entry for the caller or by accepting the audit's label as an alignment-based approximation.
 
 These are listed openly so a subsequent pass can either close them or keep the specific-edge verdict at its current value.
+
+
+## Correction (review, 2026-12-29)
+
+This correction supersedes any contrary statement above, including §10.2 and any plain-language summary wording. The +0xa0 virtual target is UNKNOWN / UNREACHABLE_IN_SCOPED_EVIDENCE, not STATIC_ONLY and not PAGE_REACHABLE. The XPath::evaluatePredicate symbol identity and any page-reachability claim remain INFERRED/UNKNOWN and are not independently proven by this report; §9 was proposed only and was not performed. No crash, exploit, or page-reachability claim is made.
