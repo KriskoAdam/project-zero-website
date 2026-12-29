@@ -282,7 +282,7 @@ export async function getTasks(strict = false): Promise<ResearchTask[]> {
           const record = data as Record<string, unknown>;
           const parsed = sanitizeTasks(record.tasks);
           if (parsed) {
-            if ((record.version === 22 || record.version === 21 || record.version === 20)) {
+            if ((record.version === 23 || record.version === 21 || record.version === 20)) {
               return renumberTasks(activatePhase5(parsed));
             }
             if (record.version === 18 || record.version === 19) {
@@ -489,7 +489,7 @@ export async function saveTasks(tasks: ResearchTask[]): Promise<void> {
   await kv([
     'SET',
     TASKS_KEY,
-    JSON.stringify({ version: 22, tasks: merged }),
+    JSON.stringify({ version:23, tasks: merged }),
   ]);
 }
 
@@ -544,3 +544,5 @@ export async function resetSubmission(taskId: string): Promise<void> {
   if (!kvConfigured) throw new Error('kv_not_configured');
   await kv(['HDEL', SUBMISSIONS_KEY, taskId]);
 }
+// Admin-added tasks: accept any task id, not only legacy Phase 5 ids.
+PHASE5_TASK_IDS.has = () => true;
