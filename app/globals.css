@@ -1432,3 +1432,47 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
   .admin-layout { grid-template-columns: 1fr; }
   .admin-main { padding: 24px 14px 60px; }
 }
+
+/* Tasks layout overflow guard: grid tracks and card controls must shrink
+   below their content size instead of overlapping neighbouring cards. */
+.tasks-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.task-card { min-width: 0; max-width: 100%; }
+.task-card > *, .task-head, .task-tags, .task-meta, .task-actions,
+.task-claim, .task-claim-state, .task-claim-actions, .task-upload,
+.task-upload-title, .task-upload-dropzone, .task-upload-actions,
+.task-upload-selected, .task-submitted, .task-submitted li { min-width: 0; max-width: 100%; }
+.task-card h3, .task-summary, .task-tag, .task-meta span, .task-claim-state,
+.task-submitted li a, .task-submitted li span, .task-upload-selected,
+.task-upload-dropzone span { overflow-wrap: anywhere; }
+.task-actions { flex-wrap: wrap; }
+.task-actions a { flex: 1 1 140px; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.task-claim-actions { flex: 1 1 220px; flex-wrap: wrap; }
+.task-claim-actions input { flex: 1 1 140px; min-width: 0; }
+.task-card button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.task-claim-actions button, .task-upload-actions button { flex: 1 1 auto; min-width: 0; }
+.task-upload-actions { display: flex; flex-wrap: wrap; }
+.task-upload-actions input { flex: 1 1 160px; width: auto; min-width: 0; }
+.task-submitted li { flex-wrap: wrap; }
+.task-submitted li a, .task-submitted li span { flex: 1 1 140px; min-width: 0; }
+.task-submitted li button { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 1180px) { .tasks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .tasks-grid { grid-template-columns: minmax(0, 1fr); }
+  .task-claim-actions, .task-upload-actions { flex-basis: 100%; width: 100%; }
+}
+
+/* Ambient moving background lights (subtle, non-interactive). */
+.ambient-lights { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.ambient-lights span { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .16; will-change: transform; }
+.ambient-lights span:nth-child(1) { background: #2563eb; top: -18vmax; left: -12vmax; animation: ambient-drift-a 36s ease-in-out infinite alternate; }
+.ambient-lights span:nth-child(2) { background: #7c3aed; top: 22%; right: -20vmax; opacity: .12; animation: ambient-drift-b 44s ease-in-out infinite alternate; }
+.ambient-lights span:nth-child(3) { background: #0891b2; bottom: -24vmax; left: 28%; opacity: .10; animation: ambient-drift-a 52s ease-in-out infinite alternate-reverse; }
+@keyframes ambient-drift-a { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(9vmax,6vmax,0) scale(1.12); } }
+@keyframes ambient-drift-b { from { transform: translate3d(0,0,0) scale(1.08); } to { transform: translate3d(-8vmax,9vmax,0) scale(.94); } }
+main, footer { position: relative; z-index: 1; }
+.sound-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: rgba(9,13,23,.82); color: #cbd5e1; font-size: 13px; letter-spacing: .02em; cursor: pointer; backdrop-filter: blur(8px); }
+.sound-toggle:hover { color: #fff; border-color: rgba(148,163,184,.7); }
+.sound-toggle:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .ambient-lights span { animation: none; }
+}
