@@ -300,3 +300,8 @@ Checklist against the original AI TASK 7.0 prompt:
 Verification of the report against the binaries: every address, hash, count and quoted instruction above was re-checked against the raw words/bytes and script outputs on 2026-12-29 (Sections 2–4; raw log `cert_callback_analysis/wkc_cb_evidence.txt`). One correction was made during review: the ADR instructions in the core_3 setter are at `0xe198` and `0xe1a8` (the preceding words at `0xe194`/`0xe1a4` are `nop`); both ADR targets decode to `0x109670`.
 
 Items that remain missing and cannot be fixed from the named inputs (listed openly): standalone symbol-map files; the external caller of `WKCWebKitSetPasteboardProcs` and its init/teardown sequence; thread/ownership guarantees from source; any runtime or console verification.
+
+
+## Correction (review, 2026-12-29)
+
+Any statement that no component registers the callback should be read as: no internal caller was found in the four named binaries; the external registering component, its identity and timing remain UNKNOWN. PARTIAL remains.
