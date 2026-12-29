@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getTasks } from '@/lib/tasks-store';
 import { kv, kvConfigured, kvHash } from '@/lib/kv';
+import { withTaskStoreLock } from '@/lib/task-store-lock';
 
 /**
  * Report upload for research tasks (files, folders, .zip, ...).
@@ -489,6 +490,16 @@ export async function POST(request: Request) {
       path: `${folder}/${f.relativePath}`,
       buffer: f.buffer,
     }));
+    // Reserve the task before the external GitHub commit so integration
+    // removal cannot race an in-flight report upload.
+    if (kvConfigured) {
+      await withTaskStoreLock(async () => {
+        await kv(['HSET', SUBMISSIONS_KEY, task.id, JSON.stringify({
+          by: name, path: folder, url: '', at: new Date().toISOString(),
+          files: files.length, completed: false,
+        })]);
+      });
+    }
     await commitFiles(files, message);
 
     const submission: Submission = {
@@ -500,11 +511,9 @@ export async function POST(request: Request) {
       completed: true,
     };
     if (kvConfigured) {
-      try {
+      await withTaskStoreLock(async () => {
         await kv(['HSET', SUBMISSIONS_KEY, task.id, JSON.stringify(submission)]);
-      } catch {
-        // marking completed is best-effort; the commit already landed
-      }
+      });
     }
     return NextResponse.json({ ok: true, ...submission });
   } catch {
