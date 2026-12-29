@@ -17,7 +17,8 @@ test('integration API requires authentication and exposes only GET/POST/DELETE',
 
 test('bearer token comparison is constant-time and admin sessions remain supported', async () => {
   const service = await read('../lib/integration-tasks.ts');
-  assert.match(service, /timingSafeEqual/);
+  const core = await read('../lib/integration-task-core.mjs');
+  assert.match(core, /timingSafeEqual/);
   assert.match(service, /PROJECT_ZERO_ADMIN_API_TOKEN/);
   assert.match(service, /verifySessionToken/);
 });
@@ -28,7 +29,8 @@ test('task mutations are locked and remove checks claims and submissions', async
   assert.match(service, /withTaskStoreLock/);
   assert.match(service, /HGET', CLAIMS_KEY/);
   assert.match(service, /HGET', SUBMISSIONS_KEY/);
-  assert.match(service, /task_has_claim_or_submission/);
+  const core = await read('../lib/integration-task-core.mjs');
+  assert.match(core, /task_has_claim_or_submission/);
   assert.match(lock, /'NX', 'EX'/);
   assert.match(lock, /redis.call\('GET', KEYS\[1\]\) == ARGV\[1\]/);
 });
