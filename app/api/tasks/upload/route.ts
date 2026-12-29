@@ -494,7 +494,7 @@ export async function POST(request: Request) {
     // removal cannot race an in-flight report upload.
     if (kvConfigured) {
       await withTaskStoreLock(async () => {
-        const stillActive = (await getTasks()).some((active) => active.id === task.id);
+        const stillActive = (await getTasks(true)).some((active) => active.id === task.id);
         if (!stillActive) throw new Error('task_removed');
         await kv(['HSET', SUBMISSIONS_KEY, task.id, JSON.stringify({
           by: name, path: folder, url: '', at: new Date().toISOString(),
