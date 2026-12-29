@@ -44,17 +44,6 @@ const taskText = (
   ja: { description: enDescription, checklist: enChecklist },
 });
 
-const common = `
-PROJECT ZERO RESEARCH RULES:
-- Work only from the exact named reports and artifacts. If an input is absent, stop that branch and mark it UNKNOWN; do not substitute a similarly named file.
-- Record artifact filename, firmware/build label, byte size and SHA-256 whenever the artifact is available. Distinguish archive identity, internal build consistency, Nintendo authenticity, and physical-console attribution.
-- State the address convention for every address (ELF VA, NRO VA, NSO offset, or file offset). Do not mix conventions.
-- Every material claim must cite a report section, file path, hash, disassembly instruction, test, or runtime log.
-- Separate VERIFIED, INFERRED, NOT TESTED and UNKNOWN. Include counter-evidence and missing prerequisites.
-- Do not infer a vulnerability from a suspicious pattern alone. Do not claim a crash, exploit primitive, privilege escalation, or jailbreak without a complete, independently reproducible evidence chain.
-- No destructive console testing, no unauthorized targets, and no attempts to bypass access controls. Runtime checks, if any, must be benign and performed only on the project-owned test setup.
-- Deliver the named Markdown report and any supporting tables/scripts/logs. Include a short plain-language summary and a self-review checklist at the end.
-`;
 
 export const researchTasks: ResearchTask[] = [
   {
