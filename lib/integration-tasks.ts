@@ -72,7 +72,7 @@ function parseTask(input: unknown, currentCount: number): ResearchTask {
     assignee: null,
     title,
     output: typeof body.output === 'string' && body.output.trim()
-      ? body.output.trim().replace(/[^\\w.\\- ]/g, '').slice(0, 120)
+      ? body.output.trim().replace(/[^a-zA-Z0-9_. -]/g, '').slice(0, 120)
       : 'REPORT.md',
     prompt: typeof body.prompt === 'string' ? body.prompt : '',
     text: {
