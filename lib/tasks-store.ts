@@ -398,6 +398,7 @@ function appendNewTasks(tasks: ResearchTask[]): ResearchTask[] {
  * their status/reviewed/assignee fields; previous phases are archived
  * on saveTasks and are not exposed in the active task list. */
 function activatePhase5(tasks: ResearchTask[]): ResearchTask[] {
+  return(tasks);
   const existing = new Map(
     tasks
       .filter((task) => PHASE5_TASK_IDS.has(task.id))
