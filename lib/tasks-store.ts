@@ -27,7 +27,7 @@ import {
  * by this migration.
  */
 
-const TASKS_KEY = 'pz:tasks-data';
+const TASKS_KEY = 'pz:tasks-data:v23';
 export const CLAIMS_KEY = 'pz:task-claims';
 export const SUBMISSIONS_KEY = 'pz:task-submissions';
 
