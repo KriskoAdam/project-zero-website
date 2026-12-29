@@ -1,0 +1,15 @@
+{
+  "version": 23,
+  "phase": 5,
+  "language": "en",
+  "tasks": [
+    { "number": 1, "id": "phase5-1-bsdsocket-client-reachability", "title": "bsdsocket Client Reachability & Command Path", "output": "PHASE5_BSDSOCKET_CLIENT_REACHABILITY.md" },
+    { "number": 2, "id": "phase5-2-bsdsocket-descriptor-validation", "title": "bsdsocket Descriptor, Count & Memory Validation", "output": "PHASE5_BSDSOCKET_DESCRIPTOR_VALIDATION.md" },
+    { "number": 3, "id": "phase5-3-wc01-vtable-ownership", "title": "WC-01 Vtable Ownership & Dispatch Reconstruction", "output": "PHASE5_WC01_VTABLE_OWNERSHIP.md" },
+    { "number": 4, "id": "phase5-4-wc01-xpath-serializer", "title": "WC-01 XPath & Serializer Reachability", "output": "PHASE5_WC01_XPATH_SERIALIZER.md" },
+    { "number": 5, "id": "phase5-5-peer-wkc-registration-coverage", "title": "Peer_WKC Registration & Host Coverage Audit", "output": "PHASE5_PEER_WKC_REGISTRATION_COVERAGE.md" },
+    { "number": 6, "id": "phase5-6-peer-wkc-callback-lifecycle", "title": "Peer_WKC Callback Lifecycle & Synchronization", "output": "PHASE5_PEER_WKC_CALLBACK_LIFECYCLE.md" },
+    { "number": 7, "id": "phase5-7-cmif-ipc-contract", "title": "CMIF IPC Descriptor & Command Contract Audit", "output": "PHASE5_CMIF_IPC_CONTRACT.md" },
+    { "number": 8, "id": "phase5-8-firmware-provenance", "title": "Firmware Provenance & Cross-Build Evidence Verification", "output": "PHASE5_FIRMWARE_PROVENANCE.md" }
+  ]
+}
