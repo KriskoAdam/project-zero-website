@@ -41,7 +41,7 @@ export function TasksPage({
           '@type': 'ListItem',
           position: index + 1,
           name: `TASK ${task.number} — ${task.title}`,
-          description: task.text[locale].description,
+          description: (task.text[locale] ?? task.text.en)?.description ?? '',
         })),
       },
       {
