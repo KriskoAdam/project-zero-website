@@ -48,11 +48,12 @@ test('task mutations are locked and remove checks claims and submissions', async
   assert.match(lock, /redis.call\('GET', KEYS\[1\]\) == ARGV\[1\]/);
 });
 
-test('integration task namespace survives task projection and save', async () => {
+test('task store saves the active list as-is, with backup and archive', async () => {
   const store = await read('../lib/tasks-store.ts');
-  assert.match(store, /task\.id\.startsWith\('mcp-'\)/);
-  assert.match(store, /PHASE5_TASK_IDS\.has\(task\.id\) \|\| task\.id\.startsWith\('mcp-'\)/);
-  assert.match(store, /!task\.id\.startsWith\('mcp-'\)/);
+  assert.ok(!store.includes('PHASE5_TASK_IDS'));
+  assert.match(store, /pz:tasks-data:v25:backup/);
+  assert.match(store, /pz:tasks-data:v25:staging/);
+  assert.match(store, /archived/);
 });
 
 test('add validates namespaced IDs and rejects duplicates', async () => {
