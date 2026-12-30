@@ -1,25 +1,15 @@
 import { locales, type Locale } from '@/lib/content';
-
 export type TaskStatus = 'active' | 'in-progress' | 'review' | 'done';
 export type TaskPriority = 'high' | 'medium' | 'low';
 export type TaskIcon = 'network' | 'lock' | 'certificate' | 'layers' | 'ipc' | 'nfc' | 'i18n';
 export interface TaskText { description: string; checklist: string[]; }
-export interface ResearchTask {
-  id: string; number: string; title: string; summary: string; prompt: string; output: string;
-  priority: TaskPriority; phase?: number; tags: string[]; icon: TaskIcon; color: string;
-  status: TaskStatus; assignee: string | null; updatedAt: string; createdAt?: string; due?: string;
-  reviewed?: boolean; text: Record<Locale, TaskText>;
-}
-function taskText(description: string, checklist: string[]): Record<Locale, TaskText> {
-  return Object.fromEntries(locales.map((l) => [l, { description, checklist }])) as Record<Locale, TaskText>;
-}
+export interface ResearchTask { id: string; number: string; title: string; summary?: string; prompt: string; output: string; priority: TaskPriority; phase?: number; tags: string[]; icon: TaskIcon; color: string; status: TaskStatus; assignee: string | null; assigneeDiscord?: string | null; reportUrl?: string | null; updatedAt?: string; createdAt?: string; due?: string; reviewed?: boolean; text: Record<Locale, TaskText>; }
+function taskText(description: string, checklist: string[]): Record<Locale, TaskText> { return Object.fromEntries(locales.map((l) => [l, { description, checklist }])) as Record<Locale, TaskText>; }
 const rules = ' Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads. Separate confirmed facts, strong inferences, and speculation. Cite exact functions, addresses, offsets, and evidence files. Mark negative results clearly. Submit one self-contained English Markdown report with hashes/provenance and a verdict at the top.';
-function task(number: number, id: string, title: string, icon: TaskIcon, color: string, tags: string[], output: string, description: string, checklist: string[], prompt: string): ResearchTask {
-  return { id, number: String(number), title, summary: description, prompt: prompt + rules, output, priority: 'high', phase: 6, tags, icon, color, status: 'active', assignee: null, updatedAt: '2026-12-30', createdAt: '2026-12-30', due: '2027-03-31', reviewed: false, text: taskText(description, checklist) };
-}
+function task(number: number, id: string, title: string, icon: TaskIcon, color: string, tags: string[], output: string, description: string, checklist: string[], prompt: string): ResearchTask { return { id, number: String(number), title, summary: description, prompt: prompt + rules, output, priority: 'high', phase: 6, tags, icon, color, status: 'active', assignee: null, assigneeDiscord: null, reportUrl: null, updatedAt: '2026-12-30', createdAt: '2026-12-30', due: '2027-03-31', reviewed: false, text: taskText(description, checklist) }; }
 const checklist = ['Read the full prompt before starting', 'Static analysis first; cite exact evidence', 'Separate confirmed / inferred / speculative', 'Submit one English Markdown report with verdict at top'];
 export const researchTasks: ResearchTask[] = [
-  task(1, 'phase6-1-wc01-page-to-native-exposure', 'WC-01 Page-to-Native Execution and Exposure Closure', 'layers', '#7c5cff', ['WC-01', 'WebKit', 'page-to-native', 'exposure'], 'PHASE6_01_WC01_PAGE_TO_NATIVE_EXPOSURE.md', 'Prove or refute a complete page-to-native chain: entry trigger, receiver ownership, and memory-unsafe consequence, or formally close WC-01 as non-page-reachable.', checklist, `PHASE 6 TASK 1 — WC-01 PAGE-TO-NATIVE EXECUTION AND EXPOSURE CLOSURE
+ task(1,'phase6-1-wc01-page-to-native-exposure','WC-01 Page-to-Native Execution and Exposure Closure','layers','#7c5cff',['WC-01','WebKit','page-to-native','exposure'],'PHASE6_01_WC01_PAGE_TO_NATIVE_EXPOSURE.md','Prove or refute a complete page-to-native chain: entry trigger, receiver ownership, and memory-unsafe consequence, or formally close WC-01 as non-page-reachable.',checklist,`PHASE 6 TASK 1 — WC-01 PAGE-TO-NATIVE EXECUTION AND EXPOSURE CLOSURE
 
 CONTEXT
 Previous reports established that WC-01 is a real 4,704-byte object with vtable VA 0x7102e3cd90, slots +0x70 through +0x90, and a real serializer call at 0x71009b5d00 through slot +0x80. The original XPath hypothesis was refuted: slot +0x80's XPath-like argument is a service-name-like string. The serializer requires receiver ownership and lifetime validation. WebKit JavaScript/XPath exposure, the WC-01 entry trigger, and any memory-unsafe consequence remain unproven.
@@ -64,7 +54,7 @@ ACCEPTANCE CRITERIA
 - If the chain is broken, identify the exact missing link and recommend closing or downgrading WC-01.
 
 Do not repeat the refuted XPath claim. Do not claim exploitability from vtable presence alone.`),
-  task(2, 'phase6-2-bsd-pre-handler-allocation', 'BSD Pre-Handler Allocation and Input Contract Closure', 'network', '#00c2a8', ['BSD', 'allocation', 'descriptor', 'input-validation'], 'PHASE6_02_BSD_PRE_HANDLER_ALLOCATION.md', 'Trace allocation, descriptor parsing, and input validation before BSD command dispatch to find any pre-handler memory-safety boundary.', checklist, `PHASE 6 TASK 2 — BSD PRE-HANDLER ALLOCATION AND INPUT CONTRACT CLOSURE
+ task(2,'phase6-2-bsd-pre-handler-allocation','BSD Pre-Handler Allocation and Input Contract Closure','network','#00c2a8',['BSD','allocation','descriptor','input-validation'],'PHASE6_02_BSD_PRE_HANDLER_ALLOCATION.md','Trace allocation, descriptor parsing, and input validation before BSD command dispatch to find any pre-handler memory-safety boundary.',checklist,`PHASE 6 TASK 2 — BSD PRE-HANDLER ALLOCATION AND INPUT CONTRACT CLOSURE
 
 CONTEXT
 Previous BSD reports established a 1,184-entry dispatch table, approximately 1,175 populated handlers, a 16-byte input header, descriptor-table-based buffer mapping, validation in 0x710001a3c0, and a safe copy helper 0x7100019f50. Client reachability and command authorization remain incomplete. The highest-risk unresolved area is allocation, descriptor parsing, and input validation before command dispatch.
@@ -110,7 +100,7 @@ ACCEPTANCE CRITERIA
 - If the pre-handler boundary is safe, state the exact checks that close it.
 
 Do not repeat the full handler inventory unless needed to prove reachability.`),
-  task(3, 'phase6-3-peer-wkc-cross-variant-teardown', 'Peer_WKC Registration and Teardown Closure', 'layers', '#ff7a59', ['Peer_WKC', 'callback', 'lifecycle', 'teardown'], 'PHASE6_03_PEER_WKC_REGISTRATION_TEARDOWN.md', 'Resolve Peer_WKC registration, callback ownership, and teardown across variants, including use-after-free and double-registration risks.', checklist, `PHASE 6 TASK 3 — PEER_WKC CROSS-VARIANT REGISTRATION AND TEARDOWN CLOSURE
+ task(3,'phase6-3-peer-wkc-cross-variant-teardown','Peer_WKC Registration and Teardown Closure','layers','#ff7a59',['Peer_WKC','callback','lifecycle','teardown'],'PHASE6_03_PEER_WKC_REGISTRATION_TEARDOWN.md','Resolve Peer_WKC registration, callback ownership, and teardown across variants, including use-after-free and double-registration risks.',checklist,`PHASE 6 TASK 3 — PEER_WKC CROSS-VARIANT REGISTRATION AND TEARDOWN CLOSURE
 
 CONTEXT
 Previous reports refuted the original Peer_WKC ownership hypothesis and established a 0x98-byte object, vtable VA 0x7102e2b6c0, 44 registration call sites, callback slots +0x10/+0x18/+0x20/+0x28, and ownership through [x8+0x60]. External lifecycle, teardown, finalization, and cross-variant consistency remain unresolved.
@@ -156,7 +146,7 @@ ACCEPTANCE CRITERIA
 - A vulnerability is claimed only with a complete trigger-to-consequence chain.
 
 Do not repeat the refuted original ownership hypothesis as if it were current.`),
-  task(4, 'phase6-4-nfc-input-parser-provenance', 'NFC Physical Input-to-Parser Provenance Closure', 'nfc', '#ffb020', ['NFC', 'parser', 'provenance', 'physical-input'], 'PHASE6_04_NFC_INPUT_TO_PARSER_PROVENANCE.md', 'Trace physical NFC input through transport and framing into parsers to prove attacker control or close the surface.', checklist, `PHASE 6 TASK 4 — NFC PHYSICAL INPUT-TO-PARSER PROVENANCE CLOSURE
+ task(4,'phase6-4-nfc-input-parser-provenance','NFC Physical Input-to-Parser Provenance Closure','nfc','#ffb020',['NFC','parser','provenance','physical-input'],'PHASE6_04_NFC_INPUT_TO_PARSER_PROVENANCE.md','Trace physical NFC input through transport and framing into parsers to prove attacker control or close the surface.',checklist,`PHASE 6 TASK 4 — NFC PHYSICAL INPUT-TO-PARSER PROVENANCE CLOSURE
 
 CONTEXT
 Previous reports identified NFC-related modules, transport boundaries, and parser candidates, but did not prove a complete chain from physically supplied NFC data to a memory-unsafe parser operation. Parser presence alone is not evidence of attacker control.
@@ -200,7 +190,7 @@ ACCEPTANCE CRITERIA
 - If physical input cannot reach an unsafe parser, identify the exact blocking boundary.
 
 Do not treat internal test data or privileged IPC data as physical NFC input.`),
-  task(5, 'phase6-5-settings-ipc-value-consumer', 'Settings IPC Value-to-Consumer Audit', 'ipc', '#4da3ff', ['Settings', 'IPC', 'authorization', 'value-trace'], 'PHASE6_05_SETTINGS_IPC_VALUE_TO_CONSUMER.md', 'Audit Settings IPC values from producer to consumer for type, length, range, and authorization mismatches.', checklist, `PHASE 6 TASK 5 — SETTINGS IPC VALUE-TO-CONSUMER AUDIT
+ task(5,'phase6-5-settings-ipc-value-consumer','Settings IPC Value-to-Consumer Audit','ipc','#4da3ff',['Settings','IPC','authorization','value-trace'],'PHASE6_05_SETTINGS_IPC_VALUE_TO_CONSUMER.md','Audit Settings IPC values from producer to consumer for type, length, range, and authorization mismatches.',checklist,`PHASE 6 TASK 5 — SETTINGS IPC VALUE-TO-CONSUMER AUDIT
 
 CONTEXT
 Previous reports mapped parts of the Settings IPC surface but did not complete a value-by-value trace from IPC producer to final consumer. The main unresolved risk is a mismatch between the type, length, range, or authorization assumptions at the IPC boundary and those at the consumer.
@@ -244,7 +234,7 @@ ACCEPTANCE CRITERIA
 - No vulnerability is claimed without caller control, reachable unsafe use, and consequence.
 
 Do not infer privilege from service naming alone.`),
-  task(6, 'phase6-6-tls-certificate-crl-enforcement', 'TLS Certificate and CRL Enforcement Closure', 'certificate', '#2ecc71', ['TLS', 'certificate', 'CRL', 'validation'], 'PHASE6_06_TLS_CERTIFICATE_CRL_ENFORCEMENT.md', 'Verify certificate, hostname, expiry, chain, and CRL/revocation enforcement end to end, including error-path bypasses.', checklist, `PHASE 6 TASK 6 — TLS CERTIFICATE AND CRL ENFORCEMENT CLOSURE
+ task(6,'phase6-6-tls-certificate-crl-enforcement','TLS Certificate and CRL Enforcement Closure','certificate','#2ecc71',['TLS','certificate','CRL','validation'],'PHASE6_06_TLS_CERTIFICATE_CRL_ENFORCEMENT.md','Verify certificate, hostname, expiry, chain, and CRL/revocation enforcement end to end, including error-path bypasses.',checklist,`PHASE 6 TASK 6 — TLS CERTIFICATE AND CRL ENFORCEMENT CLOSURE
 
 CONTEXT
 Previous reports identified TLS and certificate-validation components, but did not prove end-to-end enforcement of chain validation, hostname verification, expiry, revocation/CRL handling, and error-path behaviour.
@@ -288,7 +278,7 @@ ACCEPTANCE CRITERIA
 - No bypass is claimed without a complete accept-path trace.
 
 Do not claim revocation enforcement merely because CRL code or data exists.`),
-  task(7, 'phase6-7-ipc-descriptor-authorization', 'IPC Cross-Service Descriptor and Authorization Reconciliation', 'ipc', '#e84393', ['IPC', 'descriptor', 'authorization', 'cross-service'], 'PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md', 'Reconcile descriptor handling and authorization across IPC services to find inconsistent trust boundaries.', checklist, `PHASE 6 TASK 7 — IPC CROSS-SERVICE DESCRIPTOR AND AUTHORIZATION RECONCILIATION
+ task(7,'phase6-7-ipc-descriptor-authorization','IPC Cross-Service Descriptor and Authorization Reconciliation','ipc','#e84393',['IPC','descriptor','authorization','cross-service'],'PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md','Reconcile descriptor handling and authorization across IPC services to find inconsistent trust boundaries.',checklist,`PHASE 6 TASK 7 — IPC CROSS-SERVICE DESCRIPTOR AND AUTHORIZATION RECONCILIATION
 
 CONTEXT
 Previous reports analysed individual IPC services, including BSD and CMIF-related contracts, but did not reconcile descriptor handling, buffer mapping, caller identity, and authorization consistently across services. Inconsistent assumptions between services are a likely source of missed boundary errors.
@@ -332,7 +322,7 @@ ACCEPTANCE CRITERIA
 - No vulnerability is claimed without attacker control, reachable unsafe use, and consequence.
 
 Do not duplicate the BSD pre-handler task; use BSD only as a comparison point where necessary.`),
-  task(8, 'phase6-8-evidence-ledger-exit-review', 'Project-Wide Evidence Ledger and Phase 6 Exit Review', 'layers', '#95a5a6', ['evidence-ledger', 'exit-review', 'reconciliation'], 'PHASE6_08_EVIDENCE_LEDGER_EXIT_REVIEW.md', 'Build the final evidence ledger across all reports and Phase 6 results, with claim status and next-phase decision.', checklist, `PHASE 6 TASK 8 — PROJECT-WIDE EVIDENCE LEDGER AND PHASE 6 EXIT REVIEW
+ task(8,'phase6-8-evidence-ledger-exit-review','Project-Wide Evidence Ledger and Phase 6 Exit Review','layers','#95a5a6',['evidence-ledger','exit-review','reconciliation'],'PHASE6_08_EVIDENCE_LEDGER_EXIT_REVIEW.md','Build the final evidence ledger across all reports and Phase 6 results, with claim status and next-phase decision.',checklist,`PHASE 6 TASK 8 — PROJECT-WIDE EVIDENCE LEDGER AND PHASE 6 EXIT REVIEW
 
 CONTEXT
 The project corpus contains approximately 200 report-bearing records, including the 8 Phase 5 reports, with duplicate Markdown contents and some superseded or contradictory claims. Phase 6 Tasks 1–7 are intended to close the highest-value unresolved boundaries.
@@ -380,15 +370,7 @@ Do not invent missing report contents. Mark unavailable or unreadable material e
 ];
 export const seedTasks = researchTasks;
 const ui = {
-  metaTitle: 'Research tasks', metaDescription: 'Phase 6 research tasks for PROJECT ZERO.',
-  heading: 'Research tasks', subheading: 'Phase 6 — eight revised tasks based on all project reports, including the eight Phase 5 reports. Each task includes a ready-to-copy AI prompt.',
-  phase: 'Phase 6', commonTitle: 'Common rules',
-  common: ['Work only on your own device and your own firmware dump.', 'Static analysis first; do not run untrusted payloads.', 'Separate confirmed facts, strong inferences, and speculation.', 'Cite exact functions, addresses, offsets, and evidence files.', 'Submit one self-contained English Markdown report with a verdict at the top.'],
-  noteTitle: 'Before you start', note: 'Claim a task before working on it so work is not duplicated. Tasks 1–7 can be worked independently; Task 8 is the final evidence ledger and exit review.',
-  statusLabels: { active: 'Active', 'in-progress': 'In progress', review: 'In review', done: 'Done' },
-  available: 'Available', due: 'Due', output: 'Required output', checklist: 'Checklist', prompt: 'AI prompt', copy: 'Copy prompt', copied: 'Copied',
-  claim: 'Claim task', namePlaceholder: 'Your name', discordPlaceholder: 'Discord username',
-  submitReview: 'Submit for review', reportPlaceholder: 'Report link or summary', markDone: 'Mark done', release: 'Release', reopen: 'Reopen', reviewed: 'Reviewed',
+ metaTitle:'Research tasks', metaDescription:'Phase 6 research tasks for PROJECT ZERO.', kicker:'Phase 6 · evidence-first research', heading:'Research tasks', subheading:'Eight revised Phase 6 tasks based on all project reports, including the eight Phase 5 reports. Each task includes a ready-to-copy AI prompt and a required Markdown report.', phase:'Phase', phaseLabel:'Phase', commonTitle:'Common rules', common:['Work only on your own device and your own firmware dump.','Static analysis first; do not run untrusted payloads.','Separate confirmed facts, strong inferences, and speculation.','Cite exact functions, addresses, offsets, and evidence files.','Submit one self-contained English Markdown report with a verdict at the top.'], noteTitle:'Before you start', note:'Claim a task before working on it so work is not duplicated. Tasks 1–7 can be worked independently; Task 8 is the final evidence ledger and exit review.', statusLabels:{active:'Active','in-progress':'In progress',review:'In review',done:'Done'}, priorityLabels:{high:'High',medium:'Medium',low:'Low'}, available:'Available', due:'Due', output:'Required output', checklist:'Checklist', prompt:'AI prompt', copy:'Copy prompt', copied:'Copied', claim:'Claim task', claimHint:'Enter your name and Discord username to claim this task.', claimDone:'Task claimed.', namePlaceholder:'Your name', discordPlaceholder:'Discord username', submitReview:'Submit for review', submitReport:'Submit report', submitReportHint:'Paste the report link or a summary for review.', submitReportDone:'Report submitted for review.', reportPlaceholder:'Report link or summary', markDone:'Mark done', doneDone:'Task marked done.', release:'Release', releaseDone:'Task released.', reopen:'Reopen', reopenDone:'Task reopened.', reviewed:'Reviewed',
 };
 export type TasksUi = typeof ui;
 export const tasksUi: Record<Locale, TasksUi> = Object.fromEntries(locales.map((locale) => [locale, ui])) as Record<Locale, TasksUi>;
