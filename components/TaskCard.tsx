@@ -109,7 +109,7 @@ export function TaskCard({ task, locale, ui }: Props) {
         )}
       </span>
       <ul className="task-checklist">
-        {text.checklist?..map((item) => (
+        {text.checklist?.map((item) => (
           <li key={item}>
             {done ? <CheckCircle2 size={15} /> : <Square size={15} />}
             <span>{item}</span>
