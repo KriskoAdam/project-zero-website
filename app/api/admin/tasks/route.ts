@@ -14,7 +14,7 @@ import {
   resetClaim,
   resetSubmission,
   resetTasks,
-  sanitizeTasks,
+  validateTaskList,
   saveTasks,
 } from '@/lib/tasks-store';
 
@@ -57,16 +57,19 @@ export async function PUT(request: Request) {
   } catch {
     return NextResponse.json({ error: 'bad_json' }, { status: 400 });
   }
-  const tasks = sanitizeTasks(body.tasks);
+  const { tasks, errors } = validateTaskList(body.tasks);
   if (!tasks) {
-    return NextResponse.json({ error: 'invalid_tasks' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_tasks', errors },
+      { status: 400 },
+    );
   }
   try {
-    await withTaskStoreLock(() => saveTasks(tasks));
+    const saved = await withTaskStoreLock(() => saveTasks(tasks));
+    return NextResponse.json({ ok: true, tasks: saved });
   } catch {
     return NextResponse.json({ error: 'save_failed' }, { status: 502 });
   }
-  return NextResponse.json({ ok: true, tasks });
 }
 
 /** Reset one claim / submission. Body: { action, taskId }. */
