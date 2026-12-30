@@ -5,7 +5,7 @@ export type TaskIcon = 'network' | 'lock' | 'certificate' | 'layers' | 'ipc' | '
 export interface TaskText { description: string; checklist: string[]; }
 export interface ResearchTask { id: string; number: string; title: string; summary?: string; prompt: string; output: string; priority: TaskPriority; phase?: number; tags?: string[]; icon: TaskIcon; color: string; status: TaskStatus; assignee: string | null; assigneeDiscord?: string | null; reportUrl?: string | null; updatedAt?: string; createdAt?: string; due?: string; reviewed?: boolean; text: Record<Locale, TaskText>; }
 function taskText(description: string, checklist: string[]): Record<Locale, TaskText> { return Object.fromEntries(locales.map((l) => [l, { description, checklist }])) as Record<Locale, TaskText>; }
-const rules = ' Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads. Separate confirmed facts, strong inferences, and speculation. Cite exact functions, addresses, offsets, and evidence files. Mark negative results clearly. Submit one self-contained English Markdown report with hashes/provenance and a verdict at the top.';
+const rules = ' Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads. Never include secrets, keys, tokens or personal data in the report. Separate confirmed facts, strong inferences, and speculation. Cite exact functions, addresses, offsets, and evidence files. Mark negative results clearly. Submit one self-contained English Markdown report with hashes/provenance and a verdict at the top.';
 function task(number: number, id: string, title: string, icon: TaskIcon, color: string, tags: string[], output: string, description: string, checklist: string[], prompt: string): ResearchTask { return { id, number: String(number), title, summary: description, prompt: prompt + rules, output, priority: 'high', phase: 6, tags, icon, color, status: 'active', assignee: null, assigneeDiscord: null, reportUrl: null, updatedAt: '2026-12-30', createdAt: '2026-12-30', due: '2027-03-31', reviewed: false, text: taskText(description, checklist) }; }
 const checklist = ['Read the full prompt before starting', 'Static analysis first; cite exact evidence', 'Separate confirmed / inferred / speculative', 'Submit one English Markdown report with verdict at top'];
 export const researchTasks: ResearchTask[] = [
@@ -369,13 +369,133 @@ ACCEPTANCE CRITERIA
 Do not invent missing report contents. Mark unavailable or unreadable material explicitly.`),
 ];
 export const seedTasks = researchTasks;
+
+/**
+ * Task-page UI strings (English only, same for every locale).
+ * One typed object on purpose: the previous Object.assign chain let
+ * later keys silently overwrite earlier ones (priority/status changed
+ * type three times) and a missing key crashed the whole page.
+ * tests/tasks-validation.test.mjs asserts every ui.* key used by the
+ * components exists here.
+ */
 const ui = {
- metaTitle:'Research tasks', metaDescription:'Phase 6 research tasks for PROJECT ZERO.', kicker:'Phase 6 · evidence-first research', heading:'Research tasks', subheading:'Eight revised Phase 6 tasks based on all project reports, including the eight Phase 5 reports. Each task includes a ready-to-copy AI prompt and a required Markdown report.', phase:'Phase', phaseLabel:'Phase', commonTitle:'Common rules', common:['Work only on your own device and your own firmware dump.','Static analysis first; do not run untrusted payloads.','Separate confirmed facts, strong inferences, and speculation.','Cite exact functions, addresses, offsets, and evidence files.','Submit one self-contained English Markdown report with a verdict at the top.'], noteTitle:'Before you start', note:'Claim a task before working on it so work is not duplicated. Tasks 1–7 can be worked independently; Task 8 is the final evidence ledger and exit review.', statusLabels:{active:'Active','in-progress':'In progress',review:'In review',done:'Done'}, priorityLabels:{high:'High',medium:'Medium',low:'Low'}, available:'Available', due:'Due', output:'Required output', checklist:'Checklist', prompt:'AI prompt', copy:'Copy prompt', copied:'Copied', claim:'Claim task', claimHint:'Enter your name and Discord username to claim this task.', claimDone:'Task claimed.', namePlaceholder:'Your name', discordPlaceholder:'Discord username', submitReview:'Submit for review', submitReport:'Submit report', submitReportHint:'Paste the report link or a summary for review.', submitReportDone:'Report submitted for review.', reportPlaceholder:'Report link or summary', markDone:'Mark done', doneDone:'Task marked done.', release:'Release', releaseDone:'Task released.', reopen:'Reopen', reopenDone:'Task reopened.', reviewed:'Reviewed',
+  nav: 'Research tasks',
+  eyebrow: 'PROJECT ZERO',
+  title: 'Research tasks',
+  heading: 'Research tasks',
+  intro: 'Phase 6 research tasks. Claim a task, copy its AI prompt, and submit the required Markdown report.',
+  metaTitle: 'Research tasks',
+  metaDescription: 'Phase 6 research tasks for PROJECT ZERO.',
+  kicker: 'Phase 6 · evidence-first research',
+  subheading: 'Revised Phase 6 tasks based on all project reports, including the Phase 5 reports. Each task includes a ready-to-copy AI prompt and a required Markdown report.',
+  phase: 'Phase 6',
+  phaseLabel: 'Phase',
+  task: 'Task',
+  tasks: 'tasks',
+  priority: 'Priority',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  priorityLabels: { high: 'High', medium: 'Medium', low: 'Low' },
+  status: {
+    active: 'Active',
+    open: 'Open',
+    claimed: 'Claimed',
+    'in-progress': 'In progress',
+    review: 'In review',
+    done: 'Done',
+    completed: 'Completed',
+  },
+  statusLabels: {
+    active: 'Active',
+    'in-progress': 'In progress',
+    review: 'In review',
+    done: 'Done',
+  },
+  available: 'Available',
+  free: 'Available',
+  taken: 'Claimed',
+  claimed: 'Claimed',
+  claimedBy: 'Claimed by',
+  open: 'Open',
+  active: 'Active',
+  done: 'Done',
+  inProgress: 'In progress',
+  reviewed: 'Reviewed',
+  assignee: 'Assignee',
+  due: 'Due',
+  output: 'Required output',
+  checklist: 'Checklist',
+  prompt: 'AI prompt',
+  copy: 'Copy prompt',
+  copyPrompt: 'Copy AI prompt',
+  copied: 'Copied',
+  showPrompt: 'Show AI prompt',
+  hidePrompt: 'Hide AI prompt',
+  claim: 'Claim task',
+  claimHint: 'Enter your name and Discord username to claim this task.',
+  claimDone: 'Task claimed.',
+  unclaim: 'Release',
+  release: 'Release',
+  releaseDone: 'Task released.',
+  reopen: 'Reopen',
+  reopenDone: 'Task reopened.',
+  yourName: 'Your name / Discord',
+  namePlaceholder: 'Your name',
+  discordPlaceholder: 'Discord username',
+  name: 'Name',
+  discord: 'Discord',
+  claiming: 'Claiming...',
+  submitReview: 'Submit for review',
+  submitReport: 'Submit report',
+  submitReportHint: 'Paste the report link or a summary for review.',
+  submitReportDone: 'Report submitted for review.',
+  reportPlaceholder: 'Report link or summary',
+  reportUrl: 'Report URL',
+  report: 'Report',
+  markDone: 'Mark done',
+  doneDone: 'Task marked done.',
+  uploadTitle: 'Upload report',
+  uploadHint: 'Upload your completed Markdown report or supporting files.',
+  uploadReport: 'Upload report',
+  dropHere: 'Drop files here',
+  chooseFile: 'Choose file',
+  chooseFolder: 'Choose folder',
+  selectedFiles: 'Selected files',
+  clearFiles: 'Clear files',
+  uploading: 'Uploading…',
+  thankYou: 'Thank you — report received.',
+  uploadError: 'Upload failed. Please try again.',
+  uploadNotConfigured: 'Upload is not configured.',
+  fileTooLarge: 'File is too large.',
+  badFileType: 'Unsupported file type.',
+  submitted: 'Submitted',
+  viewReport: 'View report',
+  commonTitle: 'Common rules',
+  common: [
+    'Work only on your own device and your own firmware dump.',
+    'Static analysis first; do not run untrusted payloads. Never include secrets, keys, tokens or personal data in the report.',
+    'Separate confirmed facts, strong inferences, and speculation.',
+    'Cite exact functions, addresses, offsets, and evidence files.',
+    'Submit one self-contained English Markdown report with a verdict at the top.',
+  ],
+  noteTitle: 'Before you start',
+  note: 'Claim a task before working on it so work is not duplicated. Tasks 1–7 can be worked independently; Task 8 is the final evidence ledger and exit review.',
+  footerTitle: 'Submit your report',
+  footerText: 'Upload the completed Markdown report for your claimed task.',
+  backHome: 'Back home',
+  all: 'All',
+  search: 'Search tasks',
+  noTasks: 'No tasks found.',
+  save: 'Save',
+  cancel: 'Cancel',
+  addTask: 'Add task',
+  edit: 'Edit',
+  delete: 'Delete',
+  error: 'Something went wrong. Please try again.',
+  success: 'Saved.',
 };
-export type TasksUi = typeof ui& Record<string, any>;
-export const tasksUi: Record<Locale, TasksUi> = Object.fromEntries(locales.map((locale) => [locale, ui])) as Record<Locale, TasksUi>;
-Object.assign(ui, { nav:'Research tasks', task:'Task', priority:{high:'High',medium:'Medium',low:'Low'}, status:{active:'Active','in-progress':'In progress',review:'In review',done:'Done'}, free:'Available', taken:'Claimed', yourName:'Your name', uploadTitle:'Upload report', uploadHint:'Upload your completed Markdown report or supporting files.', dropHere:'Drop files here', chooseFile:'Choose file', chooseFolder:'Choose folder', selectedFiles:'Selected files', clearFiles:'Clear files', uploading:'Uploading…', thankYou:'Thank you — report received.', uploadError:'Upload failed. Please try again.', uploadNotConfigured:'Upload is not configured.', fileTooLarge:'File is too large.', badFileType:'Unsupported file type.', submitted:'Submitted', viewReport:'View report', copyPrompt:'Copy prompt' });
-
-Object.assign(ui,{eyebrow:'PROJECT ZERO',title:'Research tasks',intro:'Phase 6 research tasks. Claim a task, copy its AI prompt, and submit the required Markdown report.',commonTitle:'Common rules',common:['Work only on your own device and firmware dump.','Static analysis only unless a task says otherwise.','Separate confirmed facts from speculation and cite evidence.','Submit one English Markdown report with the verdict first.'],footerTitle:'Submit your report',footerText:'Upload the completed Markdown report for your claimed task.',backHome:'Back home',claim:'Claim task',claimed:'Claimed',unclaim:'Release',copyPrompt:'Copy AI prompt',copied:'Copied',showPrompt:'Show AI prompt',hidePrompt:'Hide AI prompt',checklist:'Checklist',output:'Required output',due:'Due',priority:{high:'High',medium:'Medium',low:'Low'},status:{active:'Active',open:'Open',claimed:'Claimed',done:'Done',completed:'Completed'},all:'All',search:'Search tasks',noTasks:'No tasks found.',phase:'Phase',assignee:'Assignee',yourName:'Your name / Discord',save:'Save',cancel:'Cancel',addTask:'Add task',edit:'Edit',delete:'Delete',uploadReport:'Upload report',report:'Report',viewReport:'View report'});
-
-Object.assign(ui,{priority:'Priority',high:'High',medium:'Medium',low:'Low',claimedBy:'Claimed by',open:'Open',active:'Active',done:'Done',inProgress:'In progress',available:'Available',submitReport:'Submit report',reportUrl:'Report URL',discord:'Discord',name:'Name',claiming:'Claiming...',error:'Something went wrong. Please try again.',success:'Saved.',tasks:'tasks',task:'task'});
+export type TasksUi = typeof ui;
+export const tasksUi: Record<Locale, TasksUi> = Object.fromEntries(
+  locales.map((locale) => [locale, ui]),
+) as Record<Locale, TasksUi>;
