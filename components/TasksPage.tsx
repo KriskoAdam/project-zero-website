@@ -83,7 +83,7 @@ export function TasksPage({
               <h2>{ui.commonTitle}</h2>
             </div>
             <ul>
-              {ui.common.map((item) => (
+             (ui.common ?? []).map((item) => (
                 <li key={item}><CheckCircle2 size={16} /><span>{item}</span></li>
               ))}
             </ul>
