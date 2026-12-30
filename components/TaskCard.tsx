@@ -44,7 +44,7 @@ interface Props {
  */
 export function TaskCard({ task, locale, ui }: Props) {
   const [submission, setSubmission] = useState<TaskSubmission | null>(null);
-  const Icon = icons[task.icon];
+  const Icon = icons[task.icon] ?? Network;
   const text = task.text[locale]??task.text?.en??{description:'',checklist:[]};
   const done = task.status === 'done' || submission !== null;
 
@@ -79,7 +79,7 @@ export function TaskCard({ task, locale, ui }: Props) {
             ) : (
               <BarChart3 size={14} />
             )}
-            {ui.priority}: {ui[task.priority]}
+            {ui.priority}: {ui[task.priority] ?? task.priority}
           </span>
         )}
       </div>
@@ -98,7 +98,7 @@ export function TaskCard({ task, locale, ui }: Props) {
         ) : (
           <span className="task-status-dot" />
         )}
-        {done ? ui.status.done : ui.status[task.status]}
+        {done ? ui.status.done : (ui.status[task.status] ?? task.status)}
         {submission && (
           <span className="task-status-by">
             · {submission.by}
@@ -109,7 +109,7 @@ export function TaskCard({ task, locale, ui }: Props) {
         )}
       </span>
       <ul className="task-checklist">
-        {text.checklist?.map((item) => (
+        {(text.checklist ?? []).map((item) => (
           <li key={item}>
             {done ? <CheckCircle2 size={15} /> : <Square size={15} />}
             <span>{item}</span>
