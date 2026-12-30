@@ -31,22 +31,21 @@ export function AdminSetup() {
       <h1>Admin panel — nastavenie</h1>
       <p>
         Admin panel je hotový, ale ešte nie je zapnutý. Chýba heslo, ktoré
-        sa nastavuje len vo Verceli (nikdy nie v kóde ani v chate):
+        sa nastavuje len v Cloudflare (nikdy nie v kóde ani v chate):
       </p>
       <ol className="admin-steps">
         <li>
-          Otvor <strong>vercel.com</strong> → projekt{' '}
-          <strong>project-zero-research</strong> → <strong>Settings</strong>{' '}
-          → <strong>Environment Variables</strong>.
+          Otvor <strong>dash.cloudflare.com</strong> → Worker{' '}
+          <strong>project-zero</strong> → <strong>Settings</strong>{' '}
+          → <strong>Variables and Secrets</strong>.
         </li>
         <li>
           Pridaj premennú <code>ADMIN_PASSWORD</code> a ako hodnotu zadaj
-          svoje silné heslo. Zaškrtni <strong>Production</strong> aj{' '}
-          <strong>Preview</strong>.
+          svoje silné heslo. Označ ju ako <strong>Secret</strong>.{' '}
+          
         </li>
         <li>
-          Ulož a sprav <strong>Redeploy</strong> (Deployments → ⋯ →
-          Redeploy), aby sa premenná načítala.
+          Ulož a sprav nový deploy, aby sa premenná načítala.
         </li>
         <li>Potom sa sem vráť a prihlás sa tým heslom.</li>
       </ol>
@@ -94,7 +93,7 @@ export function AdminLogin() {
     <section className="admin-card admin-narrow">
       <h1>Admin — prihlásenie</h1>
       <p className="admin-muted">
-        Zadaj heslo nastavené vo Verceli ako ADMIN_PASSWORD.
+        Zadaj heslo nastavené v Cloudflare ako ADMIN_PASSWORD.
       </p>
       <form onSubmit={submit} className="admin-form">
         <label>
@@ -257,6 +256,14 @@ export function AdminPanel({
 
   function deleteTask() {
     if (!task) return;
+    if (claims[task.id] || submissions[task.id]) {
+      setError('Obsadenú alebo odovzdanú úlohu nemožno zmazať. Najprv zruš obsadenie/odovzdanie.');
+      return;
+    }
+    if (tasks.length <= 1) {
+      setError('Poslednú úlohu nemožno zmazať — zoznam nesmie byť prázdny.');
+      return;
+    }
     if (!window.confirm(`Naozaj zmazať úlohu ${task.number} — ${task.title}?`)) {
       return;
     }
