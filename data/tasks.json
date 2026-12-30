@@ -1,15 +1,55 @@
 {
-  "version": 25,
-  "phase": 6,
+  "version": 26,
+  "phase": 7,
   "language": "en",
   "tasks": [
-    { "number": 1, "id": "phase6-1-wc01-page-to-native-exposure", "title": "WC-01 Page-to-Native Execution and Exposure Closure", "output": "PHASE6_01_WC01_PAGE_TO_NATIVE_EXPOSURE.md" },
-    { "number": 2, "id": "phase6-2-bsd-pre-handler-allocation", "title": "BSD Pre-Handler Allocation and Input Contract Closure", "output": "PHASE6_02_BSD_PRE_HANDLER_ALLOCATION.md" },
-    { "number": 3, "id": "phase6-3-peer-wkc-cross-variant-teardown", "title": "Peer_WKC Registration and Teardown Closure", "output": "PHASE6_03_PEER_WKC_REGISTRATION_TEARDOWN.md" },
-    { "number": 4, "id": "phase6-4-nfc-input-parser-provenance", "title": "NFC Physical Input-to-Parser Provenance Closure", "output": "PHASE6_04_NFC_INPUT_TO_PARSER_PROVENANCE.md" },
-    { "number": 5, "id": "phase6-5-settings-ipc-value-consumer", "title": "Settings IPC Value-to-Consumer Audit", "output": "PHASE6_05_SETTINGS_IPC_VALUE_TO_CONSUMER.md" },
-    { "number": 6, "id": "phase6-6-tls-certificate-crl-enforcement", "title": "TLS Certificate and CRL Enforcement Closure", "output": "PHASE6_06_TLS_CERTIFICATE_CRL_ENFORCEMENT.md" },
-    { "number": 7, "id": "phase6-7-ipc-descriptor-authorization", "title": "IPC Cross-Service Descriptor and Authorization Reconciliation", "output": "PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md" },
-    { "number": 8, "id": "phase6-8-evidence-ledger-exit-review", "title": "Project-Wide Evidence Ledger and Phase 6 Exit Review", "output": "PHASE6_08_EVIDENCE_LEDGER_EXIT_REVIEW.md" }
+    {
+      "number": 1,
+      "id": "phase7-1-fsp-srv-setcurrentprocess-pid-closure",
+      "title": "FS SetCurrentProcess: PID Validation and Wire-Frame Closure",
+      "output": "PHASE7_01_FSP_SRV_SETCURRENTPROCESS_PID_CLOSURE.md"
+    },
+    {
+      "number": 2,
+      "id": "phase7-2-tls-missing-crl-activation-closure",
+      "title": "TLS Missing-CRL Callback: Activation and Runtime-Path Closure",
+      "output": "PHASE7_02_TLS_MISSING_CRL_ACTIVATION_CLOSURE.md"
+    },
+    {
+      "number": 3,
+      "id": "phase7-3-lp2p-fixed-copy-bounds-reachability",
+      "title": "LP2P Fixed-Copy Paths: Bounds and Caller Reachability",
+      "output": "PHASE7_03_LP2P_FIXED_COPY_BOUNDS_AND_REACHABILITY.md"
+    },
+    {
+      "number": 4,
+      "id": "phase7-4-nfc-c1-rf-provenance-closure",
+      "title": "NFC Candidate C1 and RF-to-Host Provenance",
+      "output": "PHASE7_04_NFC_C1_AND_RF_PROVENANCE_CLOSURE.md"
+    },
+    {
+      "number": 5,
+      "id": "phase7-5-ns-web-ipc-handler-audit",
+      "title": "NS Web IPC: Handler and Descriptor Validation",
+      "output": "PHASE7_05_NS_WEB_IPC_HANDLER_AUDIT.md"
+    },
+    {
+      "number": 6,
+      "id": "phase7-6-settings-request-buffer-consumer-closure",
+      "title": "Settings set:sys cmd 3/4: Request Buffer and Consumer Closure",
+      "output": "PHASE7_06_SETTINGS_REQUEST_BUFFER_CONSUMER_CLOSURE.md"
+    },
+    {
+      "number": 7,
+      "id": "phase7-7-peer-wkc-concurrency-unload-closure",
+      "title": "Peer_WKC Concurrency and Module-Unload Boundary",
+      "output": "PHASE7_07_PEER_WKC_CONCURRENCY_UNLOAD_CLOSURE.md"
+    },
+    {
+      "number": 8,
+      "id": "phase7-8-usb-hid-report-descriptor-path-audit",
+      "title": "USB HID Report-Descriptor Parser Discovery",
+      "output": "PHASE7_08_USB_HID_REPORT_DESCRIPTOR_PATH_AUDIT.md"
+    }
   ]
 }
