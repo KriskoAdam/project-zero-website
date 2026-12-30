@@ -8,14 +8,14 @@ const LOCALES = ['en', 'sk', 'es', 'de', 'fr', 'pt', 'ja'];
 
 function validTask(overrides = {}) {
   return {
-    id: 'phase6-9-example-audit',
+    id: 'phase8-9-example-audit',
     number: '9',
     title: 'Example audit',
     summary: 'Inspect the target.',
     prompt: 'TASK: inspect the target and cite exact evidence in the report.',
-    output: 'PHASE6_09_EXAMPLE_AUDIT.md',
+    output: 'PHASE8_09_EXAMPLE_AUDIT.md',
     priority: 'high',
-    phase: 6,
+    phase: 8,
     tags: ['WC-01', 'WebKit'],
     icon: 'layers',
     color: '#7c5cff',
@@ -36,7 +36,7 @@ test('a valid new task passes and is normalized', () => {
   const { tasks, errors } = validate([validTask()]);
   assert.deepEqual(errors, []);
   assert.equal(tasks[0].number, '9.0');
-  assert.equal(tasks[0].phase, 6);
+  assert.equal(tasks[0].phase, 8);
   assert.deepEqual(tasks[0].tags, ['WC-01', 'WebKit']);
   // Missing locales fall back to English instead of rendering empty.
   assert.equal(tasks[0].text.sk.description, 'Inspect the target.');
@@ -44,24 +44,24 @@ test('a valid new task passes and is normalized', () => {
 });
 
 test('adding a task next to existing ones keeps both, in order', () => {
-  const first = validTask({ id: 'phase6-1-a', number: 1, output: 'A.md' });
-  const second = validTask({ id: 'phase6-2-b', number: '2.0', output: 'B.md' });
+  const first = validTask({ id: 'phase8-1-a', number: 1, output: 'A.md' });
+  const second = validTask({ id: 'phase8-2-b', number: '2.0', output: 'B.md' });
   const { tasks, errors } = validate([first, second]);
   assert.deepEqual(errors, []);
-  assert.deepEqual(tasks.map((t) => t.id), ['phase6-1-a', 'phase6-2-b']);
+  assert.deepEqual(tasks.map((t) => t.id), ['phase8-1-a', 'phase8-2-b']);
   assert.deepEqual(tasks.map((t) => t.number), ['1.0', '2.0']);
 });
 
 test('duplicate id, number and output are rejected with reasons', () => {
   const a = validTask();
   const sameId = validTask({ number: '10', output: 'OTHER.md' });
-  assert.match(validate([a, sameId]).errors.join(' '), /duplicate.*phase6-9-example-audit/);
+  assert.match(validate([a, sameId]).errors.join(' '), /duplicate.*phase8-9-example-audit/);
 
   const sameNumber = validTask({ id: 'other-task', number: '9.0', output: 'OTHER.md' });
   assert.match(validate([a, sameNumber]).errors.join(' '), /duplicate.*9\.0/);
 
   const sameOutput = validTask({
-    id: 'other-task', number: '10', output: 'phase6_09_example_audit.md',
+    id: 'other-task', number: '10', output: 'phase8_09_example_audit.md',
   });
   assert.match(validate([a, sameOutput]).errors.join(' '), /duplicate.*output/i);
 });
@@ -130,9 +130,23 @@ test('optional fields survive a round trip', () => {
 test('seed tasks and data/tasks.json mirror agree', async () => {
   const seed = await read('../lib/tasks.ts');
   const mirror = JSON.parse(await read('../data/tasks.json'));
-  const seedTasks = [...seed.matchAll(/task\((\d+),'([^']+)','([^']+)','[a-z]+','#[0-9a-fA-F]{6}',\[[^\]]*\],'([^']+)'/g)]
+  const seedTasks = [...seed.matchAll(/task\((\d+),"([^"]+)","([^"]+)","[a-z]+","#[0-9a-fA-F]{6}",\[[^\]]*\],"([^"]+)"/g)]
     .map((m) => ({ number: Number(m[1]), id: m[2], title: m[3], output: m[4] }));
-  assert.equal(seedTasks.length, 8, 'seed must contain exactly the 8 Phase 6 tasks');
+  // Board: still-open Phase 7 Tasks 2, 7, 8 kept unchanged, plus the
+  // five new Phase 8 tasks replacing accepted Phase 7 Tasks 1, 3, 4, 5, 6.
+  // This count assertion is the gate: it only passes once all five
+  // PHASE8_SLOT insertions in lib/tasks.ts are filled.
+  assert.equal(seedTasks.length, 8, 'seed must contain exactly the 3 kept Phase 7 tasks plus 5 Phase 8 tasks');
+  assert.deepEqual(seedTasks.map((t) => t.number), [1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const keptId of [
+    'phase7-2-tls-missing-crl-activation-closure',
+    'phase7-7-peer-wkc-concurrency-unload-closure',
+    'phase7-8-usb-hid-report-descriptor-path-audit',
+  ]) {
+    assert.ok(seedTasks.some((t) => t.id === keptId), `kept task ${keptId} must stay on the board`);
+  }
+  assert.equal(seedTasks.filter((t) => t.id.startsWith('phase8-')).length, 5);
+  assert.equal(mirror.version, 27);
   assert.equal(new Set(seedTasks.map((t) => t.id)).size, 8);
   assert.equal(new Set(seedTasks.map((t) => t.output)).size, 8);
   assert.deepEqual(
@@ -177,15 +191,15 @@ test('task store has no projection or seed-injection hacks left', async () => {
   assert.ok(!store.includes('PHASE5_TASK_IDS'), 'legacy phase projection must be gone');
   assert.ok(!store.includes('activateChatGpt10'), 'seed injection must be gone');
   assert.ok(!store.includes('renumberTasks'), 'renumbering on read must be gone');
-  assert.match(store, /pz:tasks-data:v25:backup/);
-  assert.match(store, /pz:tasks-data:v25:staging/);
+  assert.match(store, /pz:tasks-data:v27:backup/);
+  assert.match(store, /pz:tasks-data:v27:staging/);
   assert.match(store, /archived/);
-  assert.match(store, /TASKS_STORAGE_VERSION = 25/);
+  assert.match(store, /TASKS_STORAGE_VERSION = 27/);
 });
 
 test('admin panel creates complete tasks and validates before saving', async () => {
   const admin = await read('../components/AdminPanel.tsx');
-  assert.match(admin, /phase: 6/);
+  assert.match(admin, /phase: 8/);
   assert.match(admin, /tags: \[\]/);
   assert.match(admin, /validateClient\(tasks\)/);
   assert.match(admin, /data\.errors/);

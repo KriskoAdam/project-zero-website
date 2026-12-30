@@ -1,13 +1,13 @@
 {
-  "version": 26,
-  "phase": 7,
+  "version": 27,
+  "phase": 8,
   "language": "en",
   "tasks": [
     {
       "number": 1,
-      "id": "phase7-1-fsp-srv-setcurrentprocess-pid-closure",
-      "title": "FS SetCurrentProcess: PID Validation and Wire-Frame Closure",
-      "output": "PHASE7_01_FSP_SRV_SETCURRENTPROCESS_PID_CLOSURE.md"
+      "id": "phase8-1-browser-allocation-safety-closure",
+      "title": "Browser Allocation-Safety Closure",
+      "output": "PHASE8_01_BROWSER_ALLOCATION_SAFETY_CLOSURE.md"
     },
     {
       "number": 2,
@@ -17,27 +17,27 @@
     },
     {
       "number": 3,
-      "id": "phase7-3-lp2p-fixed-copy-bounds-reachability",
-      "title": "LP2P Fixed-Copy Paths: Bounds and Caller Reachability",
-      "output": "PHASE7_03_LP2P_FIXED_COPY_BOUNDS_AND_REACHABILITY.md"
+      "id": "phase8-3-nfc-c1-allocation-consumer-closure",
+      "title": "NFC C1 Allocation and Consumer Closure",
+      "output": "PHASE8_03_NFC_C1_ALLOCATION_AND_CONSUMER_CLOSURE.md"
     },
     {
       "number": 4,
-      "id": "phase7-4-nfc-c1-rf-provenance-closure",
-      "title": "NFC Candidate C1 and RF-to-Host Provenance",
-      "output": "PHASE7_04_NFC_C1_AND_RF_PROVENANCE_CLOSURE.md"
+      "id": "phase8-4-ns-web-implementation-binding-audit",
+      "title": "NS Web Implementation Binding Audit",
+      "output": "PHASE8_04_NS_WEB_IMPLEMENTATION_BINDING_AUDIT.md"
     },
     {
       "number": 5,
-      "id": "phase7-5-ns-web-ipc-handler-audit",
-      "title": "NS Web IPC: Handler and Descriptor Validation",
-      "output": "PHASE7_05_NS_WEB_IPC_HANDLER_AUDIT.md"
+      "id": "phase8-5-settings-cmd10-downstream-reader-audit",
+      "title": "Settings cmd 10 Downstream Reader Audit",
+      "output": "PHASE8_05_SETTINGS_CMD10_DOWNSTREAM_READER_AUDIT.md"
     },
     {
       "number": 6,
-      "id": "phase7-6-settings-request-buffer-consumer-closure",
-      "title": "Settings set:sys cmd 3/4: Request Buffer and Consumer Closure",
-      "output": "PHASE7_06_SETTINGS_REQUEST_BUFFER_CONSUMER_CLOSURE.md"
+      "id": "phase8-6-lp2p-hipc-buffer-mapping-closure",
+      "title": "LP2P HIPC Buffer Mapping Closure",
+      "output": "PHASE8_06_LP2P_HIPC_BUFFER_MAPPING_CLOSURE.md"
     },
     {
       "number": 7,

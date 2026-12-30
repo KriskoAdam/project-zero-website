@@ -6,138 +6,46 @@ export interface TaskText { description: string; checklist: string[]; }
 export interface ResearchTask { id: string; number: string; title: string; summary?: string; prompt: string; output: string; priority: TaskPriority; phase?: number; tags?: string[]; icon: TaskIcon; color: string; status: TaskStatus; assignee: string | null; assigneeDiscord?: string | null; reportUrl?: string | null; updatedAt?: string; createdAt?: string; due?: string; reviewed?: boolean; text: Record<Locale, TaskText>; }
 function taskText(description: string, checklist: string[]): Record<Locale, TaskText> { return Object.fromEntries(locales.map((l) => [l, { description, checklist }])) as Record<Locale, TaskText>; }
 const rules = ' Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads. Never include secrets, keys, tokens or personal data in the report. Separate confirmed facts, strong inferences, and speculation. Cite exact functions, addresses, offsets, and evidence files. Mark negative results clearly. Submit one self-contained English Markdown report with hashes/provenance and a verdict at the top.';
-function task(number: number, id: string, title: string, icon: TaskIcon, color: string, tags: string[], output: string, description: string, checklist: string[], prompt: string, priority: TaskPriority = 'high'): ResearchTask { return { id, number: String(number), title, summary: description, prompt: prompt + rules, output, priority, phase: 7, tags, icon, color, status: 'active', assignee: null, assigneeDiscord: null, reportUrl: null, updatedAt: '2026-12-30', createdAt: '2026-12-30', due: '2027-03-31', reviewed: false, text: taskText(description, checklist) }; }
+function task(number: number, id: string, title: string, icon: TaskIcon, color: string, tags: string[], output: string, description: string, checklist: string[], prompt: string, priority: TaskPriority = 'high', phase = 8): ResearchTask { return { id, number: String(number), title, summary: description, prompt: prompt + rules, output, priority, phase, tags, icon, color, status: 'active', assignee: null, assigneeDiscord: null, reportUrl: null, updatedAt: '2026-12-30', createdAt: '2026-12-30', due: '2027-03-31', reviewed: false, text: taskText(description, checklist) }; }
 const checklist = ['Read the full prompt before starting', 'Static analysis first; cite exact evidence', 'Separate confirmed / inferred / speculative', 'Submit one English Markdown report with verdict at top'];
 export const researchTasks: ResearchTask[] = [
- task(1,"phase7-1-fsp-srv-setcurrentprocess-pid-closure","FS SetCurrentProcess: PID Validation and Wire-Frame Closure","ipc","#e84393",["fsp-srv", "SetCurrentProcess", "PID", "wire-frame"],"PHASE7_01_FSP_SRV_SETCURRENTPROCESS_PID_CLOSURE.md","Determine whether fsp-srv cmd 1 can cause FS to operate on a process other than the caller. Reconstruct the client wire frame and fully decode the downstream PID lookup and state update before making any security claim.",["Verify the exact 23.6.0 FS binary identity and address convention.", "Re-derive the cmd 1 handler and its caller-supplied PID.", "Decode 0x9bff0 and 0xa1800.", "Decode relevant cmd 2/200/203 paths that consume the same state.", "Reconstruct the systemWeb client builder at 0x1d5620 and the HIPC/CMIF wire encoding.", "Determine whether the PID is compared against caller identity or otherwise restricted.", "Give a reachability and consequence verdict separately.", "Do not claim a confused deputy or privilege escalation without the complete chain."],`You are performing Project Zero Phase 7 Task 1: FS fsp-srv SetCurrentProcess PID Validation and Wire-Frame Closure.
+ task(1,"phase8-1-browser-allocation-safety-closure","Browser Allocation-Safety Closure","network","#7c5cff",["browser", "WebKit", "allocation", "WC-01"],"PHASE8_01_BROWSER_ALLOCATION_SAFETY_CLOSURE.md","Close the remaining browser allocation-safety questions from earlier WC-01/WebKit work: trace allocation sizes, failure handling and bounds in the 23.6.0 web stack and determine whether page-controlled input can reach an unsafe allocation or copy.",["Read prior WC-01 and browser reports", "Verify exact 23.6.0 BrowserDll artifacts and hashes", "Trace allocation size calculations and failure paths", "Trace page-controlled lengths to allocations and copies", "Separate proven bounds from unknown reachability", "Submit one English Markdown report with verdict at top"],`You are performing Project Zero Phase 8 Task 1: Browser Allocation-Safety Closure.
 
-Use only the supplied Project Zero report corpus and the user's own locally available Horizon OS 23.6.0 artifacts. This is a static-analysis and evidence-reconciliation task. Do not execute firmware, send payloads, modify firmware, or attempt exploitation.
+Target firmware is Horizon OS 23.6.0. Use 23.5.0 only for comparison and label any other-version evidence OTHER-VERSION. Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads, do not contact external servers, and never include secrets, keys, tokens or personal data. Separate confirmed facts, strong inferences and speculation. Cite exact files, hashes, functions, addresses and offsets. Honest UNKNOWN/PARTIAL verdicts are required; no vulnerability, crash, exploit primitive or jailbreak may be claimed without a complete trigger-to-consequence chain.
 
 OBJECTIVE
+Determine whether page-controlled input in the 23.6.0 browser/WebKit stack (webkit_wkc, oss_wkc, peer_wkc and the web applets) can influence an allocation size, an allocation-failure path, or a subsequent copy/write so that memory safety is violated. Earlier WC-01 work left allocation-safety and serializer/binding questions partially open; close them with instruction-level evidence or mark them honestly UNKNOWN.
 
-Determine whether fsp-srv command 1 (SetCurrentProcess) can cause the FS service to operate on a process other than the calling process.
+PHASE 1 - READ THE INPUT REPORTS
+All prior browser/WC-01 reports in the corpus, including PHASE5_WC01_XPATH_SERIALIZER.md, the WC-01 serializer binding and XPath virtual-dispatch audits, PHASE6_01_WC01_PAGE_TO_NATIVE_EXPOSURE.md, PHASE6_09_REPORT.md and PHASE7_05_NS_WEB_IPC_HANDLER_AUDIT.md.
+Read them completely before analysing. Record any input that is missing; do not invent its contents.
 
-The Phase 6 report established that the decoded handler accepts a caller-supplied 64-bit PID and that no adjacent caller-PID equality comparison was found in the handler range. It did NOT establish the downstream consequence or the actual HIPC wire representation. Resolve those gaps.
+PHASE 2 - VERIFY ARTIFACTS
+Identify the exact 23.6.0 binaries you analyse. Record package-relative paths, sizes and full SHA-256 hashes. Do not substitute another firmware version silently.
 
-PHASE 1 — READ THE INPUT REPORTS
+PHASE 3 - ANALYSIS
+1. Inventory allocation sites reachable from page-controlled data (DOM, XPath, serializer, pasteboard and related bindings).
+2. For each site, derive the size arithmetic exactly: operand widths, signedness, multiplication/addition overflow checks, and minimum/maximum values.
+3. Trace allocation-failure handling: null checks, exception paths, and whether a failed or undersized allocation is later written to.
+4. Trace the copy/write length against the allocated capacity for every case.
+5. Establish retail reachability from a normal web page, or state exactly where the chain breaks.
 
-Read these files from the supplied corpus ZIP:
-
-1. phase6-current-set/PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md
-2. phase6-current-set/PHASE6_09_REPORT.md
-3. all-reports/website-reports/ipc-cmif-command-descriptor-matrix/IPC_CMIF_COMMAND_DESCRIPTOR_MATRIX.md
-4. all-reports/website-reports/ipc-cmif-matrix-provenance-audit/IPC_CMIF_MATRIX_PROVENANCE_AUDIT.md
-5. all-reports/website-reports/ipc-client-callsite-survey/IPC_CLIENT_CALLSITE_SURVEY.md
-6. all-reports/website-reports/ipc-command-auth-mapping/IPC_COMMAND_AUTH_MAPPING.md
-7. all-reports/website-reports/ipc-dispatch-auth-boundaries/IPC_DISPATCH_AUTH_BOUNDARIES.md
-8. all-reports/website-reports/ipc-fsp-srv-dispatch/PHASE7_FSP_SRV_DISPATCH_DECODE.md
-9. all-reports/website-reports/ipc-fsp-srv-dispatch_v2/PHASE7_FSP_SRV_DISPATCH_DECODE.md
-
-Compare the two dispatch-decode versions. Do not assume one supersedes the other unless the evidence and revision history support that conclusion.
-
-PHASE 2 — VERIFY THE PRIMARY ARTIFACT
-
-Locate the exact 23.6.0 FS.kip1 image or reproducible extracted image used by Phase 6 Task 7.
-
-Expected identity reported by Task 7:
-SHA-256:
-f4800749fa5f11883774c2b1f4cfe5d5398954fc0903aa1a620ae7c99a25dd45
-
-If the artifact is unavailable or the hash does not match, stop binary-specific conclusions and report the limitation. Do not silently substitute another firmware version.
-
-Record:
-- source path;
-- file size;
-- SHA-256;
-- extraction method;
-- address convention;
-- whether the image is primary input or a derived flat image.
-
-PHASE 3 — DECODE THE SERVER-SIDE PATH
-
-Independently inspect the following reported addresses and their callers/callees:
-
-- fsp-srv dispatcher: 0x5580;
-- cmd 1 handler: 0x57e0;
-- downstream PID map lookup: 0x9bff0;
-- downstream state/object operation: 0xa1800;
-- miss/error path: 0x9c0b8;
-- cmd 2, cmd 200 and cmd 203 handlers, including the paths reported to read state through [x19+0x28].
-
-For each function:
-1. Identify arguments and their origins.
-2. Track the PID or process object through every call.
-3. Identify all comparisons, lookups, permission checks and failure branches.
-4. Determine whether the PID is compared with the caller PID, checked against a kernel-owned process table, or accepted without such validation.
-5. Identify the exact object or resource affected by the resulting state.
-6. Do not infer the meaning of an opaque callee from its name alone.
-
-PHASE 4 — RECONSTRUCT THE CLIENT WIRE FRAME
-
-Inspect the systemWeb client builder reported at 0x1d5620.
-
-Determine:
-- what the builder actually serializes;
-- the meaning of the reported 0x301 argument pair;
-- whether the 8-byte PID read by the server can be supplied through that frame;
-- whether a descriptor, raw argument, or other transport structure mediates the apparent mismatch;
-- whether another client builder or call path exists.
-
-Use the actual HIPC/CMIF framework evidence where available. If the required transport helper is not present, identify the exact missing function and leave the wire representation UNKNOWN.
-
-Do not declare the command reachable merely because a builder-like function exists.
-
-PHASE 5 — REACHABILITY AND SECURITY CONSEQUENCE
-
-Assess separately:
-A. Can either web applet open fsp-srv?
-B. Can it invoke cmd 1?
-C. Can it control the PID value consumed by the server?
-D. Can the server use that PID to access or modify another process's FS state?
-E. Is there a demonstrated security consequence?
-
-A positive answer to one question does not prove the next.
-
-PHASE 6 — FINAL VERDICT
-
-Choose one:
-- CLOSED — caller identity or equivalent restriction is proven;
-- NOT REACHABLE — the required client command path is disproven;
-- PARTIAL — one or more critical links remain unknown;
-- CANDIDATE — a complete static path exists but runtime or consequence is unverified;
-- CONFIRMED VULNERABILITY — only if attacker control, reachable unsafe use, and security consequence are all proven.
-
-Do not claim privilege escalation, confused deputy, cross-process access, or vulnerability unless the complete chain is supported by evidence.
+PHASE 4 - VERDICT
+Give separate verdicts for each sub-question using CLOSED, PARTIAL, UNKNOWN, NOT TESTED or CANDIDATE. A candidate requires attacker-controlled input, a concrete unsafe operation, and a demonstrated consequence path. State negative results and bounded searches exactly.
 
 OUTPUT FILE
+Write the report to:
+PHASE8_01_BROWSER_ALLOCATION_SAFETY_CLOSURE.md
 
-Write the complete report to:
-PHASE7_01_FSP_SRV_SETCURRENTPROCESS_PID_CLOSURE.md
-
-Include:
-- executive verdict;
-- artifact identity and provenance;
-- exact server-side call chain;
-- client wire-frame reconstruction;
-- caller-identity and authorisation analysis;
-- reachability analysis;
-- consequence analysis;
-- corrections to earlier reports;
-- evidence table with addresses, instructions, hashes and source paths;
-- unresolved questions;
-- a concise next-step recommendation.
+Include: executive verdict at the top; artifact identities and hashes; input reports actually read; call/data-flow trace with exact addresses; bounds and arithmetic; reachability analysis; corrections to prior reports; evidence table; unresolved questions; exact next validation step.
 
 GLOBAL SELF-REVIEW
-
-Before finalising:
-1. Verify every quoted address against the correct binary and address convention.
-2. Verify all hashes and file sizes from the actual files.
-3. Confirm that every claim is labelled VERIFIED, SOURCE-REPORTED, INFERRED, UNKNOWN or NOT TESTED.
-4. Check that the client wire frame is not inferred from a function name or a single constant.
-5. Check that no conclusion transfers evidence from another firmware version.
-6. Confirm that no vulnerability, privilege escalation or confused-deputy claim is made without a complete attacker-control-to-consequence chain.
-7. List every input file actually read and every binary actually inspected.
-8. If an input or binary was unavailable, state that explicitly instead of reconstructing missing evidence.`,"high"),
+1. Recheck every address, offset, size and hash against the correct 23.6.0 image.
+2. Verify arithmetic for every case, not only the favourable one.
+3. Separate proven facts from inference and speculation.
+4. Do not claim a vulnerability without a complete chain.
+5. Label unavailable inputs and untested runtime behaviour explicitly.
+6. Mark each required phase DONE, PARTIAL or MISSING with evidence.`,"high",8),
  task(2,"phase7-2-tls-missing-crl-activation-closure","TLS Missing-CRL Callback: Activation and Runtime-Path Closure","certificate","#2ecc71",["TLS", "CRL", "callback", "activation"],"PHASE7_02_TLS_MISSING_CRL_ACTIVATION_CLOSURE.md","Validate the newly identified 23.6.0 missing-issuer-CRL accept branch. Determine whether the relevant configuration can be activated in the shipped web stack and whether the callback condition is reachable. Keep the null-serial blocklist question separate.",["Re-read the complete Phase 6 TLS analysis.", "Verify the callback and curl CRL-loading paths in the exact 23.6.0 binaries.", "Trace how crls.pem becomes configured.", "Identify retail callers of CRL registration APIs.", "Distinguish CRL-file load failure from missing issuer CRL during verification.", "Determine whether ctx->error == 3 can occur in the relevant configuration.", "Reconcile the earlier TLS/CRL reports.", "Keep runtime behaviour unknown unless actually observed in a compatible, controlled environment."],`You are performing Project Zero Phase 7 Task 2: TLS Missing-CRL Callback Activation and Runtime-Path Closure.
 
 Use only the supplied Project Zero corpus and locally available, owner-supplied firmware artifacts. Do not contact external servers, intercept third-party traffic, modify firmware, or make claims based solely on library presence.
@@ -271,463 +179,156 @@ GLOBAL SELF-REVIEW
 6. Keep null-serial matching separate from CRL revocation.
 7. Do not transfer conclusions across firmware versions without binary identity evidence.
 8. List all inputs actually read and all binaries actually inspected.
-9. State all unavailable inputs and runtime tests explicitly.`,"high"),
- task(3,"phase7-3-lp2p-fixed-copy-bounds-reachability","LP2P Fixed-Copy Paths: Bounds and Caller Reachability","network","#00c2a8",["LP2P", "LDN", "fixed-copy", "bounds"],"PHASE7_03_LP2P_FIXED_COPY_BOUNDS_AND_REACHABILITY.md","Independently re-derive the five reported LP2P fixed-copy paths. Determine whether the request-context layer clamps the destination buffer and whether any relevant client can invoke the affected commands.",["Read Phase 6 Task 7 and Task 9.", "Read the LDN/LP2P dispatch and handler reports.", "Obtain and verify the source report LP2P_REMAINING_COMMANDS_WIRELESS.md, if available in the repository.", "Re-disassemble 0x231a0, 0x92ce0 and 0x93a30.", "Trace all five command paths and copy sizes.", "Establish whether destination capacity is known and checked.", "Verify ACL and caller reachability independently.", "Report closed paths and unknown paths separately."],`You are performing Project Zero Phase 7 Task 3: LP2P Fixed-Copy Bounds and Caller Reachability.
+9. State all unavailable inputs and runtime tests explicitly.`,"high",7),
+ task(3,"phase8-3-nfc-c1-allocation-consumer-closure","NFC C1 Allocation and Consumer Closure","nfc","#00b894",["NFC", "C1", "allocation", "consumer"],"PHASE8_03_NFC_C1_ALLOCATION_AND_CONSUMER_CLOSURE.md","Resolve NFC candidate C1: trace the caller of 0x5c690 for the true input allocation size and finish tracing command 0xa2 through 0x62bd0/0x55f38 to the final consumer of the extra bytes.",["Read PHASE7_04 NFC report", "Verify NFC main and ST21NFCD hashes", "Trace caller of 0x5c690 and input allocation size", "Trace 0x62bd0 command 0xa2 to final consumer", "Decide over-read disclosure, safe allocation, or UNKNOWN", "Submit one English Markdown report with verdict at top"],`You are performing Project Zero Phase 8 Task 3: NFC C1 Allocation and Consumer Closure.
+
+Target firmware is Horizon OS 23.6.0. Use 23.5.0 only for comparison and label any other-version evidence OTHER-VERSION. Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads, do not contact external servers, and never include secrets, keys, tokens or personal data. Separate confirmed facts, strong inferences and speculation. Cite exact files, hashes, functions, addresses and offsets. Honest UNKNOWN/PARTIAL verdicts are required; no vulnerability, crash, exploit primitive or jailbreak may be claimed without a complete trigger-to-consequence chain.
 
 OBJECTIVE
+Phase 7 Task 4 proved static arithmetic: in NFC main function 0x5c690 the checked input length is 0x21c, but on the w11==0 path (input byte 0x5b == 3) code reads ranges ending at input+0x408, up to 0x1ec bytes past the checked length, and passes them to 0x62bd0 which uses command byte 0xa2 and calls 0x55f38. Resolve the two open questions: (A) the true runtime allocation size behind the input pointer, by tracing every caller of 0x5c690; (B) the final consumer/destination of the extra bytes, by finishing the 0x62bd0/0x55f38 trace. Also assess physical tag/controller reachability of byte 0x5b == 3 and any earlier validation or integrity checks.
 
-Re-derive the five LP2P fixed-size copy paths reported in the earlier LDN/LP2P research. Determine whether the request-context layer supplies a destination buffer with a proven sufficient capacity and whether a relevant retail client can reach the affected command handlers.
+PHASE 1 - READ THE INPUT REPORTS
+PHASE7_04_NFC_C1_AND_RF_PROVENANCE_CLOSURE.md, PHASE6_04_NFC_INPUT_TO_PARSER_PROVENANCE.md and all earlier NFC/nfp reports in the corpus. Note Alfredo corrections: NFC debug is debug-only; nfp:user has 25 commands, nfp:sys 106.
+Read them completely before analysing. Record any input that is missing; do not invent its contents.
 
-This is static analysis. Do not send crafted wireless packets, modify firmware, or claim an out-of-bounds write from a missing local length check alone.
+PHASE 2 - VERIFY ARTIFACTS
+Identify the exact 23.6.0 binaries you analyse. Record package-relative paths, sizes and full SHA-256 hashes. Do not substitute another firmware version silently.
 
-PHASE 1 — READ THE INPUT REPORTS
+PHASE 3 - ANALYSIS
+1. Re-verify NFC main (564,129 bytes, SHA-256 50cb974c4be63a09d3459b34dd1fa1e306c3bd550f38c77695bc8f03a41e95a6) and ST21NFCD blob (199,548 bytes, SHA-256 989cfa7cdb7f4e2b1741fb6d720eb05904a3bcff896db16776659739a71f344c) from the 23.6.0 package.
+2. Re-derive the C1 arithmetic for all three selector cases (w26 = -0x6f, -0x7a, -0x7f) ending at input+0x408.
+3. Trace every caller of 0x5c690: who allocates the input object, exact allocation size, and whether it can be exactly 0x21c or always at least 0x408.
+4. Finish tracing 0x62bd0 command 0xa2 and 0x55f38: where do the extra bytes go - controller, another process, log, or discarded?
+5. Assess reachability of byte 0x5b == 3 from a physical tag/controller and any HMAC/integrity validation before 0x5c690.
+6. Conclude: proven over-read disclosure only if allocation is 0x21c and extra bytes leave the process; CLOSED SAFE if allocation is always at least 0x408; otherwise PARTIAL/UNKNOWN with the exact missing link.
 
-Read these files from the supplied corpus ZIP:
-
-1. phase6-current-set/PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md
-2. phase6-current-set/PHASE6_09_REPORT.md
-3. all-reports/website-reports/ipc-ldn-dispatch/IPC_LDN_DISPATCH.md
-4. all-reports/website-reports/ipc-ldn-handler-input-audit/IPC_LDN_HANDLER_INPUT_AUDIT.md
-5. all-reports/website-reports/ldn-three-handler-input-audit/LDN_THREE_HANDLER_INPUT_AUDIT.md
-6. all-reports/website-reports/ipc-cmif-descriptor-boundary-audit/IPC_CMIF_DESCRIPTOR_BOUNDARY_AUDIT.md
-7. all-reports/website-reports/ipc-cmif-descriptor-wire-layout-audit/IPC_CMIF_DESCRIPTOR_WIRE_LAYOUT_AUDIT.md
-8. all-reports/website-reports/ipc-command-auth-mapping/IPC_COMMAND_AUTH_MAPPING.md
-
-Also locate and read the earlier report named:
-LP2P_REMAINING_COMMANDS_WIRELESS.md
-
-Phase 6 Task 7 cites this report as an earlier source. If it is not present in the repository or supplied files, explicitly mark it unavailable. Do not reconstruct its full contents from the Phase 6 summary.
-
-PHASE 2 — VERIFY THE TARGET BINARY
-
-Locate the exact 23.6.0 ldn main image used by Phase 6 Task 7.
-
-Expected reported SHA-256:
-e11fbc98a7f3bcf740d6dda9544e97adf361561c54714c52420f7b4417724436
-
-If unavailable or mismatched, do not claim independent binary verification.
-
-PHASE 3 — RE-DERIVE THE FIVE COPY PATHS
-
-Inspect the reported locations:
-- request-context vtable method 0x231a0;
-- PM/handler path 0x92ce0, commands 0x200 and 0x300;
-- PM/handler path 0x93a30, commands 0x120, 0x128 and 0x138.
-
-For every command, document:
-1. the source pointer and source length;
-2. the destination pointer;
-3. the fixed copy length;
-4. where destination capacity is obtained;
-5. whether the destination capacity is compared with the copy length;
-6. whether a clamp or allocation-size guarantee exists in an upstream helper;
-7. all error branches and return values.
-
-Do not treat a reply-buffer length check as a client-input length check.
-
-PHASE 4 — TRACE THE REQUEST-CONTEXT CONTRACT
-
-Fully decode the relevant request-context vtable method, especially the method at 0x231a0.
-
-Determine whether it:
-- returns a client-provided pointer and length;
-- returns a server-allocated buffer;
-- clamps length;
-- verifies writable mapping and permissions;
-- guarantees capacity independently of a handler-supplied size;
-- can return a pointer with an unknown or zero capacity.
-
-Do not infer safety from the method name or from another service's context vtable.
-
-PHASE 5 — CALLER AND ACL REACHABILITY
-
-Use the 23.6.0 NPDM and service registration evidence to determine:
-- whether systemWeb or openWeb can open lp2p:app, lp2p:sys or lp2p:m;
-- whether any other relevant retail client can open the affected services;
-- whether the five command IDs have a known client builder;
-- whether the service is reachable through a real retail call path.
-
-The reported ACL status N/N for lp2p:app and lp2p:sys must be verified against the actual structured ACL if possible. Token presence alone is not proof of complete runtime authorisation.
-
-PHASE 6 — FINAL VERDICT
-
-For each of the five commands, choose:
-- CLOSED — capacity or upstream bounds are proven;
-- NOT REACHABLE — no relevant caller path is established or ACL blocks the relevant caller;
-- PARTIAL — capacity or reachability remains unknown;
-- CANDIDATE — destination capacity is demonstrably insufficient and attacker-controlled input can reach the copy;
-- CONFIRMED VULNERABILITY — only with a proven attacker-controlled write beyond a valid destination object and a security consequence.
+PHASE 4 - VERDICT
+Give separate verdicts for each sub-question using CLOSED, PARTIAL, UNKNOWN, NOT TESTED or CANDIDATE. A candidate requires attacker-controlled input, a concrete unsafe operation, and a demonstrated consequence path. State negative results and bounded searches exactly.
 
 OUTPUT FILE
-
 Write the report to:
-PHASE7_03_LP2P_FIXED_COPY_BOUNDS_AND_REACHABILITY.md
+PHASE8_03_NFC_C1_ALLOCATION_AND_CONSUMER_CLOSURE.md
 
-Include:
-- summary verdict;
-- artifact identity;
-- five-command table;
-- complete request-context contract;
-- caller/ACL analysis;
-- exact copy and capacity evidence;
-- corrections to earlier reports;
-- unresolved questions;
-- next validation step.
+Include: executive verdict at the top; artifact identities and hashes; input reports actually read; call/data-flow trace with exact addresses; bounds and arithmetic; reachability analysis; corrections to prior reports; evidence table; unresolved questions; exact next validation step.
 
 GLOBAL SELF-REVIEW
+1. Recheck every address, offset, size and hash against the correct 23.6.0 image.
+2. Verify arithmetic for every case, not only the favourable one.
+3. Separate proven facts from inference and speculation.
+4. Do not claim a vulnerability without a complete chain.
+5. Label unavailable inputs and untested runtime behaviour explicitly.
+6. Mark each required phase DONE, PARTIAL or MISSING with evidence.`,"high",8),
+ task(4,"phase8-4-ns-web-implementation-binding-audit","NS Web Implementation Binding Audit","ipc","#0984e3",["ns:web", "IPC", "vtable", "binding"],"PHASE8_04_NS_WEB_IMPLEMENTATION_BINDING_AUDIT.md","Bind the ns:web/ns:sweb sub-interface commands to their concrete implementation methods despite layered RTTI-less nn::sf construction, and audit the input-taking handlers ranked in Phase 7 Task 5.",["Read PHASE7_05 NS Web report", "Verify ns artifact hashes", "Resolve per-command vtable binding", "Audit top-ranked input-taking handlers", "Check copies, strings and buffer bounds in impl methods", "Submit one English Markdown report with verdict at top"],`You are performing Project Zero Phase 8 Task 4: NS Web Implementation Binding Audit.
 
-1. Verify each address and command ID against the actual binary.
-2. Distinguish handler input length from reply-buffer length.
-3. Do not assume a fixed-size copy is unsafe without proving destination capacity.
-4. Do not assume a service is reachable merely because its dispatcher exists.
-5. Label evidence re-used from prior reports as SOURCE-REPORTED.
-6. Do not transfer evidence between firmware versions.
-7. List all files and binaries actually read.
-8. Do not claim a vulnerability without attacker control, reachable unsafe use and consequence.`,"high"),
- task(4,"phase7-4-nfc-c1-rf-provenance-closure","NFC Candidate C1 and RF-to-Host Provenance","nfc","#ffb020",["NFC", "C1", "provenance", "controller"],"PHASE7_04_NFC_C1_AND_RF_PROVENANCE_CLOSURE.md","Resolve the only new static NFC bounds anomaly from Phase 6 and determine what can be established about the opaque controller-to-host input path.",["Re-read Phase 6 Task 4 and earlier NFC reports.", "Verify the 0x21c allocation and C1 read arithmetic.", "Decode the w11 == 0 state condition.", "Trace the 0x55f38 command transaction and command family 0xa2.", "Determine whether the over-read data is copied, transmitted or merely consumed internally.", "Inspect available controller firmware evidence without assuming it is decryptable.", "Determine whether physical tag input can reach the relevant host-side state.", "Keep the final result as unknown if the RF/controller layer cannot be analysed."],`You are performing Project Zero Phase 7 Task 4: NFC Candidate C1 and RF-to-Host Provenance Closure.
+Target firmware is Horizon OS 23.6.0. Use 23.5.0 only for comparison and label any other-version evidence OTHER-VERSION. Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads, do not contact external servers, and never include secrets, keys, tokens or personal data. Separate confirmed facts, strong inferences and speculation. Cite exact files, hashes, functions, addresses and offsets. Honest UNKNOWN/PARTIAL verdicts are required; no vulnerability, crash, exploit primitive or jailbreak may be claimed without a complete trigger-to-consequence chain.
 
 OBJECTIVE
+Phase 7 Task 5 enumerated the ns:web/ns:sweb sub-interface surface, showed input is framework-bounded, and traced one impl path clamping to min(requested, available), but exact per-command vtable binding remained open because of layered, RTTI-less nn::sf construction. Resolve the binding for the input-taking commands (at minimum ControlData, DynamicRights, ECommerce, ApplicationManager and DownloadTask paths) and audit each bound implementation method for unchecked copies, string handling, attacker-indexed table access and buffer bounds.
 
-Resolve Phase 6 Task 4 Candidate C1, a reported fixed-size read extending beyond a 0x21c-byte tag-image allocation, and improve the provenance analysis from physical NFC input to the host-side parser.
+PHASE 1 - READ THE INPUT REPORTS
+PHASE7_05_NS_WEB_IPC_HANDLER_AUDIT.md, PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md and all earlier IPC descriptor/authorization reports in the corpus.
+Read them completely before analysing. Record any input that is missing; do not invent its contents.
 
-Do not call C1 an exploitable over-read or information disclosure unless the state, source, destination and consequence are all established.
+PHASE 2 - VERIFY ARTIFACTS
+Identify the exact 23.6.0 binaries you analyse. Record package-relative paths, sizes and full SHA-256 hashes. Do not substitute another firmware version silently.
 
-PHASE 1 — READ THE INPUT REPORTS
+PHASE 3 - ANALYSIS
+1. Reconstruct nn::sf object construction for ns:web/ns:sweb: constructors, vtable stores, factory/registration tables and dispatch thunks, with exact addresses.
+2. Produce a command-to-implementation binding table; mark any binding that remains inferred rather than proven.
+3. For each bound input-taking method, trace copies (length source), string handling (strnlen or equivalent), buffer range checks against framework sizes, and table indexing.
+4. Confirm the trust boundary (sm port ACL) and which retail clients can reach each command.
+5. Rank any residual unaudited commands explicitly.
 
-Read:
-
-1. phase6-current-set/PHASE6_04_NFC_INPUT_TO_PARSER_PROVENANCE.md
-2. phase6-current-set/PHASE6_09_REPORT.md
-3. all-reports/website-reports/nfc-application-area-consumers/NFC_APPLICATION_AREA_CONSUMERS.md
-4. all-reports/website-reports/nfc-cmif-command-binding/NFC_CMIF_COMMAND_BINDING.md
-5. all-reports/website-reports/nfc-nfp-input-boundary-audit/NFC_NFP_INPUT_BOUNDARY_AUDIT.md
-6. all-reports/website-reports/nfc-nfp-input-reachability/NFC_NFP_INPUT_REACHABILITY.md
-7. all-reports/website-reports/nfc-nfp-parser-provenance/NFC_NFP_INPUT_PROVENANCE.md
-8. all-reports/research-repo/reports/2026-12-13-vulnerability-hunt/task-5-nfc-nfp/TASK5_REPORT.md
-9. all-reports/research-repo/reports/2026-12-20-task13-nfc-reachability/NFC_NFP_INPUT_REACHABILITY.md
-10. all-reports/research-repo/reports/2026-12-20-task13-nfc-reachability/evidence/ANALYSIS_NOTES.md
-11. all-reports/research-repo/reports/2026-12-25-phase-consolidation/README.md
-12. all-reports/research-repo/reports/2026-12-25-phase-consolidation/CONSOLE_TESTS.md
-
-PHASE 2 — VERIFY THE NFC ARTIFACTS
-
-Use the exact 23.6.0 NFC main image and controller blob identified by Phase 6 Task 4.
-
-Reported identities:
-- NFC main SHA-256: 50cb974c4be63a09d3459b34dd1fa1e306c3bd550f38c77695bc8f03a41e95a6
-- ST21NFCD controller blob SHA-256: 989cfa7cdb7f4e2b1741fb6d720eb05904a3bcff896db16776659739a71f344c
-
-If unavailable or mismatched, state that the report's binary findings could not be independently reproduced.
-
-PHASE 3 — RE-DERIVE CANDIDATE C1
-
-Inspect the reported function 0x5c690 and its callers.
-
-Reconstruct:
-- allocation of the 0x21c-byte tag image;
-- source pointer and read length;
-- the exact arithmetic producing the reported end at x19+0x408;
-- the difference between allocation size and read endpoint;
-- the branch condition involving w11 == 0;
-- the origin and allowed values of the state inputs reported around 0xa0560 and 0x60e80.
-
-Determine whether the condition is:
-- statically reachable;
-- impossible under proven invariants;
-- dependent on unknown internal-service state;
-- reachable only under an unverified physical-tag/controller condition.
-
-PHASE 4 — TRACE THE READ CONSEQUENCE
-
-Inspect:
-- 0x62bd0;
-- 0x55f38;
-- the command family around 0xa2;
-- any buffer or controller transaction receiving the resulting data.
-
-Determine whether the read:
-- stays within the actual allocated object due to allocator layout;
-- reads adjacent heap data;
-- is copied to another buffer;
-- is sent to a tag or controller;
-- affects a privileged operation;
-- has no demonstrated externally observable effect.
-
-Do not infer a heap disclosure merely because a static read extends beyond the requested allocation size.
-
-PHASE 5 — RF/CONTROLLER PROVENANCE
-
-Trace the host driver path that loads:
-rom:/ST21NFCD_01_05_6811.bin
-
-Determine what can be proven about:
-- RF/controller input;
-- controller response framing;
-- transfer to the host-side 0x21c record;
-- integrity/HMAC checks;
-- host-side tag validation.
-
-If the controller blob is opaque or cannot be analysed, explicitly leave its internal parser UNKNOWN. Do not claim that the first RF parser is safe or unsafe without evidence.
-
-PHASE 6 — FINAL VERDICT
-
-Provide separate verdicts for:
-A. C1 arithmetic;
-B. C1 state reachability;
-C. C1 consequence;
-D. physical RF-to-host provenance;
-E. reviewed host-side parser bounds.
-
-Use PARTIAL or UNKNOWN wherever required.
+PHASE 4 - VERDICT
+Give separate verdicts for each sub-question using CLOSED, PARTIAL, UNKNOWN, NOT TESTED or CANDIDATE. A candidate requires attacker-controlled input, a concrete unsafe operation, and a demonstrated consequence path. State negative results and bounded searches exactly.
 
 OUTPUT FILE
-
 Write the report to:
-PHASE7_04_NFC_C1_AND_RF_PROVENANCE_CLOSURE.md
+PHASE8_04_NS_WEB_IMPLEMENTATION_BINDING_AUDIT.md
 
-Include:
-- verdict;
-- exact artifact identities;
-- C1 arithmetic and instruction trace;
-- state-condition provenance;
-- consumer/transaction trace;
-- RF/controller provenance;
-- integrity-gate analysis;
-- corrections to earlier reports;
-- evidence table;
-- unresolved questions;
-- exact next validation step.
+Include: executive verdict at the top; artifact identities and hashes; input reports actually read; call/data-flow trace with exact addresses; bounds and arithmetic; reachability analysis; corrections to prior reports; evidence table; unresolved questions; exact next validation step.
 
 GLOBAL SELF-REVIEW
+1. Recheck every address, offset, size and hash against the correct 23.6.0 image.
+2. Verify arithmetic for every case, not only the favourable one.
+3. Separate proven facts from inference and speculation.
+4. Do not claim a vulnerability without a complete chain.
+5. Label unavailable inputs and untested runtime behaviour explicitly.
+6. Mark each required phase DONE, PARTIAL or MISSING with evidence.`,"high",8),
+ task(5,"phase8-5-settings-cmd10-downstream-reader-audit","Settings cmd 10 Downstream Reader Audit","layers","#e17055",["settings", "set:sys", "cmd10", "consumer"],"PHASE8_05_SETTINGS_CMD10_DOWNSTREAM_READER_AUDIT.md","Audit set:sys command 10 and the downstream readers of the data it returns, following the Phase 7 Task 6 closure of cmd 3/4, and check cross-module SystemVersion readers.",["Read PHASE7_06 Settings report", "Verify settings artifact hashes", "Trace set:sys cmd 10 handler and buffers", "Trace downstream consumers of returned data", "Check SystemVersion readers in other modules", "Submit one English Markdown report with verdict at top"],`You are performing Project Zero Phase 8 Task 5: Settings cmd 10 Downstream Reader Audit.
 
-1. Verify every address and length against the correct NFC binary.
-2. Verify the 0x21c allocation and the full source-read interval.
-3. Separate static arithmetic from runtime reachability.
-4. Separate host-side parsing from opaque controller firmware.
-5. Do not claim a disclosure, crash or memory-corruption vulnerability without evidence of consequence.
-6. Do not assume a physical tag can produce a valid HMAC unless key provisioning and acceptance are established.
-7. List all files and binaries actually inspected.
-8. Preserve UNKNOWN where the controller blob or required runtime evidence is unavailable.`,"high"),
- task(5,"phase7-5-ns-web-ipc-handler-audit","NS Web IPC: Handler and Descriptor Validation","ipc","#4da3ff",["ns:web", "IPC", "descriptor", "handler-audit"],"PHASE7_05_NS_WEB_IPC_HANDLER_AUDIT.md","Audit the 11 ns:web/ns:sweb commands. Phase 6 verified the common dispatcher shape and limited handler checks, but did not decode the full handler/vtable behaviour.",["Verify the exact 23.6.0 NS binary and service registration.", "Re-derive the 11-command switch.", "Decode all handler bodies and request-context vtable calls.", "Identify pointer, length, count, descriptor and handle use.", "Determine caller access from structured ACL evidence.", "Check whether any handler forwards data to a more privileged component.", "Record negative results and unresolved handlers.", "Do not treat an audit gap as a vulnerability."],`You are performing Project Zero Phase 7 Task 5: NS Web IPC Handler and Descriptor Validation.
+Target firmware is Horizon OS 23.6.0. Use 23.5.0 only for comparison and label any other-version evidence OTHER-VERSION. Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads, do not contact external servers, and never include secrets, keys, tokens or personal data. Separate confirmed facts, strong inferences and speculation. Cite exact files, hashes, functions, addresses and offsets. Honest UNKNOWN/PARTIAL verdicts are required; no vulnerability, crash, exploit primitive or jailbreak may be claimed without a complete trigger-to-consequence chain.
 
 OBJECTIVE
+Phase 7 Task 6 closed set:sys cmd 3/4: source is the server-global 0x100-byte SystemVersion cache, no client bytes, destination bounded. Extend the audit to set:sys command 10: its handler, request/response buffers, length handling, and every downstream reader/consumer of the data it returns. Also resolve the open cross-module question: which of ns, nim, miiEdit, LibAppletOff, systemWeb and openWeb actually read the same SystemVersion file, and how they parse it.
 
-Audit the 11 ns:web/ns:sweb commands reported in Phase 6 Task 7. The dispatcher and common SFCI/header checks were partially verified, but most handler bodies and request-context descriptor operations remain unknown.
+PHASE 1 - READ THE INPUT REPORTS
+PHASE7_06_SETTINGS_REQUEST_BUFFER_CONSUMER_CLOSURE.md, PHASE6_05_SETTINGS_IPC_VALUE_TO_CONSUMER.md and all earlier settings IPC reports in the corpus. Note Alfredo correction: settings set:fd+2; 0x2D504 command 11.
+Read them completely before analysing. Record any input that is missing; do not invent its contents.
 
-Determine whether any command has an unchecked attacker-controlled input reaching an unsafe operation. Do not claim a vulnerability merely because a handler has not yet been decoded.
+PHASE 2 - VERIFY ARTIFACTS
+Identify the exact 23.6.0 binaries you analyse. Record package-relative paths, sizes and full SHA-256 hashes. Do not substitute another firmware version silently.
 
-PHASE 1 — READ THE INPUT REPORTS
+PHASE 3 - ANALYSIS
+1. Locate the set:sys dispatcher and cmd 10 handler; verify command numbering against the binary, not prior reports alone.
+2. Trace cmd 10 request parsing, descriptor handling, source/destination capacities and copy lengths exactly.
+3. Trace downstream consumers of cmd 10 output in retail clients; check parsing, bounds and trust assumptions.
+4. Disassemble the SystemVersion string sites in ns, nim, miiEdit, LibAppletOff, systemWeb and openWeb; determine which read the file and how the contents are validated.
+5. State runtime reachability honestly: static/ACL level versus NOT TESTED.
 
-Read:
-
-1. phase6-current-set/PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md
-2. phase6-current-set/PHASE6_09_REPORT.md
-3. all-reports/website-reports/ipc-server-dispatch-decode/IPC_SERVER_DISPATCH_DECODE.md
-4. all-reports/website-reports/ipc-server-dispatch-decode_v2/IPC_SERVER_DISPATCH_DECODE.md
-5. all-reports/website-reports/ipc-server-dispatch-decode_v3/IPC_SERVER_DISPATCH_DECODE.md
-6. all-reports/website-reports/ipc-cmif-command-descriptor-matrix/IPC_CMIF_COMMAND_DESCRIPTOR_MATRIX.md
-7. all-reports/website-reports/ipc-cmif-matrix-provenance-audit/IPC_CMIF_MATRIX_PROVENANCE_AUDIT.md
-8. all-reports/website-reports/ipc-client-callsite-survey/IPC_CLIENT_CALLSITE_SURVEY.md
-9. all-reports/website-reports/ipc-command-auth-mapping/IPC_COMMAND_AUTH_MAPPING.md
-10. all-reports/website-reports/ipc-security-audit/IPC_COMMAND_AND_AUTH_AUDIT.md
-
-Compare versioned reports and retain unresolved discrepancies.
-
-PHASE 2 — VERIFY THE 23.6.0 NS BINARY
-
-Locate the exact NS main image used by Phase 6 Task 7.
-
-Reported SHA-256:
-9bbbd01302e619cacfb51cdf255c5957fe9a47fd44caed174b091d25969adb36
-
-Do not substitute another build. Record the binary hash, size, extraction method and address convention.
-
-PHASE 3 — RE-DERIVE THE DISPATCHER AND COMMAND TABLE
-
-Inspect:
-- dispatcher 0x17e4dc;
-- handler regions around 0x17e658 and 0x17e70c;
-- command range 0x1f34 through 0x1f3f;
-- all referenced request-context vtable slots.
-
-Identify the exact 11 command IDs, their handler destinations and the complete branch structure.
-
-PHASE 4 — DECODE EACH HANDLER
-
-For every command, document:
-- minimum input length;
-- raw fields and their signedness;
-- descriptor types and directions;
-- buffer pointers and lengths;
-- count and index validation;
-- output buffers and handles;
-- downstream calls;
-- error handling;
-- any caller identity or capability check.
-
-Decode the request-context vtable functions used by the handlers. Do not assume the ldn vtable contract applies to NS without confirming the actual implementation.
-
-PHASE 5 — CALLER AND PRIVILEGE ANALYSIS
-
-Verify service registration and ACLs for systemWeb and openWeb.
-
-Distinguish:
-- permission to open a service;
-- actual client construction;
-- successful command dispatch;
-- attacker control of command data.
-
-Trace any forwarding into another service and identify the complete caller-to-sink path. Do not describe a confused deputy unless the forwarding chain and security consequence are demonstrated.
-
-PHASE 6 — FINAL VERDICT
-
-Classify every command as:
-- CLOSED — bounded and validated in the reviewed path;
-- PARTIAL — some handler or descriptor semantics remain unknown;
-- NOT REACHABLE — relevant caller access is disproven;
-- CANDIDATE — a complete unsafe path is statically demonstrated but consequence remains unverified;
-- CONFIRMED VULNERABILITY — only with attacker control, reachable unsafe use and consequence proven.
+PHASE 4 - VERDICT
+Give separate verdicts for each sub-question using CLOSED, PARTIAL, UNKNOWN, NOT TESTED or CANDIDATE. A candidate requires attacker-controlled input, a concrete unsafe operation, and a demonstrated consequence path. State negative results and bounded searches exactly.
 
 OUTPUT FILE
-
 Write the report to:
-PHASE7_05_NS_WEB_IPC_HANDLER_AUDIT.md
+PHASE8_05_SETTINGS_CMD10_DOWNSTREAM_READER_AUDIT.md
 
-Include:
-- executive verdict;
-- binary identity;
-- 11-command dispatch table;
-- per-command input/descriptor analysis;
-- request-context vtable analysis;
-- ACL and caller analysis;
-- forwarding/privilege analysis;
-- negative results;
-- corrections to earlier reports;
-- evidence and unresolved questions.
+Include: executive verdict at the top; artifact identities and hashes; input reports actually read; call/data-flow trace with exact addresses; bounds and arithmetic; reachability analysis; corrections to prior reports; evidence table; unresolved questions; exact next validation step.
 
 GLOBAL SELF-REVIEW
+1. Recheck every address, offset, size and hash against the correct 23.6.0 image.
+2. Verify arithmetic for every case, not only the favourable one.
+3. Separate proven facts from inference and speculation.
+4. Do not claim a vulnerability without a complete chain.
+5. Label unavailable inputs and untested runtime behaviour explicitly.
+6. Mark each required phase DONE, PARTIAL or MISSING with evidence.`,"medium",8),
+ task(6,"phase8-6-lp2p-hipc-buffer-mapping-closure","LP2P HIPC Buffer Mapping Closure","ipc","#6c5ce7",["LP2P", "HIPC", "buffer", "mapping"],"PHASE8_06_LP2P_HIPC_BUFFER_MAPPING_CLOSURE.md","Determine whether HIPC/CMIF buffer mapping can present LP2P commands 0x120, 0x128 and 0x138 with a writable destination mapping smaller than their fixed copy sizes, and whether any retail caller exists.",["Read PHASE7_03 LP2P report", "Verify ldn artifact hashes", "Decode kernel HIPC descriptor mapping rules", "Check page rounding and writable enforcement", "Search retail callers of 0x120/0x128/0x138", "Submit one English Markdown report with verdict at top"],`You are performing Project Zero Phase 8 Task 6: LP2P HIPC Buffer Mapping Closure.
 
-1. Verify all 11 command IDs and handler destinations from the binary.
-2. Verify every address, length, count and branch condition.
-3. Mark prior-report evidence SOURCE-REPORTED unless independently re-derived.
-4. Do not treat service ACL access as proof of command reachability.
-5. Do not treat an undecoded handler as evidence of a defect.
-6. Do not claim a confused deputy without a complete cross-service chain.
-7. Do not transfer evidence across firmware versions.
-8. List every report and binary actually inspected.
-9. Do not claim a vulnerability without proof of attacker control, unsafe use and consequence.`,"medium"),
- task(6,"phase7-6-settings-request-buffer-consumer-closure","Settings set:sys cmd 3/4: Request Buffer and Consumer Closure","ipc","#7c5cff",["Settings", "set:sys", "request-buffer", "consumer"],"PHASE7_06_SETTINGS_REQUEST_BUFFER_CONSUMER_CLOSURE.md","Resolve whether the set:sys cmd 3/4 fixed-size copy path can receive a source buffer smaller than the copy length. Establish the request-context capacity contract and downstream consumer behaviour.",["Read Phase 6 Task 5 and earlier Settings reports.", "Verify the 23.6.0 Settings binary.", "Decode request-context method +0x10 and relevant buffer methods.", "Re-derive cmd 3/4 source and destination sizes.", "Determine whether the source is client-controlled.", "Determine whether capacity is guaranteed upstream.", "Trace persistence and downstream readers where feasible.", "Do not generalise this result to the 154 unresolved consumers."],`You are performing Project Zero Phase 7 Task 6: Settings set:sys Request Buffer and Consumer Closure.
+Target firmware is Horizon OS 23.6.0. Use 23.5.0 only for comparison and label any other-version evidence OTHER-VERSION. Work only on your own device / own firmware dump. Static analysis first; do not run untrusted payloads, do not contact external servers, and never include secrets, keys, tokens or personal data. Separate confirmed facts, strong inferences and speculation. Cite exact files, hashes, functions, addresses and offsets. Honest UNKNOWN/PARTIAL verdicts are required; no vulnerability, crash, exploit primitive or jailbreak may be claimed without a complete trigger-to-consequence chain.
 
 OBJECTIVE
+Phase 7 Task 3 found LP2P commands 0x120 and 0x128 copy a fixed 0x200 bytes and 0x138 copies 0x100 bytes to a client pointer with no destination-capacity check in the handler, but no retail caller was found, so they are NOT REACHABLE/PARTIAL. Resolve the two missing conditions: (A) statically decode the 23.6.0 kernel HIPC/CMIF buffer-descriptor mapping path - client VA versus kernel-mapped server VA, page rounding, writable-permission enforcement - to determine whether a decoded destination pointer can refer to a writable mapping smaller than the fixed copy; (B) exhaustively search retail callers, including indirect vtable dispatch, for these commands.
 
-Resolve the specific unresolved Phase 6 Settings candidate involving set:sys commands 3 and 4.
+PHASE 1 - READ THE INPUT REPORTS
+PHASE7_03_LP2P_FIXED_COPY_BOUNDS_AND_REACHABILITY.md and all earlier LP2P/LDN reports in the corpus.
+Read them completely before analysing. Record any input that is missing; do not invent its contents.
 
-Phase 6 reports a fixed-size 0x100-byte copy path and no capacity check in the identified consumer. However, the request-context source at method +0x10 was not proven to be a client scalar or a buffer with insufficient capacity.
+PHASE 2 - VERIFY ARTIFACTS
+Identify the exact 23.6.0 binaries you analyse. Record package-relative paths, sizes and full SHA-256 hashes. Do not substitute another firmware version silently.
 
-Determine the actual source-buffer contract and whether attacker-controlled input can reach a copy that exceeds the valid source or destination object.
+PHASE 3 - ANALYSIS
+1. Re-verify the ldn artifact and the three fixed-copy sites with exact addresses.
+2. Decode the request-context layer (including 0x231a0) and how descriptor pointers/capacities are presented to handlers.
+3. Decode kernel-side mapping rules from available 23.6.0 kernel/package2 evidence; if kernel evidence is unavailable, state that limitation instead of assuming page rounding.
+4. Search photoViewer and other retail titles for direct and indirect callers of commands 0x120, 0x128 and 0x138; specify the searched corpus exactly.
+5. Escalate to CANDIDATE only if both a smaller-than-copy writable mapping and a reachable caller are proven; otherwise keep NOT REACHABLE/PARTIAL or close with evidence.
 
-Do not repeat the full Settings command audit. Do not claim the 154 unresolved consumer paths are vulnerabilities.
-
-PHASE 1 — READ THE INPUT REPORTS
-
-Read:
-
-1. phase6-current-set/PHASE6_05_SETTINGS_IPC_VALUE_TO_CONSUMER.md
-2. phase6-current-set/PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md
-3. phase6-current-set/PHASE6_09_REPORT.md
-4. all-reports/website-reports/settings-unchecked-value-use/SETTINGS_UNCHECKED_VALUE_USE.md
-5. all-reports/website-reports/settings-value-range-internal/SETTINGS_VALUE_RANGE_INTERNAL.md
-6. all-reports/website-reports/ipc-settings-dispatch/IPC_SETTINGS_DISPATCH.md
-7. all-reports/website-reports/ipc-cmif-descriptor-boundary-audit/IPC_CMIF_DESCRIPTOR_BOUNDARY_AUDIT.md
-8. all-reports/website-reports/ipc-cmif-descriptor-wire-layout-audit/IPC_CMIF_DESCRIPTOR_WIRE_LAYOUT_AUDIT.md
-9. all-reports/website-reports/ipc-command-auth-mapping/IPC_COMMAND_AUTH_MAPPING.md
-
-PHASE 2 — VERIFY THE 23.6.0 SETTINGS BINARY
-
-Use the exact binary identity reported by Phase 6 Task 5:
-
-SHA-256:
-aff514adc3c47453d92e086e0540293fcd2686e9b29f06619a860d2598fd8872
-
-If unavailable or mismatched, do not claim independent re-analysis.
-
-PHASE 3 — TRACE CMD 3 AND CMD 4
-
-Re-derive:
-- handler entry points;
-- command IDs and dispatch mapping;
-- source buffer pointer and length;
-- destination object and capacity;
-- fixed-size copy operations;
-- consumer calls at 0x26c20 and 0x280f0, where applicable;
-- null checks and all error paths.
-
-Verify the reported 0x100-byte copy directly. Determine whether the source length is checked before use.
-
-PHASE 4 — DECODE REQUEST-CONTEXT METHODS
-
-Resolve the request-context vtable methods used by cmd 3/4, especially:
-- method +0x10;
-- method +0x28;
-- method +0x30;
-- method +0x40;
-- method +0x48.
-
-Determine whether method +0x10 returns:
-- a raw client pointer;
-- a mapped descriptor;
-- a server-owned buffer;
-- a pointer/length pair whose capacity is guaranteed by the framework.
-
-Identify any upstream length or permission checks. Do not infer the contract from method names or another sysmodule's vtable.
-
-PHASE 5 — TRACE THE VALUE TO ITS CONSUMER
-
-Determine whether the source data is attacker-controlled and whether the value is stored persistently.
-
-Trace the downstream readers of the affected setting where possible. If the readers are outside the Settings module or unavailable, state that limitation.
-
-Do not assume that a missing local check is unsafe if the framework already guarantees a sufficient buffer.
-
-PHASE 6 — FINAL VERDICT
-
-Give separate results for:
-A. cmd 3 source provenance;
-B. cmd 4 source provenance;
-C. source and destination capacity;
-D. client reachability;
-E. persistent and downstream use.
-
-Use CLOSED, PARTIAL, CANDIDATE or UNKNOWN as appropriate.
+PHASE 4 - VERDICT
+Give separate verdicts for each sub-question using CLOSED, PARTIAL, UNKNOWN, NOT TESTED or CANDIDATE. A candidate requires attacker-controlled input, a concrete unsafe operation, and a demonstrated consequence path. State negative results and bounded searches exactly.
 
 OUTPUT FILE
-
 Write the report to:
-PHASE7_06_SETTINGS_REQUEST_BUFFER_CONSUMER_CLOSURE.md
+PHASE8_06_LP2P_HIPC_BUFFER_MAPPING_CLOSURE.md
 
-Include:
-- verdict;
-- artifact identity;
-- cmd 3 trace;
-- cmd 4 trace;
-- request-context vtable analysis;
-- source/destination capacity table;
-- caller control and ACL analysis;
-- persistence/downstream-reader analysis;
-- corrections to Phase 6 and earlier Settings reports;
-- evidence table;
-- unresolved questions.
+Include: executive verdict at the top; artifact identities and hashes; input reports actually read; call/data-flow trace with exact addresses; bounds and arithmetic; reachability analysis; corrections to prior reports; evidence table; unresolved questions; exact next validation step.
 
 GLOBAL SELF-REVIEW
-
-1. Verify all addresses, offsets and copy sizes from the actual binary.
-2. Prove the request-context contract rather than assuming it.
-3. Distinguish source capacity from destination capacity.
-4. Distinguish client-controlled input from internally generated data.
-5. Do not generalise cmd 3/4 results to unrelated Settings commands.
-6. Do not claim a vulnerability without a reachable unsafe operation and demonstrated consequence.
-7. List all inputs actually read and binaries actually inspected.
-8. State all unavailable downstream consumers or runtime evidence.`,"medium"),
+1. Recheck every address, offset, size and hash against the correct 23.6.0 image.
+2. Verify arithmetic for every case, not only the favourable one.
+3. Separate proven facts from inference and speculation.
+4. Do not claim a vulnerability without a complete chain.
+5. Label unavailable inputs and untested runtime behaviour explicitly.
+6. Mark each required phase DONE, PARTIAL or MISSING with evidence.`,"medium",8),
  task(7,"phase7-7-peer-wkc-concurrency-unload-closure","Peer_WKC Concurrency and Module-Unload Boundary","layers","#ff7a59",["Peer_WKC", "concurrency", "unload", "lifecycle"],"PHASE7_07_PEER_WKC_CONCURRENCY_UNLOAD_CLOSURE.md","Phase 6 substantially closed the original Peer_WKC ownership theory. This task should address only the remaining concurrency and unload questions, not repeat the callback-table inventory.",["Read Phase 6 Task 3 and earlier lifetime reports.", "Do not repeat the five-table inventory unless needed to verify a disputed fact.", "Trace setter callers and thread/dispatch contexts.", "Determine whether registration can occur while dispatch is active.", "Trace host applet/module unload and finalization boundaries.", "Identify any possible callback after owner unload.", "Distinguish static possibility from observed runtime ordering.", "Close the issue if no credible concurrent or post-unload path exists in scope."],`You are performing Project Zero Phase 7 Task 7: Peer_WKC Concurrency and Module-Unload Boundary Closure.
 
 OBJECTIVE
@@ -824,7 +425,7 @@ GLOBAL SELF-REVIEW
 5. Do not claim use-after-free or a race without a complete path.
 6. Do not transfer evidence between variants without verification.
 7. List all files and binaries actually inspected.
-8. State unavailable runtime or loader evidence explicitly.`,"medium"),
+8. State unavailable runtime or loader evidence explicitly.`,"medium",7),
  task(8,"phase7-8-usb-hid-report-descriptor-path-audit","USB HID Report-Descriptor Parser Discovery","network","#95a5a6",["USB", "HID", "report-descriptor", "parser-discovery"],"PHASE7_08_USB_HID_REPORT_DESCRIPTOR_PATH_AUDIT.md","Identify the actual 23.6.0 HID report-descriptor parser and trace the path from an attached USB HID device to the first parser and its length/count handling. This is an attack-surface discovery task, not a vulnerability hunt by assumption.",["Read the USB and HID hypothesis reports.", "Verify the 23.6.0 USB/HID artifact identities.", "Identify the parser entry point rather than assuming one.", "Trace device enumeration to descriptor parsing.", "Identify descriptor length, item count, nesting and allocation checks.", "Identify whether the parser is reachable from a standard external HID device.", "Report negative findings and unknown components.", "Do not claim a parser vulnerability based on a generic HID hypothesis."],`You are performing Project Zero Phase 7 Task 8: USB HID Report-Descriptor Parser Discovery.
 
 OBJECTIVE
@@ -934,7 +535,7 @@ GLOBAL SELF-REVIEW
 5. Do not claim a vulnerability from a generic hypothesis.
 6. Label all unverified paths UNKNOWN.
 7. List all reports and binaries actually inspected.
-8. Do not transfer evidence from another firmware version.`,"low"),
+8. Do not transfer evidence from another firmware version.`,"low",7),
 ];
 export const seedTasks = researchTasks;
 
@@ -951,12 +552,12 @@ const ui = {
   eyebrow: 'PROJECT ZERO',
   title: 'Research tasks',
   heading: 'Research tasks',
-  intro: 'Phase 7 research tasks. Claim a task, copy its AI prompt, and submit the required Markdown report.',
+  intro: 'Phase 8 research tasks, plus the still-open Phase 7 Tasks 2, 7 and 8. Claim a task, copy its AI prompt, and submit the required Markdown report.',
   metaTitle: 'Research tasks',
-  metaDescription: 'Phase 7 research tasks for PROJECT ZERO.',
-  kicker: 'Phase 7 · evidence-first research',
-  subheading: 'Phase 7 tasks prepared from the Phase 6 exit review and all project reports. Each task includes a ready-to-copy AI prompt and a required Markdown report.',
-  phase: 'Phase 7',
+  metaDescription: 'Phase 8 research tasks for PROJECT ZERO.',
+  kicker: 'Phase 8 · evidence-first research',
+  subheading: 'Phase 8 tasks prepared from the Phase 7 review and all project reports. Phase 7 Tasks 2, 7 and 8 remain open for finishing. Each task includes a ready-to-copy AI prompt and a required Markdown report.',
+  phase: 'Phase 8',
   phaseLabel: 'Phase',
   task: 'Task',
   tasks: 'tasks',
@@ -1048,7 +649,7 @@ const ui = {
     'Submit one self-contained English Markdown report with a verdict at the top.',
   ],
   noteTitle: 'Before you start',
-  note: 'Claim a task before working on it so work is not duplicated. All Phase 7 tasks can be worked independently; Tasks 1-4 target the strongest open leads first.',
+  note: 'Claim a task before working on it so work is not duplicated. All tasks can be worked independently. Phase 7 Tasks 2, 7 and 8 stay open until their technical parts are finished.',
   footerTitle: 'Submit your report',
   footerText: 'Upload the completed Markdown report for your claimed task.',
   backHome: 'Back home',

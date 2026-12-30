@@ -126,14 +126,14 @@ function emptyTask(number: number): ResearchTask {
   for (const locale of locales) {
     text[locale] = { description: '', checklist: [''] };
   }
-  const output = `PHASE6_${String(number).padStart(2, '0')}_REPORT.md`;
+  const output = `PHASE8_${String(number).padStart(2, '0')}_REPORT.md`;
   return {
     id: `task-${Date.now().toString(36)}`,
     number: `${number}.0`,
     icon: 'network',
     color: '#38c8f0',
     priority: 'medium',
-    phase: 6,
+    phase: 8,
     tags: [],
     status: 'active',
     reviewed: false,
@@ -595,7 +595,7 @@ export function AdminPanel({
                 type="number"
                 min={1}
                 max={99}
-                value={task.phase ?? 6}
+                value={task.phase ?? 8}
                 onChange={(e) => update({ phase: Number(e.target.value) })}
               />
             </label>
