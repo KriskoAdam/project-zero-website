@@ -378,3 +378,17 @@ ACCEPTANCE CRITERIA
 
 Do not invent missing report contents. Mark unavailable or unreadable material explicitly.`),
 ];
+export const seedTasks = researchTasks;
+const ui = {
+  metaTitle: 'Research tasks', metaDescription: 'Phase 6 research tasks for PROJECT ZERO.',
+  heading: 'Research tasks', subheading: 'Phase 6 — eight revised tasks based on all project reports, including the eight Phase 5 reports. Each task includes a ready-to-copy AI prompt.',
+  phase: 'Phase 6', commonTitle: 'Common rules',
+  common: ['Work only on your own device and your own firmware dump.', 'Static analysis first; do not run untrusted payloads.', 'Separate confirmed facts, strong inferences, and speculation.', 'Cite exact functions, addresses, offsets, and evidence files.', 'Submit one self-contained English Markdown report with a verdict at the top.'],
+  noteTitle: 'Before you start', note: 'Claim a task before working on it so work is not duplicated. Tasks 1–7 can be worked independently; Task 8 is the final evidence ledger and exit review.',
+  statusLabels: { active: 'Active', 'in-progress': 'In progress', review: 'In review', done: 'Done' },
+  available: 'Available', due: 'Due', output: 'Required output', checklist: 'Checklist', prompt: 'AI prompt', copy: 'Copy prompt', copied: 'Copied',
+  claim: 'Claim task', namePlaceholder: 'Your name', discordPlaceholder: 'Discord username',
+  submitReview: 'Submit for review', reportPlaceholder: 'Report link or summary', markDone: 'Mark done', release: 'Release', reopen: 'Reopen', reviewed: 'Reviewed',
+};
+export type TasksUi = typeof ui;
+export const tasksUi: Record<Locale, TasksUi> = Object.fromEntries(locales.map((locale) => [locale, ui])) as Record<Locale, TasksUi>;
