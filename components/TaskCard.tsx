@@ -45,7 +45,7 @@ interface Props {
 export function TaskCard({ task, locale, ui }: Props) {
   const [submission, setSubmission] = useState<TaskSubmission | null>(null);
   const Icon = icons[task.icon];
-  const text = task.text[locale];
+  const text = task.text[locale]??task.text?.en??{description:'',checklist:[]};
   const done = task.status === 'done' || submission !== null;
 
   useEffect(() => {
