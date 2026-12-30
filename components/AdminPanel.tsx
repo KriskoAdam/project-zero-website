@@ -122,25 +122,87 @@ interface Props {
   initialSubmissions: Record<string, TaskSubmissionInfo>;
 }
 
-function emptyTask(number: string): ResearchTask {
+function emptyTask(number: number): ResearchTask {
   const text = {} as ResearchTask['text'];
   for (const locale of locales) {
     text[locale] = { description: '', checklist: [''] };
   }
+  const output = `PHASE6_${String(number).padStart(2, '0')}_REPORT.md`;
   return {
     id: `task-${Date.now().toString(36)}`,
-    number,
+    number: `${number}.0`,
     icon: 'network',
     color: '#38c8f0',
     priority: 'medium',
+    phase: 6,
+    tags: [],
     status: 'active',
     reviewed: false,
     assignee: null,
     title: 'New Task',
-    output: 'REPORT.md',
-    prompt: '',
+    summary: '',
+    output,
+    prompt: [
+      'TASK: TODO write the exact research question.',
+      '',
+      'CONTEXT',
+      'TODO: what previous reports already proved, with report paths.',
+      '',
+      'REQUIRED WORK',
+      '1. TODO',
+      '',
+      'DELIVERABLE',
+      `Submit one English Markdown report named ${output}.`,
+      'Separate confirmed facts, strong inferences and speculation.',
+      'Cite exact functions, addresses, offsets and evidence files.',
+      'Do not claim a vulnerability or jailbreak without proof.',
+    ].join('\n'),
     text,
   };
+}
+
+/** Fast client-side mirror of the server rules, with Slovak messages.
+ * The server still validates strictly; this only saves a round trip. */
+function validateClient(tasks: ResearchTask[]): string[] {
+  const errors: string[] = [];
+  const ids = new Set<string>();
+  const numbers = new Set<string>();
+  const outputs = new Set<string>();
+  for (const task of tasks) {
+    const label = `Úloha ${task.number} (${task.title || 'bez názvu'})`;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(task.id)) {
+      errors.push(`${label}: ID smie mať len malé písmená, čísla a pomlčky.`);
+    }
+    if (ids.has(task.id)) errors.push(`${label}: duplicitné ID ${task.id}.`);
+    ids.add(task.id);
+    const number = Number(task.number);
+    const numberKey = Number.isInteger(number) ? `${number}.0` : task.number;
+    if (!Number.isFinite(number) || number <= 0) {
+      errors.push(`${label}: číslo úlohy musí byť kladné číslo.`);
+    }
+    if (numbers.has(numberKey)) errors.push(`${label}: duplicitné číslo ${numberKey}.`);
+    numbers.add(numberKey);
+    if (!task.title.trim()) errors.push(`${label}: chýba názov.`);
+    if (!task.text.en.description.trim()) {
+      errors.push(`${label}: chýba anglický popis (EN).`);
+    }
+    if (!task.text.en.checklist.some((item) => item.trim())) {
+      errors.push(`${label}: anglický checklist (EN) potrebuje aspoň jednu položku.`);
+    }
+    if (!task.prompt.trim() || task.prompt.includes('TODO')) {
+      errors.push(`${label}: prompt je prázdny alebo obsahuje TODO.`);
+    }
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(md|txt|pdf|json|csv)$/.test(task.output)) {
+      errors.push(`${label}: output musí byť jeden názov súboru .md/.txt/.pdf/.json/.csv bez medzier a priečinkov.`);
+    }
+    const outputKey = task.output.toLowerCase();
+    if (outputs.has(outputKey)) errors.push(`${label}: duplicitný output ${task.output}.`);
+    outputs.add(outputKey);
+    if (!Number.isInteger(task.phase) || (task.phase ?? 0) < 1 || (task.phase ?? 0) > 99) {
+      errors.push(`${label}: fáza musí byť celé číslo 1–99.`);
+    }
+  }
+  return errors;
 }
 
 export function AdminPanel({
@@ -183,7 +245,11 @@ export function AdminPanel({
   }
 
   function addTask() {
-    const next = emptyTask(`${tasks.length + 1}.0`);
+    const highest = tasks.reduce(
+      (max, t) => Math.max(max, Math.floor(Number(t.number)) || 0),
+      0,
+    );
+    const next = emptyTask(highest + 1);
     setTasks((prev) => [...prev, next]);
     setSelectedId(next.id);
     setDirty(true);
@@ -212,6 +278,12 @@ export function AdminPanel({
   }
 
   async function save() {
+    const clientErrors = validateClient(tasks);
+    if (clientErrors.length > 0) {
+      setError(clientErrors.slice(0, 5).join(' '));
+      setMessage('');
+      return;
+    }
     setBusy(true);
     setError('');
     setMessage('');
@@ -224,11 +296,12 @@ export function AdminPanel({
       const data = (await res.json().catch(() => ({}))) as {
         tasks?: ResearchTask[];
         error?: string;
+        errors?: string[];
       };
       if (!res.ok || !data.tasks) {
         setError(
-          data.error === 'invalid_tasks'
-            ? 'Niektorá úloha má chýbajúci názov alebo duplicitné ID. Skontroluj polia.'
+          data.error === 'invalid_tasks' && data.errors?.length
+            ? `Server úlohy odmietol: ${data.errors.slice(0, 5).join('; ')}`
             : 'Uloženie zlyhalo. Skús to znova.',
         );
         return;
@@ -444,6 +517,7 @@ export function AdminPanel({
               >
                 <option value="active">Aktívna</option>
                 <option value="in-progress">Prebieha</option>
+                <option value="review">V review</option>
                 <option value="done">Hotová</option>
               </select>
             </label>
@@ -506,6 +580,46 @@ export function AdminPanel({
                 value={task.assignee ?? ''}
                 onChange={(e) => update({ assignee: e.target.value || null })}
                 placeholder="Discord username"
+              />
+            </label>
+            <label>
+              Fáza (phase)
+              <input
+                type="number"
+                min={1}
+                max={99}
+                value={task.phase ?? 6}
+                onChange={(e) => update({ phase: Number(e.target.value) })}
+              />
+            </label>
+            <label>
+              Tagy (oddelené čiarkou)
+              <input
+                value={(task.tags ?? []).join(', ')}
+                onChange={(e) =>
+                  update({
+                    tags: e.target.value
+                      .split(',')
+                      .map((tag) => tag.trim())
+                      .filter(Boolean),
+                  })
+                }
+                placeholder="WC-01, WebKit"
+              />
+            </label>
+            <label>
+              Termín (due, nepovinné)
+              <input
+                type="date"
+                value={task.due ?? ''}
+                onChange={(e) => update({ due: e.target.value || undefined })}
+              />
+            </label>
+            <label>
+              Zhrnutie (summary, anglicky)
+              <input
+                value={task.summary ?? ''}
+                onChange={(e) => update({ summary: e.target.value })}
               />
             </label>
           </div>
