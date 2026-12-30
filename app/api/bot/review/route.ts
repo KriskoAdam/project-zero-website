@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getTasks, saveTasks } from '@/lib/tasks-store';
+import { withTaskStoreLock } from '@/lib/task-store-lock';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,12 +23,16 @@ export async function POST(request: Request) {
   catch { return NextResponse.json({ error: 'bad_json' }, { status: 400 }); }
   const taskId = typeof body.taskId === 'string' ? body.taskId.trim().slice(0, 80) : '';
   if (!taskId) return NextResponse.json({ error: 'task_id_required' }, { status: 400 });
-  const tasks = await getTasks();
-  const index = tasks.findIndex((task) => task.id === taskId);
-  if (index < 0) return NextResponse.json({ error: 'task_not_found' }, { status: 404 });
-  if (tasks[index].reviewed) return NextResponse.json({ ok: true, alreadyReviewed: true, taskId });
-  const updated = tasks.map((task, i) => i === index ? { ...task, reviewed: true } : task);
-  try { await saveTasks(updated); }
-  catch { return NextResponse.json({ error: 'save_failed' }, { status: 502 }); }
-  return NextResponse.json({ ok: true, alreadyReviewed: false, taskId });
+  try {
+    const result = await withTaskStoreLock(async () => {
+      const tasks = await getTasks(true);
+      const index = tasks.findIndex((task) => task.id === taskId);
+      if (index < 0) return 'not_found' as const;
+      if (tasks[index].reviewed) return 'already' as const;
+      await saveTasks(tasks.map((task, i) => i === index ? { ...task, reviewed: true } : task));
+      return 'done' as const;
+    });
+    if (result === 'not_found') return NextResponse.json({ error: 'task_not_found' }, { status: 404 });
+    return NextResponse.json({ ok: true, alreadyReviewed: result === 'already', taskId });
+  } catch { return NextResponse.json({ error: 'save_failed' }, { status: 502 }); }
 }
