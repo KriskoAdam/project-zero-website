@@ -1,15 +1,15 @@
 {
-  "version": 23,
-  "phase": 5,
+  "version": 24,
+  "phase": 6,
   "language": "en",
   "tasks": [
-    { "number": 1, "id": "phase5-1-bsdsocket-client-reachability", "title": "bsdsocket Client Reachability & Command Path", "output": "PHASE5_BSDSOCKET_CLIENT_REACHABILITY.md" },
-    { "number": 2, "id": "phase5-2-bsdsocket-descriptor-validation", "title": "bsdsocket Descriptor, Count & Memory Validation", "output": "PHASE5_BSDSOCKET_DESCRIPTOR_VALIDATION.md" },
-    { "number": 3, "id": "phase5-3-wc01-vtable-ownership", "title": "WC-01 Vtable Ownership & Dispatch Reconstruction", "output": "PHASE5_WC01_VTABLE_OWNERSHIP.md" },
-    { "number": 4, "id": "phase5-4-wc01-xpath-serializer", "title": "WC-01 XPath & Serializer Reachability", "output": "PHASE5_WC01_XPATH_SERIALIZER.md" },
-    { "number": 5, "id": "phase5-5-peer-wkc-registration-coverage", "title": "Peer_WKC Registration & Host Coverage Audit", "output": "PHASE5_PEER_WKC_REGISTRATION_COVERAGE.md" },
-    { "number": 6, "id": "phase5-6-peer-wkc-callback-lifecycle", "title": "Peer_WKC Callback Lifecycle & Synchronization", "output": "PHASE5_PEER_WKC_CALLBACK_LIFECYCLE.md" },
-    { "number": 7, "id": "phase5-7-cmif-ipc-contract", "title": "CMIF IPC Descriptor & Command Contract Audit", "output": "PHASE5_CMIF_IPC_CONTRACT.md" },
-    { "number": 8, "id": "phase5-8-firmware-provenance", "title": "Firmware Provenance & Cross-Build Evidence Verification", "output": "PHASE5_FIRMWARE_PROVENANCE.md" }
+    { "number": 1, "id": "phase6-1-wc01-page-to-native-exposure", "title": "WC-01 Page-to-Native Execution and Exposure Closure", "output": "PHASE6_01_WC01_PAGE_TO_NATIVE_EXPOSURE.md" },
+    { "number": 2, "id": "phase6-2-bsd-pre-handler-allocation", "title": "BSD Pre-Handler Allocation and Input Contract Closure", "output": "PHASE6_02_BSD_PRE_HANDLER_ALLOCATION.md" },
+    { "number": 3, "id": "phase6-3-peer-wkc-cross-variant-teardown", "title": "Peer_WKC Registration and Teardown Closure", "output": "PHASE6_03_PEER_WKC_REGISTRATION_TEARDOWN.md" },
+    { "number": 4, "id": "phase6-4-nfc-input-parser-provenance", "title": "NFC Physical Input-to-Parser Provenance Closure", "output": "PHASE6_04_NFC_INPUT_TO_PARSER_PROVENANCE.md" },
+    { "number": 5, "id": "phase6-5-settings-ipc-value-consumer", "title": "Settings IPC Value-to-Consumer Audit", "output": "PHASE6_05_SETTINGS_IPC_VALUE_TO_CONSUMER.md" },
+    { "number": 6, "id": "phase6-6-tls-certificate-crl-enforcement", "title": "TLS Certificate and CRL Enforcement Closure", "output": "PHASE6_06_TLS_CERTIFICATE_CRL_ENFORCEMENT.md" },
+    { "number": 7, "id": "phase6-7-ipc-descriptor-authorization", "title": "IPC Cross-Service Descriptor and Authorization Reconciliation", "output": "PHASE6_07_IPC_DESCRIPTOR_AUTHORIZATION_RECONCILIATION.md" },
+    { "number": 8, "id": "phase6-8-evidence-ledger-exit-review", "title": "Project-Wide Evidence Ledger and Phase 6 Exit Review", "output": "PHASE6_08_EVIDENCE_LEDGER_EXIT_REVIEW.md" }
   ]
 }
