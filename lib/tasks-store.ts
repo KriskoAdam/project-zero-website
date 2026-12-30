@@ -169,8 +169,9 @@ export function sanitizeTasks(input: unknown): ResearchTask[] | null {
           : REVIEWED_SEED_IDS.has(id),
       assignee: str(t.assignee, 40).trim() || null,
       title,
-      tags:Array.isArray(t.tags)?t.tags.map((x)=>String(x)):[],
-      phase:typeoft.phase==='number'?t.phase:6,
+      tags:Array.isArray(t.tags)?t.tags:[],
+      phase:t.phase??6,
+    
       output:
         str(t.output, 120).trim().replace(/[^\w.\- ]/g, '') ||
         'REPORT.md',
