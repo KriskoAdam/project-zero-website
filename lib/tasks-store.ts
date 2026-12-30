@@ -27,7 +27,7 @@ import {
  * by this migration.
  */
 
-const TASKS_KEY = 'pz:tasks-data:v24';
+const TASKS_KEY = 'pz:tasks-data:v25';
 export const CLAIMS_KEY = 'pz:task-claims';
 export const SUBMISSIONS_KEY = 'pz:task-submissions';
 
@@ -311,7 +311,7 @@ export async function getTasks(strict = false): Promise<ResearchTask[]> {
   }
   // Seed fallback (no KV copy / reset): the twelve seed tasks,
   // displayed as 1.0-12.0.
-  return activatePhase5([]);
+  return activatePhase5(researchTasks);
 }
 
 /** Drop old/completed tasks, keep unfinished Tasks 3 and 7 exactly
