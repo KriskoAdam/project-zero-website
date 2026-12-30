@@ -1,6 +1,7 @@
 import { createPublicKey, verify } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getTasks, saveTasks } from '@/lib/tasks-store';
+import { withTaskStoreLock } from '@/lib/task-store-lock';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -78,25 +79,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ type: 4, data: { content: 'A task ID is required.', flags: 64 } });
   }
 
-  const tasks = await getTasks();
-  const index = tasks.findIndex((task) => task.id === taskId);
-  if (index < 0) {
-    return NextResponse.json({ type: 4, data: { content: 'Task ID not found.', flags: 64 } });
-  }
-
-  const alreadyReviewed = Boolean(tasks[index].reviewed);
-  if (!alreadyReviewed) {
-    const updated = tasks.map((task, taskIndex) =>
-      taskIndex === index ? { ...task, reviewed: true } : task,
-    );
-    try {
-      await saveTasks(updated);
-    } catch {
-      return NextResponse.json({
-        type: 4,
-        data: { content: 'Could not update the task.', flags: 64 },
-      });
+  let alreadyReviewed = false;
+  try {
+    const result = await withTaskStoreLock(async () => {
+      const tasks = await getTasks(true);
+      const index = tasks.findIndex((task) => task.id === taskId);
+      if (index < 0) return 'not_found' as const;
+      if (tasks[index].reviewed) return 'already' as const;
+      await saveTasks(tasks.map((task, i) => i === index ? { ...task, reviewed: true } : task));
+      return 'done' as const;
+    });
+    if (result === 'not_found') {
+      return NextResponse.json({ type: 4, data: { content: 'Task ID not found.', flags: 64 } });
     }
+    alreadyReviewed = result === 'already';
+  } catch {
+    return NextResponse.json({
+      type: 4,
+      data: { content: 'Could not update the task.', flags: 64 },
+    });
   }
 
   return NextResponse.json({
