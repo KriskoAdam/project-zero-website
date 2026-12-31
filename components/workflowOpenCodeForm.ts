@@ -266,7 +266,7 @@ export type OCXText = {
 export const OCX: Record<Locale, OCXText> = {
   en: {
     copyTitle: 'Copy these exact values into OpenCode Desktop',
-    copyIntro: 'Click first — no terminal is needed for this quick setup. In OpenCode Desktop open Settings > Providers, then Show more providers, then Custom OpenAI-compatible provider. Use one copy button for each value below and paste it into the matching box. Do not type the address by hand.',
+    copyIntro: 'Click first. In OpenCode Desktop open Settings > Providers, then Show more providers, then Custom OpenAI-compatible provider. Use one copy button for each value below and paste it into the matching box. Do not type the address by hand.',
     clickSteps: [
       'Leave the FreeLLMAPI app running first.',
       'In OpenCode Desktop open Settings > Providers.',
@@ -299,12 +299,12 @@ export const OCX: Record<Locale, OCXText> = {
       updateTerminal: 'Update terminal OpenCode in the same terminal where it runs (Ubuntu for WSL, PowerShell for the Windows side) with: npm install -g opencode-ai@latest — then close and reopen that terminal, run opencode --version, pick freellmapi/auto and do the test + Logs check.',
       stop: 'Stop for today: close OpenCode. If you also want FreeLLMAPI off, quit the FreeLLMAPI app. Nothing is deleted; your settings and key stay for tomorrow.',
       continueTitle: 'Optional: continue to the full setup',
-      continueBody: 'Only continue if you want Project Zero tasks or RedteamAgents. The full setup also needs terminal OpenCode (on Windows: inside Ubuntu WSL), so switch to the full setup above and follow the extra steps. The quick setup is complete without it.',
+      continueBody: 'Only continue if you want Project Zero tasks or RedteamAgents. Switch to the full setup above and follow the extra steps. The quick setup is complete without it.',
     },
   },
   sk: {
     copyTitle: 'Skopíruj tieto presné hodnoty do OpenCode Desktop',
-    copyIntro: 'Najprv klikaj — na toto rýchle nastavenie terminál nepotrebuješ. V OpenCode Desktop otvor Settings > Providers, potom Show more providers a Custom OpenAI-compatible provider. Pre každú hodnotu nižšie použi tlačidlo kopírovania a vlož ju do správneho políčka. Adresu nepíš ručne.',
+    copyIntro: 'Najprv klikaj. V OpenCode Desktop otvor Settings > Providers, potom Show more providers a Custom OpenAI-compatible provider. Pre každú hodnotu nižšie použi tlačidlo kopírovania a vlož ju do správneho políčka. Adresu nepíš ručne.',
     clickSteps: [
       'Najprv nechaj bežať aplikáciu FreeLLMAPI.',
       'V OpenCode Desktop otvor Settings > Providers.',
@@ -337,12 +337,12 @@ export const OCX: Record<Locale, OCXText> = {
       updateTerminal: 'Terminálový OpenCode aktualizuj v tom istom termináli, kde beží (Ubuntu pre WSL, PowerShell pre windowsovú stranu) príkazom: npm install -g opencode-ai@latest — potom ten terminál zavri a otvor znova, spusti opencode --version, vyber freellmapi/auto a urob test + kontrolu Logs.',
       stop: 'Na dnes skonči: zavri OpenCode. Ak chceš vypnúť aj FreeLLMAPI, ukonči aplikáciu FreeLLMAPI. Nič sa nevymaže; nastavenia a kľúč zostanú na zajtra.',
       continueTitle: 'Voliteľné: pokračovať na celé nastavenie',
-      continueBody: 'Pokračuj len ak chceš Project Zero úlohy alebo RedteamAgents. Celé nastavenie potrebuje aj terminálový OpenCode (na Windowse vnútri Ubuntu WSL), takže hore prepni na celé nastavenie a nasleduj ďalšie kroky. Rýchle nastavenie je hotové aj bez toho.',
+      continueBody: 'Pokračuj len ak chceš Project Zero úlohy alebo RedteamAgents. Hore prepni na celé nastavenie a nasleduj ďalšie kroky. Rýchle nastavenie je hotové aj bez toho.',
     },
   },
   es: {
     copyTitle: 'Copia estos valores exactos en OpenCode Desktop',
-    copyIntro: 'Primero clics: para esta configuración rápida no necesitas terminal. En OpenCode Desktop abre Settings > Providers, luego Show more providers y Custom OpenAI-compatible provider. Usa un botón de copia para cada valor de abajo y pégalo en su casilla. No escribas la dirección a mano.',
+    copyIntro: 'Primero clics. En OpenCode Desktop abre Settings > Providers, luego Show more providers y Custom OpenAI-compatible provider. Usa un botón de copia para cada valor de abajo y pégalo en su casilla. No escribas la dirección a mano.',
     clickSteps: [
       'Deja primero funcionando la aplicación FreeLLMAPI.',
       'En OpenCode Desktop abre Settings > Providers.',
@@ -375,12 +375,12 @@ export const OCX: Record<Locale, OCXText> = {
       updateTerminal: 'Actualiza el OpenCode de terminal en el mismo terminal donde corre (Ubuntu para WSL, PowerShell para el lado Windows) con: npm install -g opencode-ai@latest — luego cierra y reabre ese terminal, ejecuta opencode --version, elige freellmapi/auto y haz la prueba + revisión de Logs.',
       stop: 'Para por hoy: cierra OpenCode. Si también quieres apagar FreeLLMAPI, cierra la aplicación FreeLLMAPI. No se borra nada; tus ajustes y tu clave quedan para mañana.',
       continueTitle: 'Opcional: seguir con la configuración completa',
-      continueBody: 'Sigue solo si quieres tareas de Project Zero o RedteamAgents. La configuración completa también necesita OpenCode en terminal (en Windows: dentro de Ubuntu WSL), así que cambia arriba a la configuración completa y sigue los pasos extra. La configuración rápida está completa sin eso.',
+      continueBody: 'Sigue solo si quieres tareas de Project Zero o RedteamAgents. Cambia arriba a la configuración completa y sigue los pasos extra. La configuración rápida está completa sin eso.',
     },
   },
   de: {
     copyTitle: 'Kopiere diese genauen Werte in OpenCode Desktop',
-    copyIntro: 'Zuerst klicken — für diese schnelle Einrichtung ist kein Terminal nötig. Öffne in OpenCode Desktop Settings > Providers, dann Show more providers und Custom OpenAI-compatible provider. Nutze für jeden Wert unten eine Kopier-Schaltfläche und füge ihn in das passende Feld ein. Tippe die Adresse nicht von Hand.',
+    copyIntro: 'Zuerst klicken. Öffne in OpenCode Desktop Settings > Providers, dann Show more providers und Custom OpenAI-compatible provider. Nutze für jeden Wert unten eine Kopier-Schaltfläche und füge ihn in das passende Feld ein. Tippe die Adresse nicht von Hand.',
     clickSteps: [
       'Lasse zuerst die FreeLLMAPI-App laufen.',
       'Öffne in OpenCode Desktop Settings > Providers.',
@@ -413,12 +413,12 @@ export const OCX: Record<Locale, OCXText> = {
       updateTerminal: 'Aktualisiere Terminal-OpenCode in demselben Terminal, in dem es läuft (Ubuntu für WSL, PowerShell für die Windows-Seite) mit: npm install -g opencode-ai@latest — schließe und öffne dieses Terminal dann erneut, führe opencode --version aus, wähle freellmapi/auto und mache Test + Logs-Prüfung.',
       stop: 'Für heute stoppen: OpenCode schließen. Willst du auch FreeLLMAPI aus, beende die FreeLLMAPI-App. Nichts wird gelöscht; Einstellungen und Schlüssel bleiben für morgen.',
       continueTitle: 'Optional: mit der kompletten Einrichtung weiter',
-      continueBody: 'Mache nur weiter, wenn du Project-Zero-Aufgaben oder RedteamAgents willst. Die komplette Einrichtung braucht auch Terminal-OpenCode (auf Windows: in Ubuntu WSL), also wechsle oben zur kompletten Einrichtung und folge den Zusatzschritten. Die schnelle Einrichtung ist auch ohne das fertig.',
+      continueBody: 'Mache nur weiter, wenn du Project-Zero-Aufgaben oder RedteamAgents willst. Wechsle oben zur kompletten Einrichtung und folge den Zusatzschritten. Die schnelle Einrichtung ist auch ohne das fertig.',
     },
   },
   fr: {
     copyTitle: 'Copiez ces valeurs exactes dans OpenCode Desktop',
-    copyIntro: 'Cliquez d’abord — aucun terminal n’est nécessaire pour cette configuration rapide. Dans OpenCode Desktop, ouvrez Settings > Providers, puis Show more providers et Custom OpenAI-compatible provider. Utilisez un bouton de copie pour chaque valeur ci-dessous et collez-la dans la case correspondante. Ne tapez pas l’adresse à la main.',
+    copyIntro: 'Cliquez d’abord. Dans OpenCode Desktop, ouvrez Settings > Providers, puis Show more providers et Custom OpenAI-compatible provider. Utilisez un bouton de copie pour chaque valeur ci-dessous et collez-la dans la case correspondante. Ne tapez pas l’adresse à la main.',
     clickSteps: [
       'Laissez d’abord l’application FreeLLMAPI tourner.',
       'Dans OpenCode Desktop, ouvrez Settings > Providers.',
@@ -451,12 +451,12 @@ export const OCX: Record<Locale, OCXText> = {
       updateTerminal: 'Mettez à jour l’OpenCode terminal dans le même terminal où il tourne (Ubuntu pour WSL, PowerShell pour le côté Windows) avec : npm install -g opencode-ai@latest — puis fermez et rouvrez ce terminal, lancez opencode --version, choisissez freellmapi/auto et faites le test + la vérification Logs.',
       stop: 'Arrêtez pour aujourd’hui : fermez OpenCode. Si vous voulez aussi éteindre FreeLLMAPI, quittez l’application FreeLLMAPI. Rien n’est supprimé ; vos réglages et votre clé restent pour demain.',
       continueTitle: 'Optionnel : continuer vers la configuration complète',
-      continueBody: 'Continuez seulement si vous voulez les tâches Project Zero ou RedteamAgents. La configuration complète exige aussi l’OpenCode terminal (sous Windows : dans Ubuntu WSL), passez donc ci-dessus à la configuration complète et suivez les étapes supplémentaires. La configuration rapide est complète sans cela.',
+      continueBody: 'Continuez seulement si vous voulez les tâches Project Zero ou RedteamAgents. Passez ci-dessus à la configuration complète et suivez les étapes supplémentaires. La configuration rapide est complète sans cela.',
     },
   },
   pt: {
     copyTitle: 'Copie estes valores exatos para o OpenCode Desktop',
-    copyIntro: 'Primeiro cliques — para esta configuração rápida não é preciso terminal. No OpenCode Desktop abra Settings > Providers, depois Show more providers e Custom OpenAI-compatible provider. Use um botão de cópia para cada valor abaixo e cole-o na caixa correspondente. Não escreva o endereço à mão.',
+    copyIntro: 'Primeiro cliques. No OpenCode Desktop abra Settings > Providers, depois Show more providers e Custom OpenAI-compatible provider. Use um botão de cópia para cada valor abaixo e cole-o na caixa correspondente. Não escreva o endereço à mão.',
     clickSteps: [
       'Deixe primeiro a aplicação FreeLLMAPI a funcionar.',
       'No OpenCode Desktop abra Settings > Providers.',
@@ -489,12 +489,12 @@ export const OCX: Record<Locale, OCXText> = {
       updateTerminal: 'Atualize o OpenCode de terminal no mesmo terminal onde corre (Ubuntu para WSL, PowerShell para o lado Windows) com: npm install -g opencode-ai@latest — depois feche e reabra esse terminal, execute opencode --version, escolha freellmapi/auto e faça o teste + verificação de Logs.',
       stop: 'Pare por hoje: feche o OpenCode. Se também quiser desligar o FreeLLMAPI, feche a aplicação FreeLLMAPI. Nada é apagado; as definições e a chave ficam para amanhã.',
       continueTitle: 'Opcional: continuar para a configuração completa',
-      continueBody: 'Continue apenas se quiser tarefas Project Zero ou RedteamAgents. A configuração completa também precisa do OpenCode de terminal (no Windows: dentro do Ubuntu WSL), por isso mude acima para a configuração completa e siga os passos extra. A configuração rápida está completa sem isso.',
+      continueBody: 'Continue apenas se quiser tarefas Project Zero ou RedteamAgents. Mude acima para a configuração completa e siga os passos extra. A configuração rápida está completa sem isso.',
     },
   },
   ja: {
     copyTitle: 'この正確な値を OpenCode Desktop にコピーしてください',
-    copyIntro: 'まずクリックです。このクイック設定にターミナルは不要です。OpenCode Desktop で Settings > Providers、次に Show more providers、Custom OpenAI-compatible provider を開いてください。下の各値にコピーボタンを使い、対応する欄に貼ってください。アドレスを手入力しないでください。',
+    copyIntro: 'まずクリックです。OpenCode Desktop で Settings > Providers、次に Show more providers、Custom OpenAI-compatible provider を開いてください。下の各値にコピーボタンを使い、対応する欄に貼ってください。アドレスを手入力しないでください。',
     clickSteps: [
       'まず FreeLLMAPI アプリを動かしたままにしてください。',
       'OpenCode Desktop で Settings > Providers を開いてください。',
@@ -527,7 +527,7 @@ export const OCX: Record<Locale, OCXText> = {
       updateTerminal: 'ターミナル OpenCode は、それが動く同じターミナル（WSL は Ubuntu、Windows 側は PowerShell）で次により更新してください：npm install -g opencode-ai@latest — その後そのターミナルを閉じて開き直し、opencode --version を実行し、freellmapi/auto を選んでテスト＋Logs 確認をしてください。',
       stop: '今日はここまで：OpenCode を閉じてください。FreeLLMAPI も切りたい場合は、FreeLLMAPI アプリを終了してください。何も削除されません。設定とキーは明日まで残ります。',
       continueTitle: '任意：完全セットアップへ進む',
-      continueBody: 'Project Zero タスクや RedteamAgents が欲しい場合だけ進んでください。完全セットアップにはターミナル OpenCode も必要です（Windows では Ubuntu WSL 内）。上で完全セットアップに切り替え、追加ステップに従ってください。クイック設定は、それなしで完了しています。',
+      continueBody: 'Project Zero タスクや RedteamAgents が欲しい場合だけ進んでください。上で完全セットアップに切り替え、追加ステップに従ってください。クイック設定は、それなしで完了しています。',
     },
   },
 };
