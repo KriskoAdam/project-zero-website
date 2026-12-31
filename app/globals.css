@@ -2199,3 +2199,13 @@ html:has(.workflow-page){scroll-padding-top:0}
   .workflow-page .wf-step[id^="wf-step-"] > .wf-advanced:not(.wf-oc-alt){grid-area:alt;min-width:0}
   .workflow-page .wf-step-link{min-width:0;max-width:100%}
 }
+
+/* Phone warning is for narrow/mobile viewports only: on PC/desktop
+   hide the warning text (start/copy actions stay), and hide the
+   phone note on prompt cards. Mobile (<=640px) unchanged. */
+@media(min-width:641px){
+  .workflow-page .wf-phone{border-color:rgba(103,232,249,.45);background:rgba(8,145,178,.12)}
+  .workflow-page .wf-phone>strong,.workflow-page .wf-phone>p{display:none}
+  .workflow-page .wf-phone .wf-start-actions{margin-top:0}
+  .workflow-page .wf-prompt>p.wf-note{display:none}
+}
