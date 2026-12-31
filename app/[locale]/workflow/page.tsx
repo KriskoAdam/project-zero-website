@@ -4,7 +4,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { locales, type Locale } from '@/lib/content';
 import { siteOrigin } from '@/lib/site';
 import { workflowByLocale } from '@/lib/workflow';
-import { WorkflowGuide, PromptCard, WorkflowStartCard, WorkflowLanguageLinks } from '@/components/WorkflowGuide';
+import { WorkflowGuide, WorkflowStartCard, WorkflowLanguageLinks } from '@/components/WorkflowGuide';
 
 const KICKER: Record<Locale, string> = { en:'Workflow', sk:'Postup', es:'Flujo de trabajo', de:'Arbeitsablauf', fr:'Flux de travail', pt:'Fluxo de trabalho', ja:'ワークフロー' };
 
@@ -35,9 +35,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <WorkflowStartCard locale={locale} />
       <div className="article-body">
         <WorkflowGuide locale={locale} c={c} />
-        {c.steps.map(([h, p], i) => (<section className="article-section" key={h}><div className="section-kicker">{String(i + 1).padStart(2, '0')} / {KICKER[locale]}</div><h2>{h}</h2><p>{p}</p></section>))}
-        <PromptCard id="prompt-deepseek" title={c.promptTitle} text={c.prompt} locale={locale} />
-        <PromptCard id="prompt-redteam" title={c.redTitle} text={c.red} locale={locale} />
       </div>
     </article></main>
   </>);

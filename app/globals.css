@@ -1580,6 +1580,9 @@ main, footer { position: relative; z-index: 1; }
 .wf-wait{color:var(--muted);font-size:13.5px;line-height:1.55;margin:10px 2px 0}
 .wf-check{margin:16px 0 0;padding:14px 16px;border:1px solid rgba(74,222,128,.45);border-radius:16px;background:rgba(22,101,52,.16);line-height:1.6}
 .wf-check p{margin:6px 0}
+.wf-advanced{margin:14px 0;padding:12px 16px;border:1px solid rgba(148,163,184,.35);border-radius:14px;background:rgba(15,23,42,.35)}
+.wf-advanced summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.wf-advanced p{margin:8px 0 4px;line-height:1.65;overflow-wrap:anywhere}
 .wf-glossary{margin:18px 0;padding:14px 18px;border:1px solid rgba(148,163,184,.4);border-radius:16px;background:rgba(15,23,42,.45)}
 .wf-glossary summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .wf-glossary dl{margin:8px 0 0}.wf-glossary dt{font-weight:800;margin-top:12px}.wf-glossary dd{margin:4px 0 0;color:var(--muted);line-height:1.6}
@@ -1883,3 +1886,9 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
 @media(min-width:901px) and (max-width:1240px){
   .workflow-page .wf-step[id^="wf-step-"]{grid-template-columns:minmax(0,1fr) minmax(0,.82fr);column-gap:28px;padding:28px}
 }
+
+/* Goal selector: first question, big tappable cards with plain description */
+.wf-goal button{flex-direction:column;align-items:flex-start!important;text-align:left;gap:4px;min-height:76px}
+.wf-goal button strong{font-size:16px;line-height:1.3}
+.wf-goal button small{font-size:13.5px;line-height:1.45;opacity:.82;font-weight:400}
+@media(min-width:901px){.wf-goal{grid-column:1/-1}}
