@@ -67,6 +67,8 @@ export const CODEX_ENV_LINE = 'FREELLMAPI_API_KEY=YOUR_UNIFIED_KEY';
 type CodexText = {
   q: string; help: string;
   labels: Record<CodexSurface, string>; descs: Record<CodexSurface, string>;
+  /** Both-card description on Linux, where Both collapses to terminal only. */
+  descBothLinux: string;
   download: string;
   insideApp: string;
   install: Record<CodexSurface, string>;
@@ -75,7 +77,11 @@ type CodexText = {
   gateRedteam: string; gateLinux: string;
   connect: Record<CodexSurface, string>;
   setupWrites: string; reopen: string; onlyCodexView: string; signInToOpen: string;
-  test: Record<CodexSurface, string>; logsProof: string; launchTemp: string;
+  test: Record<CodexSurface, string>; logsProof: string;
+  /** Code-block/advanced text: the ONLY place the filled launch URL appears. */
+  launchTemp: string;
+  /** Main connect-body text: no filled URL, no command to copy from prose. */
+  launchTempBody: string;
   fallback401: string; undo: string; imageLimit: string;
   own: Record<CodexSurface, string>;
   checkInstall: Record<CodexSurface, [string, string]>;
@@ -94,7 +100,8 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     q: 'How do you want to use Codex?',
     help: 'Codex exists twice: inside the ChatGPT desktop app, where you click, and as a program in the terminal, where you type. Both can use FreeLLMAPI.',
     labels: { desktop: 'Codex in the ChatGPT app', terminal: 'Codex in Terminal', both: 'Both: app + Terminal' },
-    descs: { desktop: 'Normal program with windows and buttons. Easiest to look at.', terminal: 'Type commands in a text window.', both: 'Install both. One connection below serves both — nothing twice.' },
+    descs: { desktop: 'Normal program with windows and buttons. Easiest to look at.', terminal: 'Type commands in a text window.', both: 'Install both. One connection below serves both — nothing twice. On Linux, this choice is terminal Codex only.' },
+    descBothLinux: 'On Linux, Both is terminal Codex only in this guide: install Codex in the terminal below. No second form is installed.',
     download: 'Download the ChatGPT app (Codex is inside it)',
     insideApp: 'There is no separate Codex app to download and no settings form in the app where you type an address or key. Codex is a view inside the ChatGPT desktop app: install that app, open it, and choose Codex inside it. The connection to FreeLLMAPI is made once with the ready command in the connect step — the app then reads the same settings file (~/.codex/config.toml) as terminal Codex.',
     install: {
@@ -123,6 +130,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     logsProof: 'Proof it really used FreeLLMAPI: open the FreeLLMAPI dashboard and look at Logs — your test request must appear there with the real provider and model. No new Logs entry means the test did not go through FreeLLMAPI.',
     launchTemp: 'Temporary try without changing settings (terminal only): npx freellmapi launch-codex --url {url} --api-key YOUR_UNIFIED_KEY starts terminal Codex through FreeLLMAPI for that one session only and writes no settings. It does not switch the desktop app.',
+    launchTempBody: 'Optional temporary try (terminal only, advanced): the commented launch-codex command in the code block below starts terminal Codex through FreeLLMAPI for that one session only and writes no settings. You do not need it if the setup above worked. The filled-in address belongs only inside that command — do not type it anywhere else.',
     fallback401: 'If Codex answers with error 401 (key not accepted): first make sure FreeLLMAPI is running and you copied your real unified key. If it still fails, open the file {envPath} in your home folder and check it contains exactly this line, with your real unified key instead of YOUR_UNIFIED_KEY: {envLine} — the name before = must match the env_key name in ~/.codex/config.toml exactly. Save, fully quit and reopen the app (or start codex again), and test once more. Never share this file or key with anyone.',
     undo: 'To switch back to your own ChatGPT account: in the FreeLLMAPI dashboard open Agents, choose Codex and click Undo — or run the undo command below. Then fully quit and reopen the ChatGPT app. Because app and terminal share the settings, undo switches both back. Afterwards sign in with your own account again if Codex asks.',
     imageLimit: 'Images: on the FreeLLMAPI route, do not rely on Codex reading pictures or screenshots you attach — the free model behind it may reject or ignore images. Describe the problem in text or give file paths instead; use your own account route if you truly need image input.',
@@ -160,7 +168,8 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     q: 'Ako chceš používať Codex?',
     help: 'Codex existuje dvakrát: vnútri ChatGPT desktop aplikácie, kde klikaš, a ako program v termináli, kde píšeš. Obe vedia používať FreeLLMAPI.',
     labels: { desktop: 'Codex v ChatGPT aplikácii', terminal: 'Codex v termináli', both: 'Oboje: aplikácia + terminál' },
-    descs: { desktop: 'Normálny program s oknami a tlačidlami. Najľahšie na pozeranie.', terminal: 'Píšeš príkazy v textovom okne.', both: 'Nainštaluj obe. Jedno pripojenie nižšie platí pre obe — nič dvakrát.' },
+    descs: { desktop: 'Normálny program s oknami a tlačidlami. Najľahšie na pozeranie.', terminal: 'Píšeš príkazy v textovom okne.', both: 'Nainštaluj obe. Jedno pripojenie nižšie platí pre obe — nič dvakrát. Na Linuxe je táto voľba len terminálový Codex.' },
+    descBothLinux: 'Na Linuxe je Oboje v tomto návode len terminálový Codex: nainštaluj Codex v termináli nižšie. Druhá forma sa neinštaluje.',
     download: 'Stiahnuť ChatGPT aplikáciu (Codex je vnútri nej)',
     insideApp: 'Neexistuje samostatná Codex aplikácia na stiahnutie ani formulár v aplikácii, kam by si písal adresu alebo kľúč. Codex je pohľad vnútri ChatGPT desktop aplikácie: nainštaluj tú aplikáciu, otvor ju a vyber v nej Codex. Pripojenie k FreeLLMAPI sa robí raz hotovým príkazom v kroku pripojenia — aplikácia potom číta ten istý súbor nastavení (~/.codex/config.toml) ako terminálový Codex.',
     install: {
@@ -189,6 +198,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     logsProof: 'Dôkaz, že naozaj použil FreeLLMAPI: otvor dashboard FreeLLMAPI a pozri Logs — tvoja testovacia požiadavka tam musí byť so skutočným poskytovateľom a modelom. Žiadny nový záznam v Logs znamená, že test cez FreeLLMAPI nešiel.',
     launchTemp: 'Dočasný pokus bez zmeny nastavení (len terminál): npx freellmapi launch-codex --url {url} --api-key YOUR_UNIFIED_KEY spustí terminálový Codex cez FreeLLMAPI len pre tú jednu reláciu a žiadne nastavenia nezapíše. Desktop aplikáciu neprepne.',
+    launchTempBody: 'Voliteľný dočasný pokus (len terminál, pokročilé): zakomentovaný príkaz launch-codex v bloku kódu nižšie spustí terminálový Codex cez FreeLLMAPI len pre tú jednu reláciu a žiadne nastavenia nezapíše. Ak nastavenie hore fungovalo, nepotrebuješ ho. Vyplnená adresa patrí len dovnútra toho príkazu — nikde inde ju nepíš.',
     fallback401: 'Ak Codex odpovie chybou 401 (kľúč neprijatý): najprv skontroluj, že FreeLLMAPI beží a skopíroval si skutočný jednotný kľúč. Ak to stále zlyháva, otvor súbor {envPath} vo svojom domovskom priečinku a skontroluj, že obsahuje presne tento riadok, so skutočným jednotným kľúčom namiesto YOUR_UNIFIED_KEY: {envLine} — názov pred = sa musí presne zhodovať s názvom env_key v ~/.codex/config.toml. Ulož, aplikáciu úplne ukonči a otvor znova (alebo znova spusti codex) a otestuj ešte raz. Tento súbor ani kľúč nikdy nikomu neposielaj.',
     undo: 'Prepnutie späť na vlastný ChatGPT účet: v dashboarde FreeLLMAPI otvor Agents, vyber Codex a klikni Undo — alebo spusti príkaz na vrátenie nižšie. Potom ChatGPT aplikáciu úplne ukonči a otvor znova. Keďže aplikácia a terminál nastavenia zdieľajú, vrátenie prepne späť obe. Potom sa znova prihlás vlastným účtom, ak to Codex pýta.',
     imageLimit: 'Obrázky: na ceste cez FreeLLMAPI sa nespoliehaj, že Codex prečíta obrázky alebo snímky obrazovky, ktoré priložíš — bezplatný model za ním môže obrázky odmietnuť alebo ignorovať. Problém opíš textom alebo daj cesty k súborom; ak naozaj potrebuješ vstup obrázkov, použi cestu s vlastným účtom.',
@@ -226,7 +236,8 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     q: '¿Cómo quieres usar Codex?',
     help: 'Codex existe dos veces: dentro de la app de escritorio de ChatGPT, donde haces clic, y como programa en el terminal, donde escribes. Ambas pueden usar FreeLLMAPI.',
     labels: { desktop: 'Codex en la app de ChatGPT', terminal: 'Codex en Terminal', both: 'Ambas: app + Terminal' },
-    descs: { desktop: 'Programa normal con ventanas y botones. Lo más fácil de ver.', terminal: 'Escribe comandos en una ventana de texto.', both: 'Instala ambas. Una conexión siguiente sirve para las dos, nada dos veces.' },
+    descs: { desktop: 'Programa normal con ventanas y botones. Lo más fácil de ver.', terminal: 'Escribe comandos en una ventana de texto.', both: 'Instala ambas. Una conexión siguiente sirve para las dos, nada dos veces. En Linux, esta opción es solo Codex en terminal.' },
+    descBothLinux: 'En Linux, Ambas es solo Codex en terminal en esta guía: instala Codex en el terminal siguiente. No se instala una segunda forma.',
     download: 'Descargar la app de ChatGPT (Codex está dentro)',
     insideApp: 'No hay una app de Codex separada para descargar ni un formulario en la app donde escribas una dirección o clave. Codex es una vista dentro de la app de escritorio de ChatGPT: instala esa app, ábrela y elige Codex dentro. La conexión con FreeLLMAPI se hace una vez con el comando listo del paso de conexión; la app lee entonces el mismo archivo de ajustes (~/.codex/config.toml) que Codex en terminal.',
     install: {
@@ -255,6 +266,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     logsProof: 'Prueba de que realmente usó FreeLLMAPI: abre el dashboard de FreeLLMAPI y mira Logs: tu solicitud de prueba debe aparecer allí con el proveedor y modelo reales. Sin una entrada nueva en Logs, la prueba no pasó por FreeLLMAPI.',
     launchTemp: 'Intento temporal sin cambiar ajustes (solo terminal): npx freellmapi launch-codex --url {url} --api-key YOUR_UNIFIED_KEY inicia Codex en terminal a través de FreeLLMAPI solo para esa sesión y no escribe ajustes. No cambia la app de escritorio.',
+    launchTempBody: 'Intento temporal opcional (solo terminal, avanzado): el comando launch-codex comentado en el bloque de código siguiente inicia Codex en terminal a través de FreeLLMAPI solo para esa sesión y no escribe ajustes. No lo necesitas si la configuración anterior funcionó. La dirección ya puesta pertenece solo a ese comando: no la escribas en ningún otro sitio.',
     fallback401: 'Si Codex responde con error 401 (clave no aceptada): primero comprueba que FreeLLMAPI funciona y que copiaste tu clave unificada real. Si sigue fallando, abre el archivo {envPath} en tu carpeta personal y comprueba que contiene exactamente esta línea, con tu clave unificada real en lugar de YOUR_UNIFIED_KEY: {envLine} — el nombre antes de = debe coincidir exactamente con el nombre env_key de ~/.codex/config.toml. Guarda, cierra del todo y reabre la app (o inicia codex otra vez) y prueba una vez más. Nunca compartas este archivo ni la clave con nadie.',
     undo: 'Para volver a tu propia cuenta de ChatGPT: en el dashboard de FreeLLMAPI abre Agents, elige Codex y haz clic en Undo, o ejecuta el comando de deshacer siguiente. Luego cierra del todo y reabre la app de ChatGPT. Como app y terminal comparten los ajustes, deshacer cambia ambas de vuelta. Después inicia sesión con tu cuenta otra vez si Codex lo pide.',
     imageLimit: 'Imágenes: en la ruta FreeLLMAPI no cuentes con que Codex lea fotos o capturas que adjuntes: el modelo gratuito detrás puede rechazar o ignorar las imágenes. Describe el problema en texto o da rutas de archivos; usa la ruta de tu propia cuenta si realmente necesitas entrada de imágenes.',
@@ -292,7 +304,8 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     q: 'Wie willst du Codex nutzen?',
     help: 'Codex gibt es zweimal: in der ChatGPT-Desktop-App, wo du klickst, und als Programm im Terminal, wo du tippst. Beide können FreeLLMAPI nutzen.',
     labels: { desktop: 'Codex in der ChatGPT-App', terminal: 'Codex im Terminal', both: 'Beides: App + Terminal' },
-    descs: { desktop: 'Normales Programm mit Fenstern und Schaltflächen. Am leichtesten anzusehen.', terminal: 'Befehle in einem Textfenster tippen.', both: 'Beides installieren. Eine Verbindung unten gilt für beide — nichts doppelt.' },
+    descs: { desktop: 'Normales Programm mit Fenstern und Schaltflächen. Am leichtesten anzusehen.', terminal: 'Befehle in einem Textfenster tippen.', both: 'Beides installieren. Eine Verbindung unten gilt für beide — nichts doppelt. Unter Linux ist diese Wahl nur Codex im Terminal.' },
+    descBothLinux: 'Unter Linux ist Beides in dieser Anleitung nur Codex im Terminal: Installiere Codex unten im Terminal. Keine zweite Form wird installiert.',
     download: 'ChatGPT-App herunterladen (Codex ist darin)',
     insideApp: 'Es gibt keine separate Codex-App zum Herunterladen und kein Einstellungsformular in der App, in das du eine Adresse oder einen Schlüssel tippst. Codex ist eine Ansicht in der ChatGPT-Desktop-App: Installiere diese App, öffne sie und wähle darin Codex. Die Verbindung zu FreeLLMAPI wird einmal mit dem fertigen Befehl im Verbindungsschritt gemacht — die App liest dann dieselbe Einstellungsdatei (~/.codex/config.toml) wie Codex im Terminal.',
     install: {
@@ -321,6 +334,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     logsProof: 'Beweis, dass es wirklich FreeLLMAPI genutzt hat: Öffne das FreeLLMAPI-Dashboard und sieh in Logs nach — deine Testanfrage muss dort mit echtem Anbieter und Modell stehen. Kein neuer Logs-Eintrag heißt, der Test ging nicht über FreeLLMAPI.',
     launchTemp: 'Vorübergehender Versuch ohne Einstellungsänderung (nur Terminal): npx freellmapi launch-codex --url {url} --api-key YOUR_UNIFIED_KEY startet Codex im Terminal nur für diese eine Sitzung über FreeLLMAPI und schreibt keine Einstellungen. Die Desktop-App schaltet es nicht um.',
+    launchTempBody: 'Optionaler vorübergehender Versuch (nur Terminal, fortgeschritten): Der auskommentierte launch-codex-Befehl im Codeblock unten startet Codex im Terminal nur für diese eine Sitzung über FreeLLMAPI und schreibt keine Einstellungen. Du brauchst ihn nicht, wenn das Setup oben funktioniert hat. Die ausgefüllte Adresse gehört nur in diesen Befehl — tippe sie nirgends sonst ein.',
     fallback401: 'Antwortet Codex mit Fehler 401 (Schlüssel nicht angenommen): Stelle zuerst sicher, dass FreeLLMAPI läuft und du deinen echten einheitlichen Schlüssel kopiert hast. Schlägt es weiter fehl, öffne die Datei {envPath} in deinem Home-Ordner und prüfe, dass sie genau diese Zeile enthält, mit deinem echten einheitlichen Schlüssel statt YOUR_UNIFIED_KEY: {envLine} — der Name vor = muss genau mit dem env_key-Namen in ~/.codex/config.toml übereinstimmen. Speichern, App ganz beenden und neu öffnen (oder codex neu starten) und noch einmal testen. Teile diese Datei oder den Schlüssel nie mit jemandem.',
     undo: 'Zurück zu deinem eigenen ChatGPT-Konto: Öffne im FreeLLMAPI-Dashboard Agents, wähle Codex und klicke Undo — oder führe den Undo-Befehl unten aus. Beende danach die ChatGPT-App ganz und öffne sie neu. Weil App und Terminal die Einstellungen teilen, schaltet Undo beide zurück. Melde dich danach wieder mit deinem eigenen Konto an, wenn Codex fragt.',
     imageLimit: 'Bilder: Verlasse dich auf dem FreeLLMAPI-Weg nicht darauf, dass Codex angehängte Bilder oder Screenshots liest — das freie Modell dahinter kann Bilder ablehnen oder ignorieren. Beschreibe das Problem in Text oder gib Dateipfade an; nutze den Weg mit eigenem Konto, wenn du wirklich Bildeingabe brauchst.',
@@ -358,7 +372,8 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     q: 'Comment voulez-vous utiliser Codex ?',
     help: 'Codex existe deux fois : dans l’application bureau ChatGPT, où vous cliquez, et comme programme dans le terminal, où vous tapez. Les deux peuvent utiliser FreeLLMAPI.',
     labels: { desktop: 'Codex dans l’application ChatGPT', terminal: 'Codex dans le terminal', both: 'Les deux : application + terminal' },
-    descs: { desktop: 'Programme normal avec fenêtres et boutons. Le plus simple à regarder.', terminal: 'Taper des commandes dans une fenêtre texte.', both: 'Installer les deux. Une connexion ci-dessous sert aux deux, rien en double.' },
+    descs: { desktop: 'Programme normal avec fenêtres et boutons. Le plus simple à regarder.', terminal: 'Taper des commandes dans une fenêtre texte.', both: 'Installer les deux. Une connexion ci-dessous sert aux deux, rien en double. Sous Linux, ce choix est Codex en terminal seulement.' },
+    descBothLinux: 'Sous Linux, Les deux est Codex en terminal seulement dans ce guide : installez Codex dans le terminal ci-dessous. Aucune deuxième forme n’est installée.',
     download: 'Télécharger l’application ChatGPT (Codex est dedans)',
     insideApp: 'Il n’y a pas d’application Codex séparée à télécharger ni de formulaire dans l’application où taper une adresse ou une clé. Codex est une vue dans l’application bureau ChatGPT : installez cette application, ouvrez-la et choisissez Codex dedans. La connexion à FreeLLMAPI se fait une fois avec la commande prête de l’étape de connexion ; l’application lit alors le même fichier de réglages (~/.codex/config.toml) que Codex en terminal.',
     install: {
@@ -387,6 +402,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     logsProof: 'Preuve qu’il a vraiment utilisé FreeLLMAPI : ouvrez le dashboard FreeLLMAPI et regardez Logs — votre demande de test doit y figurer avec le vrai fournisseur et modèle. Aucune nouvelle entrée Logs signifie que le test n’est pas passé par FreeLLMAPI.',
     launchTemp: 'Essai temporaire sans changer les réglages (terminal seulement) : npx freellmapi launch-codex --url {url} --api-key YOUR_UNIFIED_KEY démarre Codex en terminal via FreeLLMAPI pour cette seule session et n’écrit aucun réglage. Il ne bascule pas l’application bureau.',
+    launchTempBody: 'Essai temporaire facultatif (terminal seulement, avancé) : la commande launch-codex en commentaire dans le bloc de code ci-dessous démarre Codex en terminal via FreeLLMAPI pour cette seule session et n’écrit aucun réglage. Vous n’en avez pas besoin si la configuration ci-dessus a fonctionné. L’adresse déjà remplie appartient uniquement à cette commande — ne la tapez nulle part ailleurs.',
     fallback401: 'Si Codex répond par l’erreur 401 (clé non acceptée) : vérifiez d’abord que FreeLLMAPI tourne et que vous avez copié votre vraie clé unifiée. Si cela échoue encore, ouvrez le fichier {envPath} dans votre dossier personnel et vérifiez qu’il contient exactement cette ligne, avec votre vraie clé unifiée au lieu de YOUR_UNIFIED_KEY : {envLine} — le nom avant = doit correspondre exactement au nom env_key dans ~/.codex/config.toml. Enregistrez, quittez complètement et rouvrez l’application (ou redémarrez codex) et testez encore une fois. Ne partagez jamais ce fichier ni cette clé.',
     undo: 'Pour revenir à votre propre compte ChatGPT : dans le dashboard FreeLLMAPI, ouvrez Agents, choisissez Codex et cliquez Undo — ou exécutez la commande d’annulation ci-dessous. Quittez ensuite complètement l’application ChatGPT et rouvrez-la. Comme application et terminal partagent les réglages, l’annulation rebascule les deux. Reconnectez-vous ensuite avec votre compte si Codex le demande.',
     imageLimit: 'Images : sur la route FreeLLMAPI, ne comptez pas sur Codex pour lire les images ou captures jointes — le modèle gratuit derrière peut refuser ou ignorer les images. Décrivez le problème en texte ou donnez des chemins de fichiers ; utilisez la route de votre propre compte si vous avez vraiment besoin d’entrée image.',
@@ -424,7 +440,8 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     q: 'Como quer usar o Codex?',
     help: 'O Codex existe duas vezes: dentro da app desktop do ChatGPT, onde clica, e como programa no terminal, onde escreve. Ambas podem usar o FreeLLMAPI.',
     labels: { desktop: 'Codex na app do ChatGPT', terminal: 'Codex no Terminal', both: 'Ambas: app + Terminal' },
-    descs: { desktop: 'Programa normal com janelas e botões. O mais fácil de ver.', terminal: 'Escrever comandos numa janela de texto.', both: 'Instalar ambas. Uma ligação abaixo serve as duas — nada duas vezes.' },
+    descs: { desktop: 'Programa normal com janelas e botões. O mais fácil de ver.', terminal: 'Escrever comandos numa janela de texto.', both: 'Instalar ambas. Uma ligação abaixo serve as duas — nada duas vezes. No Linux, esta escolha é só Codex no terminal.' },
+    descBothLinux: 'No Linux, Ambas é só Codex no terminal neste guia: instale o Codex no terminal abaixo. Não se instala uma segunda forma.',
     download: 'Transferir a app do ChatGPT (o Codex está dentro dela)',
     insideApp: 'Não há uma app Codex separada para transferir nem um formulário na app onde escreva um endereço ou chave. O Codex é uma vista dentro da app desktop do ChatGPT: instale essa app, abra-a e escolha Codex dentro dela. A ligação ao FreeLLMAPI faz-se uma vez com o comando pronto do passo de ligação — a app lê então o mesmo ficheiro de definições (~/.codex/config.toml) que o Codex no terminal.',
     install: {
@@ -453,6 +470,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     logsProof: 'Prova de que usou mesmo o FreeLLMAPI: abra o dashboard do FreeLLMAPI e veja Logs — o seu pedido de teste tem de aparecer lá com o fornecedor e modelo reais. Sem uma entrada nova em Logs, o teste não passou pelo FreeLLMAPI.',
     launchTemp: 'Tentativa temporária sem mudar definições (só terminal): npx freellmapi launch-codex --url {url} --api-key YOUR_UNIFIED_KEY inicia o Codex no terminal através do FreeLLMAPI só para essa sessão e não escreve definições. Não muda a app desktop.',
+    launchTempBody: 'Tentativa temporária opcional (só terminal, avançado): o comando launch-codex comentado no bloco de código abaixo inicia o Codex no terminal através do FreeLLMAPI só para essa sessão e não escreve definições. Não precisa dele se a configuração acima funcionou. O endereço já preenchido pertence só a esse comando — não o escreva em mais lado nenhum.',
     fallback401: 'Se o Codex responder com erro 401 (chave não aceite): primeiro confirme que o FreeLLMAPI está a funcionar e que copiou a sua chave unificada real. Se continuar a falhar, abra o ficheiro {envPath} na sua pasta pessoal e confirme que contém exatamente esta linha, com a sua chave unificada real em vez de YOUR_UNIFIED_KEY: {envLine} — o nome antes de = tem de coincidir exatamente com o nome env_key em ~/.codex/config.toml. Guarde, feche totalmente e reabra a app (ou inicie codex outra vez) e teste mais uma vez. Nunca partilhe este ficheiro nem a chave com ninguém.',
     undo: 'Para voltar à sua própria conta ChatGPT: no dashboard do FreeLLMAPI abra Agents, escolha Codex e clique Undo — ou execute o comando de anular abaixo. Depois feche totalmente e reabra a app do ChatGPT. Como app e terminal partilham as definições, anular volta a mudar ambas. Depois inicie sessão com a sua conta outra vez se o Codex pedir.',
     imageLimit: 'Imagens: na rota FreeLLMAPI não conte com o Codex a ler fotografias ou capturas que anexe — o modelo gratuito por trás pode rejeitar ou ignorar imagens. Descreva o problema em texto ou dê caminhos de ficheiros; use a rota da sua própria conta se precisar mesmo de entrada de imagens.',
@@ -490,7 +508,8 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     q: 'Codex をどう使いますか？',
     help: 'Codex は2つあります。クリックする ChatGPT デスクトップアプリの中と、入力するターミナルのプログラムです。どちらも FreeLLMAPI を使えます。',
     labels: { desktop: 'ChatGPT アプリ内の Codex', terminal: 'ターミナルの Codex', both: '両方：アプリ + ターミナル' },
-    descs: { desktop: 'ウィンドウとボタンの通常プログラム。最も見やすいです。', terminal: 'テキストウィンドウでコマンドを入力。', both: '両方インストール。下の接続1回で両方に効きます。2回は不要です。' },
+    descs: { desktop: 'ウィンドウとボタンの通常プログラム。最も見やすいです。', terminal: 'テキストウィンドウでコマンドを入力。', both: '両方インストール。下の接続1回で両方に効きます。2回は不要です。Linux では、この選択はターミナルの Codex のみです。' },
+    descBothLinux: 'Linux では、このガイドの「両方」はターミナルの Codex のみです。下でターミナルの Codex をインストールしてください。2つ目の形式はインストールされません。',
     download: 'ChatGPT アプリをダウンロード（Codex はその中）',
     insideApp: '別にダウンロードする Codex アプリはなく、アプリ内でアドレスやキーを入力する設定フォームもありません。Codex は ChatGPT デスクトップアプリの中のビューです。そのアプリをインストールして開き、中で Codex を選んでください。FreeLLMAPI への接続は、接続ステップの用意されたコマンドで1回だけ行います。アプリはその後、ターミナルの Codex と同じ設定ファイル（~/.codex/config.toml）を読みます。',
     install: {
@@ -519,6 +538,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     logsProof: '本当に FreeLLMAPI を使った証明：FreeLLMAPI ダッシュボードを開いて Logs を見てください。テストリクエストが実際のプロバイダーとモデル付きでそこに表示されなければなりません。新しい Logs 項目がなければ、テストは FreeLLMAPI を通っていません。',
     launchTemp: '設定を変えない一時的な試行（ターミナルのみ）：npx freellmapi launch-codex --url {url} --api-key YOUR_UNIFIED_KEY は、そのセッションだけターミナルの Codex を FreeLLMAPI 経由で起動し、設定を書きません。デスクトップアプリは切り替えません。',
+    launchTempBody: '任意の一時的な試行（ターミナルのみ、上級者向け）：下のコードブロックでコメントになっている launch-codex コマンドは、そのセッションだけターミナルの Codex を FreeLLMAPI 経由で起動し、設定を書きません。上の設定が動いたなら不要です。入力済みのアドレスはそのコマンドの中だけのものです。他のどこにも入力しないでください。',
     fallback401: 'Codex がエラー 401（キー不受理）を返した場合：まず FreeLLMAPI が動いていることと、実際の統一キーをコピーしたことを確認してください。それでも失敗する場合は、ホームフォルダーのファイル {envPath} を開き、YOUR_UNIFIED_KEY の代わりに実際の統一キーを入れた、正確にこの行が含まれているか確認してください：{envLine} — = の前の名前は ~/.codex/config.toml の env_key 名と正確に一致しなければなりません。保存し、アプリを完全に終了して開き直す（または codex を再起動する）して、もう1回テストしてください。このファイルやキーを誰にも共有しないでください。',
     undo: '自分の ChatGPT アカウントに戻す方法：FreeLLMAPI ダッシュボードで Agents を開き、Codex を選んで Undo をクリックするか、下の取り消しコマンドを実行してください。その後 ChatGPT アプリを完全に終了して開き直してください。アプリとターミナルは設定を共有するため、取り消しで両方が戻ります。その後 Codex が求めたら自分のアカウントで再びサインインしてください。',
     imageLimit: '画像：FreeLLMAPI 経路では、添付した写真やスクリーンショットを Codex が読むことに頼らないでください。背後の無料モデルが画像を拒否または無視することがあります。問題をテキストで説明するかファイルパスをください。本当に画像入力が必要なら自分のアカウント経路を使ってください。',
@@ -574,6 +594,21 @@ export function codexGateText(locale: Locale, ctx: Ctx): string {
   if (ctx.os === 'linux' && ctx.surface !== 'terminal') gates.push(t.gateLinux);
   if (ctx.needsTerminal && ctx.surface === 'desktop') gates.push(t.gateRedteam);
   return gates.join(' ');
+}
+
+/**
+ * Surface-choice labels/descriptions for one OS. On Linux, Both
+ * collapses to terminal Codex only, so its card (and any summary
+ * built from these) must say terminal only, matching the effective
+ * surface the steps and the selected-summary already use.
+ */
+export function codexSurfaceLabels(locale: Locale, os: CodexOs): Record<CodexSurface, string> {
+  const t = CODEX_SURFACE[locale];
+  return os === 'linux' ? { ...t.labels, both: t.labels.terminal } : t.labels;
+}
+export function codexSurfaceDescs(locale: Locale, os: CodexOs): Record<CodexSurface, string> {
+  const t = CODEX_SURFACE[locale];
+  return os === 'linux' ? { ...t.descs, both: t.descBothLinux } : t.descs;
 }
 
 function fill(text: string, vars: Record<string, string>): string {
@@ -638,13 +673,18 @@ function comment(text: string): string {
 export function codexInstallBody(locale: Locale, ctx: Ctx): string {
   const t = CODEX_SURFACE[locale];
   const eff = codexEffectiveSurface(ctx);
-  const parts = [t.insideApp];
+  const parts: string[] = [];
+  // Terminal-only paths (incl. Linux desktop/both fallback) must not
+  // claim a ChatGPT app to install: insideApp is desktop/both only.
+  if (eff !== 'terminal') parts.push(t.insideApp);
   if (ctx.os === 'linux' && ctx.surface === 'desktop') parts.push(t.installLinuxDesktop);
   parts.push(t.install[eff]);
   if (eff === 'both') parts.push(t.shared);
   if (ctx.os === 'windows' && eff === 'both') parts.push(t.wslSplit);
+  // Linux Both body stays purely terminal (the gate note is already
+  // shown with the surface choice); Linux desktop keeps its gate.
   const gate = codexGateText(locale, ctx);
-  if (gate) parts.push(gate);
+  if (gate && !(ctx.os === 'linux' && ctx.surface === 'both')) parts.push(gate);
   return parts.join(' ');
 }
 
@@ -674,7 +714,7 @@ export function codexConnectBody(locale: Locale, ctx: Ctx & { url: string }): st
   if (eff !== 'terminal') parts.push(t.onlyCodexView, t.signInToOpen, t.reopen);
   if (eff === 'both') parts.push(t.shared);
   if (ctx.os === 'windows' && eff === 'both') parts.push(t.wslSplit);
-  if (eff !== 'desktop') parts.push(fill(t.launchTemp, { url: ctx.url }));
+  if (eff !== 'desktop') parts.push(t.launchTempBody);
   parts.push(fill(t.fallback401, { envPath: CODEX_ENV_PATH, envLine: CODEX_ENV_LINE }), t.undo, t.imageLimit);
   return parts.join(' ');
 }

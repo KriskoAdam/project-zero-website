@@ -28,7 +28,7 @@ export const guideText: Record<Locale, GuideText> = {
     red: '5. RedteamAgents route', redNative: 'Native in my AI', redDocker: 'Docker all-in-one', redNone: 'Without RedteamAgents',
     selected: 'Your exact guide', copy: 'Copy command', copied: 'Command copied', pasteInto: 'Paste into', shouldSee: 'You should see', advanced: 'Advanced / alternative route', openLink: 'Open',
     noScript: 'JavaScript is off, so the default Windows + OpenCode + FreeLLMAPI guide is shown. Turn JavaScript on to choose another scenario.',
-    toolsDesc: ['Checks your AI output and gives the next prompt','Runs the step when another AI stops','Coding AI in the terminal','Coding AI by Anthropic','Coding AI by OpenAI','Free models in one local router','Claim tasks and copy prompts','Team chat and switch.zip'],
+    toolsDesc: ['Checks your AI output and gives the next prompt','Runs the step when another AI stops','Coding AI that works on your files','Coding AI by Anthropic','Coding AI by OpenAI','Free models in one local router','Claim tasks and copy prompts','Team chat and switch.zip'],
     heads: {
       prepare: 'Prepare your computer', installAi: 'Download and install your AI', ownAccount: 'Sign in with your own account',
       freeDownload: 'Download and install FreeLLMAPI', freeFirstSetup: 'Set up FreeLLMAPI and add free providers',
@@ -76,10 +76,14 @@ export const guideText: Record<Locale, GuideText> = {
       undoUpdate: 'Your AI opens on the account/source you intended.',
     },
   },
-  sk: skText,
-  es: esText,
-  de: deText,
-  fr: frText,
-  pt: ptText,
-  ja: jaText,
+  // Tool-tile labels are overridden here for every locale so a tile shown on
+  // a desktop/quick route never names a terminal, Docker or the DeepSeek
+  // loop; the per-locale text files stay untouched. Only the OpenCode tile
+  // (index 2) changes wording, the rest match the locale files verbatim.
+  sk: { ...skText, toolsDesc: ['Kontroluje výstup tvojej AI a dáva ďalší prompt', 'Spustí krok, keď iná AI zastane', 'AI na programovanie, ktorá pracuje s tvojimi súbormi', 'AI na programovanie od Anthropic', 'AI na programovanie od OpenAI', 'Bezplatné modely v jednom lokálnom smerovači', 'Zaberať úlohy a kopírovať prompty', 'Tímový chat a switch.zip'] },
+  es: { ...esText, toolsDesc: ['Revisa el resultado de tu IA y te da el siguiente prompt', 'Ejecuta el paso cuando otra IA se detiene', 'IA de programación que trabaja con tus archivos', 'IA de programación de Anthropic', 'IA de programación de OpenAI', 'Modelos gratuitos en un enrutador local', 'Reclama tareas y copia prompts', 'Chat del equipo y switch.zip'] },
+  de: { ...deText, toolsDesc: ['Prüft die Ausgabe deiner KI und gibt dir den nächsten Prompt', 'Führt den Schritt aus, wenn eine andere KI stoppt', 'Programmier-KI, die mit deinen Dateien arbeitet', 'Programmier-KI von Anthropic', 'Programmier-KI von OpenAI', 'Kostenlose Modelle in einem lokalen Router', 'Aufgaben übernehmen und Prompts kopieren', 'Team-Chat und switch.zip'] },
+  fr: { ...frText, toolsDesc: ['Vérifie la sortie de ton IA et te donne le prompt suivant', 'Exécute l’étape quand une autre IA s’arrête', 'IA de code qui travaille sur tes fichiers', 'IA de code d’Anthropic', 'IA de code d’OpenAI', 'Modèles gratuits dans un routeur local', 'Réclame des tâches et copie les prompts', 'Discussion d’équipe et switch.zip'] },
+  pt: { ...ptText, toolsDesc: ['Verifica o resultado da tua IA e fornece o prompt seguinte', 'Executa o passo quando outra IA para', 'IA de programação que trabalha com os teus ficheiros', 'IA de programação da Anthropic', 'IA de programação da OpenAI', 'Modelos gratuitos num router local', 'Reivindica tarefas e copia prompts', 'Conversa da equipa e switch.zip'] },
+  ja: { ...jaText, toolsDesc: ['AI の出力を確認し、次のプロンプトを提示します','別の AI が止まったときにそのステップを実行します','あなたのファイルで作業するコーディング AI','Anthropic のコーディング AI','OpenAI のコーディング AI','無料モデルを1つのローカルルーターに集約','タスクを確保し、プロンプトをコピーします','チームチャットと switch.zip'] },
 };

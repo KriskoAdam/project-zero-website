@@ -13,7 +13,7 @@ export type WorkflowContent = { title: string; lead: string; steps: readonly (re
 export const workflowByLocale: Record<Locale, WorkflowContent> = {
 en: {
     title: 'Research Workflow',
-    lead: 'The complete Project Zero workflow: website prompt, your AI, DeepSeek check, loop again, and RedteamAgents when an AI stops. It takes longer, but it moves the project forward and stops reports ending as only PARTIAL.',
+    lead: 'Start by choosing your goal below. The guide then shows only the steps you need for that goal and hides the rest, so you do not set up or install anything you will not use. You can change your goal at any time.',
     steps: [
       ['1. Take the prompt from the website', 'Open the task board, claim a task with your Discord username, and use Copy AI prompt. Keep DeepSeek open too.'],
       ['2. Give it to your own AI', 'Paste the website prompt into your AI (Codex or another AI). Force it to really work and research the files with the tools it has, not just write text: open files, use tools, check offsets and hashes, and prove every claim from the actual data.'],
@@ -32,7 +32,7 @@ en: {
   },
   es: {
     title: 'Flujo de investigación',
-    lead: 'El flujo completo de Project Zero: prompt de la web, tu IA, revisión de DeepSeek, repetir el ciclo y RedteamAgents cuando una IA se detiene. Tarda más, pero hace avanzar el proyecto y evita que los informes sean solo PARTIAL.',
+    lead: 'Empieza eligiendo tu objetivo abajo. La guía mostrará solo los pasos que necesitas para ese objetivo y ocultará el resto, para que no configures ni instales nada que no vayas a usar. Puedes cambiar tu objetivo en cualquier momento.',
     steps: [
       ['1. Toma el prompt de la web', 'Abre el tablero de tareas, reclama una tarea con tu nombre de usuario de Discord y usa Copy AI prompt. Mantén DeepSeek abierto también.'],
       ['2. Dáselo a tu propia IA', 'Pega el prompt de la web en tu IA (Codex u otra IA). Oblígala a trabajar de verdad e investigar los archivos con las herramientas que tiene, no solo a escribir texto: abrir archivos, usar herramientas, comprobar offsets y hashes y demostrar cada afirmación con los datos reales.'],
@@ -51,7 +51,7 @@ en: {
   },
 sk: {
     title: 'Výskumný workflow',
-    lead: 'Kompletný workflow Project Zero: prompt z webu, tvoja AI, kontrola cez DeepSeek, opakovanie cyklu a RedteamAgents, keď sa AI zastaví. Trvá to dlhšie, ale posúva to projekt dopredu a zabraňuje tomu, aby reporty končili len ako PARTIAL.',
+    lead: 'Najprv si nižšie vyber svoj cieľ. Návod ti potom ukáže len kroky, ktoré pre tento cieľ potrebuješ, a zvyšok skryje, aby si nenastavoval ani neinštaloval nič, čo nepoužiješ. Cieľ môžeš kedykoľvek zmeniť.',
     steps: [
       ['1. Vezmi prompt z webu', 'Otvor nástenku úloh, zaber si úlohu pod svojím používateľským menom z Discordu a použi Copy AI prompt. Maj otvorený aj DeepSeek.'],
       ['2. Daj ho svojej vlastnej AI', 'Vlož prompt z webu do svojej AI (Codex alebo iná AI). Donúť ju naozaj pracovať a skúmať súbory nástrojmi, ktoré má, nielen písať text: otvárať súbory, používať nástroje, kontrolovať offsety a hashe a každé tvrdenie dokázať zo skutočných dát.'],
@@ -70,7 +70,7 @@ sk: {
   },
   de: {
     title: 'Forschungs-Workflow',
-    lead: 'Der komplette Project-Zero-Workflow: Prompt von der Website, deine KI, Prüfung durch DeepSeek, den Zyklus wiederholen und RedteamAgents, wenn eine KI stoppt. Es dauert länger, bringt das Projekt aber voran und verhindert, dass Berichte nur als PARTIAL enden.',
+    lead: 'Wähle zuerst unten dein Ziel. Die Anleitung zeigt dir dann nur die Schritte, die du für dieses Ziel brauchst, und versteckt den Rest, damit du nichts einrichtest oder installierst, was du nicht nutzen wirst. Du kannst dein Ziel jederzeit ändern.',
     steps: [
       ['1. Nimm den Prompt von der Website', 'Öffne das Aufgaben-Board, beanspruche eine Aufgabe mit deinem Discord-Benutzernamen und nutze Copy AI prompt. Halte auch DeepSeek offen.'],
       ['2. Gib ihn deiner eigenen KI', 'Füge den Prompt von der Website in deine KI ein (Codex oder eine andere KI). Zwinge sie, wirklich zu arbeiten und die Dateien mit den Werkzeugen zu untersuchen, die sie hat, statt nur Text zu schreiben: Dateien öffnen, Werkzeuge nutzen, Offsets und Hashes prüfen und jede Behauptung aus den tatsächlichen Daten belegen.'],
@@ -89,7 +89,7 @@ sk: {
   },
 fr: {
     title: 'Flux de recherche',
-    lead: 'Le flux complet de Project Zero : prompt du site web, votre IA, vérification par DeepSeek, boucle à nouveau, et RedteamAgents quand une IA s’arrête. Cela prend plus de temps, mais cela fait avancer le projet et empêche les rapports de se terminer uniquement en PARTIAL.',
+    lead: 'Commencez par choisir votre objectif ci-dessous. Le guide affichera ensuite uniquement les étapes dont vous avez besoin pour cet objectif et masquera le reste, afin de ne rien configurer ni installer que vous n’utiliserez pas. Vous pouvez changer d’objectif à tout moment.',
     steps: [
       ['1. Prenez le prompt sur le site web', 'Ouvrez le tableau des tâches, réclamez une tâche avec votre nom d’utilisateur Discord et utilisez Copy AI prompt. Gardez aussi DeepSeek ouvert.'],
       ['2. Donnez-le à votre propre IA', 'Collez le prompt du site web dans votre IA (Codex ou une autre IA). Forcez-la à vraiment travailler et à rechercher dans les fichiers avec les outils dont elle dispose, pas seulement à écrire du texte : ouvrir des fichiers, utiliser des outils, vérifier les offsets et les hashes, et prouver chaque affirmation à partir des données réelles.'],
@@ -108,7 +108,7 @@ fr: {
   },
 pt: {
     title: 'Fluxo de pesquisa',
-    lead: 'O fluxo completo do Project Zero: prompt do site, a sua IA, verificação do DeepSeek, repetir o ciclo e RedteamAgents quando uma IA para. Demora mais tempo, mas faz o projeto avançar e impede que os relatórios terminem apenas como PARTIAL.',
+    lead: 'Comece por escolher o seu objetivo abaixo. O guia mostrará depois apenas as etapas de que precisa para esse objetivo e esconderá o resto, para não configurar nem instalar nada que não vai usar. Pode mudar de objetivo a qualquer momento.',
     steps: [
       ['1. Pegue o prompt no site', 'Abra o quadro de tarefas, reivindique uma tarefa com o seu nome de utilizador do Discord e use Copy AI prompt. Mantenha também o DeepSeek aberto.'],
       ['2. Dê-o à sua própria IA', 'Cole o prompt do site na sua IA (Codex ou outra IA). Force-a a trabalhar realmente e a pesquisar os ficheiros com as ferramentas que tem, não apenas a escrever texto: abrir ficheiros, usar ferramentas, verificar offsets e hashes e provar cada afirmação a partir dos dados reais.'],
@@ -127,7 +127,7 @@ pt: {
   },
 ja: {
     title: '研究ワークフロー',
-    lead: 'Project Zero の完全なワークフローです。ウェブサイトのプロンプト、あなたの AI、DeepSeek のチェック、ループの繰り返し、そして AI が止まったときの RedteamAgents。時間はかかりますが、プロジェクトを前に進め、レポートが PARTIAL だけで終わるのを防ぎます。',
+    lead: 'まず下で目的を選んでください。ガイドはその目的に必要なステップだけを表示し、残りは隠します。使わないものを設定したりインストールしたりする必要はありません。目的はいつでも変更できます。',
     steps: [
       ['1. ウェブサイトからプロンプトを取得する', 'タスクボードを開き、Discord のユーザー名でタスクをクレームし、Copy AI prompt を使用してください。DeepSeek も開いたままにしてください。'],
       ['2. 自分の AI に渡す', 'ウェブサイトのプロンプトを自分の AI（Codex または別の AI）に貼り付けてください。テキストを書くだけでなく、持っているツールを使って実際に作業し、ファイルを調査するよう強制してください。ファイルを開く、ツールを使う、オフセットとハッシュを確認する、そしてすべての主張を実際のデータから証明することです。'],
