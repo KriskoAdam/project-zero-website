@@ -1504,3 +1504,21 @@ main, footer { position: relative; z-index: 1; }
 .wf-step h3{font-size:22px;margin:8px 0}
 @media(max-width:640px){.wf-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.wf-tool{padding:6px 6px 8px;min-width:0}.wf-tool strong{font-size:13px}.wf-tool span{font-size:11px}.wf-selector button{flex:1 1 42%;justify-content:center}.wf-step{padding:16px}}
 .wf-route-desc{color:var(--muted);margin:10px 0 0;max-width:720px}.wf-selector button:focus-visible{outline:3px solid #67e8f9;outline-offset:2px}
+/* Workflow every-scenario guide */
+.wf-selector{border:0;padding:0;min-width:0}
+.wf-selector legend{font-weight:800;margin-bottom:10px;padding:0}
+.wf-selector button{min-height:58px;border-radius:16px;text-align:left}
+.wf-selector button span{display:flex;flex-direction:column;gap:2px}
+.wf-selector button small{font-weight:600;opacity:.82;line-height:1.35}
+.wf-selector button:focus-visible,.wf-links a:focus-visible,.wf-advanced summary:focus-visible{outline:3px solid #67e8f9;outline-offset:3px}
+.wf-sticky{position:sticky;top:12px;z-index:20;background:rgba(8,47,73,.94);backdrop-filter:blur(10px);box-shadow:0 12px 36px rgba(0,0,0,.35)}
+.wf-links{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.wf-links a{display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:11px 16px;border-radius:999px;border:1px solid rgba(103,232,249,.55);background:rgba(8,145,178,.14);color:#cffafe;font-weight:800;text-decoration:none}
+.wf-paste{margin:16px 0 0;color:#bae6fd}
+.wf-expected{display:flex;gap:9px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(22,101,52,.22);border:1px solid rgba(74,222,128,.4);line-height:1.6}
+.wf-expected svg{flex:none;margin-top:3px;color:#86efac}
+.wf-advanced{margin-top:16px;border:1px solid rgba(148,163,184,.3);border-radius:14px;padding:14px 16px;background:rgba(2,6,23,.35)}
+.wf-advanced summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.wf-noscript{padding:14px 16px;border-radius:14px;background:rgba(146,64,14,.28);border:1px solid rgba(251,191,36,.45)}
+.wf-step p{line-height:1.75}
+@media(max-width:640px){.wf-selector button{flex:1 1 100%;justify-content:flex-start}.wf-sticky{top:8px}.wf-links a{flex:1 1 100%;justify-content:center}}
