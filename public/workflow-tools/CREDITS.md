@@ -1,0 +1,34 @@
+# Workflow tool thumbnail credits
+
+Windows-Explorer-style thumbnails on `/workflow` show a real screenshot/photo
+of each tool so researchers recognise it at a glance. Previews are shown only
+to identify each tool. Product names, logos and screenshots belong to their
+respective owners. Project Zero is not affiliated with, endorsed by, or
+sponsored by them. The same credit line is shown on the page under the
+thumbnail grid in all 7 locales (`thumbnailCredit` in
+`components/WorkflowGuide.tsx`).
+
+All thumbnails are stored locally (no hotlinking), resized/cropped only
+(800x500, 16:10, WebP screenshot embedded in an SVG wrapper for deployment) — logos are not recoloured, redrawn or distorted.
+Date captured/downloaded: 2026-12-31.
+
+| File | Tool | Source | Owner / author | Basis |
+|---|---|---|---|---|
+| `deepseek.svg` | DeepSeek | DeepSeek chat UI screenshot (third-party blog image, BytePlus) | DeepSeek | Identification only; DeepSeek terms bar trademark/logo use implying partnership or endorsement — none is implied. Prefer a self-captured UI screenshot when available. |
+| `redteam-agents.svg` | RedteamAgents | Official RedteamAgent repo GUI screenshot `docs/screenshot-20260429-045700.png` (github.com/NeoTheCapt/RedteamAgent) | NeoTheCapt | Repo has no declared open-source licence; shown for identification only. Prefer a self-captured terminal session or author permission for long-term use. |
+| `opencode.svg` | OpenCode | OpenCode terminal session screenshot (repo landing screenshot) | Anomaly / OpenCode | Official press kit (opencode.ai/press) explicitly allows stills/logos to write about OpenCode, unchanged, no endorsement implied. MIT code. |
+| `claude.svg` | Claude Code | Claude Code terminal screenshot (third-party, vibecodinghub) | Anthropic | Identification only; Anthropic trademark guidelines require marks unaltered and no implied endorsement. Prefer a self-captured terminal screenshot when available. |
+| `codex.svg` | Codex | Official OpenAI Codex open-graph screenshot (developers.openai.com/codex) | OpenAI | Identification only; OpenAI brand guidelines require acknowledgement that Codex belongs to OpenAI (page credit line) and no implied endorsement. |
+| `freellmapi.svg` | FreeLLMAPI | FreeLLMAPI Models dashboard screenshot from the project repo assets | Tashfeen Ahmed | MIT License — reuse allowed with copyright and licence notice retained (this file + page credit line). No API keys visible. |
+| `tasks.svg` | Project Zero Tasks | Project Zero's own site image | Project Zero | Own material, no third-party credit. |
+| `discord.svg` | Discord | Discord desktop app screenshot (Snapcraft store media) | Discord | Directional identification use per discord.com/branding: unedited, labelled, no implied sponsorship, digital only. No private channels, DMs or member data shown. |
+
+Notes:
+
+- Logo-download sites (Simple Icons, Wikimedia, etc.) being CC0 does not
+  waive trademark rights and is not cited as a licence basis here.
+- Privacy pass: no API keys, tokens, private Discord content, personal
+  names/DMs or account emails are visible in any thumbnail.
+- Alt text is the tool name; the localised name + purpose caption sits under
+  each thumbnail like a Windows Explorer label, and no text is baked into
+  the images.

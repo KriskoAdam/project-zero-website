@@ -78,6 +78,16 @@ const tools = [
   ['DeepSeek','deepseek','https://chat.deepseek.com'],['RedteamAgents','redteam-agents','https://github.com/NeoTheCapt/RedteamAgent'],['OpenCode','opencode','https://opencode.ai'],['Claude','claude','https://docs.anthropic.com/en/docs/claude-code'],['Codex','codex','https://openai.com/codex'],['FreeLLMAPI','freellmapi','https://github.com/tashfeenahmed/freellmapi/releases'],['Tasks','tasks',''],['Discord','discord','https://discord.gg/VW7K2w3Dk'],
 ] as const;
 
+const thumbnailCredit: Record<Locale, string> = {
+  en: 'Image credits: Tool previews are shown only to identify each tool. Product names, logos and screenshots belong to their respective owners (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed). Project Zero is not affiliated with, endorsed by, or sponsored by them. FreeLLMAPI screenshot under the MIT License.',
+  sk: 'Kredity obrázkov: Náhľady nástrojov slúžia len na ich identifikáciu. Názvy produktov, logá a snímky obrazovky patria ich príslušným vlastníkom (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed). Project Zero s nimi nie je prepojený, nie je nimi podporovaný ani sponzorovaný. Snímka FreeLLMAPI je pod licenciou MIT.',
+  es: 'Créditos de imágenes: Las vistas previas se muestran solo para identificar cada herramienta. Los nombres de productos, logotipos y capturas de pantalla pertenecen a sus respectivos propietarios (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed). Project Zero no está afiliado a ellos ni cuenta con su respaldo o patrocinio. Captura de FreeLLMAPI bajo la licencia MIT.',
+  de: 'Bildnachweise: Die Vorschauen der Werkzeuge dienen nur zu ihrer Identifizierung. Produktnamen, Logos und Screenshots gehören ihren jeweiligen Eigentümern (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed). Project Zero ist mit ihnen weder verbunden noch wird es von ihnen unterstützt oder gesponsert. FreeLLMAPI-Screenshot unter der MIT-Lizenz.',
+  fr: 'Crédits des images : les aperçus des outils servent uniquement à les identifier. Les noms de produits, logos et captures d’écran appartiennent à leurs propriétaires respectifs (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed). Project Zero n’est ni affilié à eux, ni approuvé ou sponsorisé par eux. Capture FreeLLMAPI sous licence MIT.',
+  pt: 'Créditos das imagens: As pré-visualizações das ferramentas servem apenas para as identificar. Os nomes dos produtos, logótipos e capturas de ecrã pertencem aos respetivos proprietários (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed). O Project Zero não está afiliado a eles nem é apoiado ou patrocinado por eles. Captura do FreeLLMAPI sob a licença MIT.',
+  ja: '画像クレジット：各ツールのプレビューは識別目的でのみ表示しています。製品名、ロゴ、スクリーンショットはそれぞれの所有者（DeepSeek、Anthropic、OpenAI、Anomaly、Discord、Tashfeen Ahmed）に帰属します。Project Zero はそれらの所有者と提携しておらず、承認やスポンサー支援も受けていません。FreeLLMAPI のスクリーンショットは MIT ライセンスです。',
+};
+
 function Code({ text, t }: { text: string; t: any }) {
   return <div className="wf-code"><div className="wf-copy"><CopyPromptButton prompt={text} label={t.copy} copiedLabel={t.copied} /></div><pre>{text}</pre></div>;
 }
@@ -107,7 +117,8 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
   const codes = [prep, aiInstall, redInstall, redRun, freeInstall, '# Groq: https://console.groq.com/keys\n# OpenRouter: https://openrouter.ai/keys\n# Google: https://aistudio.google.com/apikey\n# Dashboard -> Keys -> Add key -> paste key. Playground model: auto', connect, 'docker info\n# Start FreeLLMAPI, then:\ncd ~/redteam-' + effAi + '\n' + effAi];
   return (<>
     <section className="article-section"><h2>{c.tools}</h2>
-      <div className="wf-tools">{tools.map(([name, img, href], i) => <a key={name} className="wf-tool" href={name === 'Tasks' ? `/${locale}/tasks` : href} target="_blank" rel="noreferrer"><img src={`/workflow-tools/${img}.svg`} alt={name} width={400} height={300} /><strong>{name}</strong><span>{t.toolsDesc[i]}</span></a>)}</div>
+      <div className="wf-tools">{tools.map(([name, img, href], i) => <a key={name} className="wf-tool" href={name === 'Tasks' ? `/${locale}/tasks` : href} target="_blank" rel="noreferrer"><img src={`/workflow-tools/${img}.svg`} alt={name} width={800} height={500} loading="lazy" /><strong>{name}</strong><span>{t.toolsDesc[i]}</span></a>)}</div>
+      <p className="wf-credits">{thumbnailCredit[locale]}</p>
       <p>{c.note}</p>
     </section>
     <section className="article-section wf-guide">
@@ -125,7 +136,7 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
         <button className={ai==='freellmapi'?'active':''} onClick={()=>setAi('freellmapi')}><Cpu size={20}/>FreeLLMAPI</button>
       </div></div>
       <div className="wf-selected"><Check size={18}/>{t.selected}: <strong>{osName}</strong> + <strong>{aiName}</strong></div>
-      <img className="wf-diagram" src="/workflow-tools/redteam-agents.svg" alt="RedteamAgents" width={400} height={300} />
+      <img className="wf-diagram" src="/workflow-tools/redteam-agents.svg" alt="RedteamAgents" width={800} height={500} loading="lazy" />
       {t.heads.map((h: string, i: number) => <section className="wf-step" key={h}><div className="section-kicker">{String(i+1).padStart(2,'0')} / {osName} / {aiName}</div><h3>{h}</h3><p>{t.bodies[i]}</p><Code text={codes[i]} t={t} /></section>)}
     </section>
   </>);
