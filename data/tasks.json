@@ -1,55 +1,31 @@
 {
-  "version": 27,
-  "phase": 8,
+  "version": 28,
+  "phase": 9,
   "language": "en",
   "tasks": [
     {
       "number": 1,
-      "id": "phase8-1-browser-allocation-safety-closure",
-      "title": "Browser Allocation-Safety Closure",
-      "output": "PHASE8_01_BROWSER_ALLOCATION_SAFETY_CLOSURE.md"
+      "id": "phase9-1-privileged-entry-gpu-fs-boundary",
+      "title": "Privileged Entry, Filesystem and GPU Boundary Audit",
+      "output": "PHASE9_01_PRIVILEGED_ENTRY_GPU_FS_BOUNDARY_AUDIT.md"
     },
     {
       "number": 2,
-      "id": "phase7-2-tls-missing-crl-activation-closure",
-      "title": "TLS Missing-CRL Callback: Activation and Runtime-Path Closure",
-      "output": "PHASE7_02_TLS_MISSING_CRL_ACTIVATION_CLOSURE.md"
+      "id": "phase9-2-applet-browser-game-ns-boundary",
+      "title": "Applet, Browser and Game-Service Input Boundary Audit",
+      "output": "PHASE9_02_APPLET_BROWSER_GAME_NS_BOUNDARY_AUDIT.md"
     },
     {
       "number": 3,
-      "id": "phase8-3-nfc-c1-allocation-consumer-closure",
-      "title": "NFC C1 Allocation and Consumer Closure",
-      "output": "PHASE8_03_NFC_C1_ALLOCATION_AND_CONSUMER_CLOSURE.md"
+      "id": "phase9-3-nfc-lp2p-peer-wkc-usb-hid-closure",
+      "title": "Peripheral and Callback Input Boundary Closure",
+      "output": "PHASE9_03_NFC_LP2P_PEER_WKC_USB_HID_CLOSURE.md"
     },
     {
       "number": 4,
-      "id": "phase8-4-ns-web-implementation-binding-audit",
-      "title": "NS Web Implementation Binding Audit",
-      "output": "PHASE8_04_NS_WEB_IMPLEMENTATION_BINDING_AUDIT.md"
-    },
-    {
-      "number": 5,
-      "id": "phase8-5-settings-cmd10-downstream-reader-audit",
-      "title": "Settings cmd 10 Downstream Reader Audit",
-      "output": "PHASE8_05_SETTINGS_CMD10_DOWNSTREAM_READER_AUDIT.md"
-    },
-    {
-      "number": 6,
-      "id": "phase8-6-lp2p-hipc-buffer-mapping-closure",
-      "title": "LP2P HIPC Buffer Mapping Closure",
-      "output": "PHASE8_06_LP2P_HIPC_BUFFER_MAPPING_CLOSURE.md"
-    },
-    {
-      "number": 7,
-      "id": "phase7-7-peer-wkc-concurrency-unload-closure",
-      "title": "Peer_WKC Concurrency and Module-Unload Boundary",
-      "output": "PHASE7_07_PEER_WKC_CONCURRENCY_UNLOAD_CLOSURE.md"
-    },
-    {
-      "number": 8,
-      "id": "phase7-8-usb-hid-report-descriptor-path-audit",
-      "title": "USB HID Report-Descriptor Parser Discovery",
-      "output": "PHASE7_08_USB_HID_REPORT_DESCRIPTOR_PATH_AUDIT.md"
+      "id": "phase9-4-network-tls-bsd-settings-bluetooth",
+      "title": "Network and Configuration Trust Boundary Audit",
+      "output": "PHASE9_04_NETWORK_TLS_BSD_SETTINGS_BLUETOOTH_AUDIT.md"
     }
   ]
 }

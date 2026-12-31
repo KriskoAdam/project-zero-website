@@ -132,23 +132,14 @@ test('seed tasks and data/tasks.json mirror agree', async () => {
   const mirror = JSON.parse(await read('../data/tasks.json'));
   const seedTasks = [...seed.matchAll(/task\((\d+),"([^"]+)","([^"]+)","[a-z]+","#[0-9a-fA-F]{6}",\[[^\]]*\],"([^"]+)"/g)]
     .map((m) => ({ number: Number(m[1]), id: m[2], title: m[3], output: m[4] }));
-  // Board: still-open Phase 7 Tasks 2, 7, 8 kept unchanged, plus the
-  // five new Phase 8 tasks replacing accepted Phase 7 Tasks 1, 3, 4, 5, 6.
-  // This count assertion is the gate: it only passes once all five
-  // PHASE8_SLOT insertions in lib/tasks.ts are filled.
-  assert.equal(seedTasks.length, 8, 'seed must contain exactly the 3 kept Phase 7 tasks plus 5 Phase 8 tasks');
-  assert.deepEqual(seedTasks.map((t) => t.number), [1, 2, 3, 4, 5, 6, 7, 8]);
-  for (const keptId of [
-    'phase7-2-tls-missing-crl-activation-closure',
-    'phase7-7-peer-wkc-concurrency-unload-closure',
-    'phase7-8-usb-hid-report-descriptor-path-audit',
-  ]) {
-    assert.ok(seedTasks.some((t) => t.id === keptId), `kept task ${keptId} must stay on the board`);
-  }
-  assert.equal(seedTasks.filter((t) => t.id.startsWith('phase8-')).length, 5);
-  assert.equal(mirror.version, 27);
-  assert.equal(new Set(seedTasks.map((t) => t.id)).size, 8);
-  assert.equal(new Set(seedTasks.map((t) => t.output)).size, 8);
+  // Board: exactly four Phase 9 tasks, each covering four areas.
+  assert.equal(seedTasks.length, 4, 'seed must contain exactly 4 Phase 9 tasks');
+  assert.deepEqual(seedTasks.map((t) => t.number), [1, 2, 3, 4]);
+  assert.equal(seedTasks.filter((t) => t.id.startsWith('phase9-')).length, 4);
+  assert.equal(mirror.version, 28);
+  assert.equal(mirror.phase, 9);
+  assert.equal(new Set(seedTasks.map((t) => t.id)).size, 4);
+  assert.equal(new Set(seedTasks.map((t) => t.output)).size, 4);
   assert.deepEqual(
     mirror.tasks.map(({ number, id, title, output }) => ({ number, id, title, output })),
     seedTasks,
@@ -191,10 +182,10 @@ test('task store has no projection or seed-injection hacks left', async () => {
   assert.ok(!store.includes('PHASE5_TASK_IDS'), 'legacy phase projection must be gone');
   assert.ok(!store.includes('activateChatGpt10'), 'seed injection must be gone');
   assert.ok(!store.includes('renumberTasks'), 'renumbering on read must be gone');
-  assert.match(store, /pz:tasks-data:v27:backup/);
-  assert.match(store, /pz:tasks-data:v27:staging/);
+  assert.match(store, /pz:tasks-data:v28:backup/);
+  assert.match(store, /pz:tasks-data:v28:staging/);
   assert.match(store, /archived/);
-  assert.match(store, /TASKS_STORAGE_VERSION = 27/);
+  assert.match(store, /TASKS_STORAGE_VERSION = 28/);
 });
 
 test('admin panel creates complete tasks and validates before saving', async () => {
