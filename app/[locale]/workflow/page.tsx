@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/SiteHeader';
 import { locales, type Locale } from '@/lib/content';
 import { siteOrigin } from '@/lib/site';
-import { workflowByLocale, workflowLinks } from '@/lib/workflow';
+import { workflowByLocale } from '@/lib/workflow';
+import { WorkflowGuide, PromptCard } from '@/components/WorkflowGuide';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
@@ -32,9 +33,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <p>{locales.map((item) => <span key={item}><Link className="text-link" href={`/${item}/workflow`}>{item.toUpperCase()}</Link>{' '}</span>)}</p>
       <div className="article-body">
         {c.steps.map(([h, p], i) => (<section className="article-section" key={h}><div className="section-kicker">{String(i + 1).padStart(2, '0')} / WORKFLOW</div><h2>{h}</h2><p>{p}</p></section>))}
-        <section className="article-section"><h2>{c.promptTitle}</h2><pre style={{whiteSpace:'pre-wrap'}}>{c.prompt}</pre></section>
-        <section className="article-section"><h2>{c.redTitle}</h2><pre style={{whiteSpace:'pre-wrap'}}>{c.red}</pre></section>
-        <section className="article-section"><h2>{c.tools}</h2><ul>{workflowLinks.map(([name, href]) => <li key={href}><a className="text-link" href={href}>{name}</a></li>)}</ul><p>{c.note}</p></section>
+        <PromptCard title={c.promptTitle} text={c.prompt} locale={locale} />
+        <PromptCard title={c.redTitle} text={c.red} locale={locale} />
+        <WorkflowGuide locale={locale} c={c} />
       </div>
     </article></main>
   </>);

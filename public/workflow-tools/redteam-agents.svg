@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="RedteamAgents">
+  <title>RedteamAgents — Project Zero workflow</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1626"/><stop offset="1" stop-color="#060b14"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#612730"/><stop offset="1" stop-color="#331b28"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#f04b4b" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#f04b4b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="2" fill="#ffffff" opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect x="4" y="4" width="504" height="504" rx="52" fill="url(#bg)" stroke="#22314a" stroke-width="2"/>
+  <rect x="4" y="4" width="504" height="504" rx="52" fill="url(#dots)"/>
+  <rect x="4" y="4" width="504" height="504" rx="52" fill="url(#glow)"/>
+  <!-- isometric cube: top / right / front -->
+  <polygon points="76,110 140,46 420,46 356,110" fill="#f68f8f" stroke="#f04b4b" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="356,110 420,46 420,326 356,390" fill="#842929" stroke="#f04b4b" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="76" y="110" width="280" height="280" fill="url(#front)" stroke="#f04b4b" stroke-width="3"/>
+  <polyline points="104,138 140,102 392,102" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+  <g>
+      <path d="M 216 168 L 282 194 L 282 258
+               Q 282 312 216 336 Q 150 312 150 258
+               L 150 194 Z" stroke="#f8fafc" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="216" cy="248" r="34" stroke="#f04b4b" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="216" cy="248" r="9" fill="#f04b4b"/>
+  </g>
+  <circle cx="248" cy="424" r="4" fill="#f04b4b"/>
+  <text x="248" y="472" text-anchor="middle"
+        font-family="Liberation Sans, Arial, Helvetica, sans-serif"
+        font-size="40" font-weight="700" letter-spacing="0.5" fill="#eef3fb">RedteamAgents</text>
+</svg>
