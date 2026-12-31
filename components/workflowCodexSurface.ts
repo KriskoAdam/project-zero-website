@@ -83,9 +83,9 @@ type CodexText = {
   /** Main connect-body text: no filled URL, no command to copy from prose. */
   launchTempBody: string;
   fallback401: string; undo: string; imageLimit: string;
-  own: Record<CodexSurface, string>;
+  own: Record<CodexSurface, string>; ownInstall: Record<CodexSurface, string>;
   checkInstall: Record<CodexSurface, [string, string]>;
-  checkConnect: [string, string]; checkOwn: [string, string];
+  checkConnect: [string, string]; checkOwn: [string, string]; checkOwnDesktop: [string, string];
   code: {
     oneTime: string; dryRunOptional: string; replaceKey: string; nodeNeeded: string;
     expectedDesktop: string; expectedTerminal: string;
@@ -135,9 +135,14 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     undo: 'To switch back to your own ChatGPT account: in the FreeLLMAPI dashboard open Agents, choose Codex and click Undo — or run the undo command below. Then fully quit and reopen the ChatGPT app. Because app and terminal share the settings, undo switches both back. Afterwards sign in with your own account again if Codex asks.',
     imageLimit: 'Images: on the FreeLLMAPI route, do not rely on Codex reading pictures or screenshots you attach — the free model behind it may reject or ignore images. Describe the problem in text or give file paths instead; use your own account route if you truly need image input.',
     own: {
-      desktop: 'With your own account you need no connect command: open the ChatGPT app, sign in with your ChatGPT account, choose Codex inside it and send one tiny test message. Terminal login commands are not needed for the app.',
+      desktop: 'With your own account you need no connect command: open the ChatGPT app, sign in with your ChatGPT account, choose Codex inside it and send one tiny test message.',
       terminal: 'Sign in in the terminal with the commands below: codex login opens the browser for your ChatGPT account. Signing in to the desktop app does not sign in terminal Codex, and the other way round.',
       both: 'Sign in twice, once in each form: in the ChatGPT app for the Codex view, and with codex login in the terminal. The two sign-ins are separate; one does not cover the other. Test both with one tiny message each.',
+    },
+    ownInstall: {
+      desktop: 'Install the ChatGPT desktop app like a normal program with the button below (Windows: Microsoft Store; Mac: download from chatgpt.com/download), open it once, and choose Codex inside it. There is no separate Codex download.',
+      terminal: 'Install Codex in the terminal with the commands below, then sign in with your ChatGPT account in the next step.',
+      both: 'Install the ChatGPT desktop app with the button below and terminal Codex with the commands below, then sign in separately in each form in the next step.',
     },
     checkInstall: {
       desktop: ['The ChatGPT app opens and you can choose Codex inside it.', 'Wrong download? Use the button above (Windows: Microsoft Store; Mac: chatgpt.com/download). There is no separate Codex download. If the app asks to sign in just to open, that is normal.'],
@@ -146,6 +151,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     checkConnect: ['Your tiny Codex test answers, and FreeLLMAPI Dashboard > Logs shows that request with the real provider and model.', 'No Logs entry: you tested a normal ChatGPT chat, or the app was not fully quit and reopened. Error 401: use the 401 fix in this step. FreeLLMAPI not running? Start it first, then test again.'],
     checkOwn: ['Codex answers your tiny test message in the form you chose (app, terminal, or both).', 'App sign-in does not sign in the terminal: run codex login there. Terminal sign-in does not open the app: sign in inside the app. Check terminal state with codex login status.'],
+    checkOwnDesktop: ['Codex inside the ChatGPT app answers your tiny test message.', 'Sign out and sign in again inside the ChatGPT app with your ChatGPT account, choose Codex inside it, and test in a new Codex task.'],
     code: {
       oneTime: 'ONE-TIME SETUP COMMAND for the desktop app — paste into {where}, press Enter, and wait until it finishes. This is the only command in the desktop path; it does not install terminal Codex.',
       dryRunOptional: 'Optional safe preview first (shows what would change, changes nothing). Type it yourself only if you want the preview:',
@@ -203,9 +209,14 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     undo: 'Prepnutie späť na vlastný ChatGPT účet: v dashboarde FreeLLMAPI otvor Agents, vyber Codex a klikni Undo — alebo spusti príkaz na vrátenie nižšie. Potom ChatGPT aplikáciu úplne ukonči a otvor znova. Keďže aplikácia a terminál nastavenia zdieľajú, vrátenie prepne späť obe. Potom sa znova prihlás vlastným účtom, ak to Codex pýta.',
     imageLimit: 'Obrázky: na ceste cez FreeLLMAPI sa nespoliehaj, že Codex prečíta obrázky alebo snímky obrazovky, ktoré priložíš — bezplatný model za ním môže obrázky odmietnuť alebo ignorovať. Problém opíš textom alebo daj cesty k súborom; ak naozaj potrebuješ vstup obrázkov, použi cestu s vlastným účtom.',
     own: {
-      desktop: 'S vlastným účtom žiadny pripojovací príkaz nepotrebuješ: otvor ChatGPT aplikáciu, prihlás sa svojím ChatGPT účtom, vyber v nej Codex a pošli jednu malú testovaciu správu. Terminálové prihlasovacie príkazy pre aplikáciu netreba.',
+      desktop: 'S vlastným účtom žiadny pripojovací príkaz nepotrebuješ: otvor ChatGPT aplikáciu, prihlás sa svojím ChatGPT účtom, vyber v nej Codex a pošli jednu malú testovaciu správu.',
       terminal: 'Prihlás sa v termináli príkazmi nižšie: codex login otvorí prehliadač pre tvoj ChatGPT účet. Prihlásenie do desktop aplikácie neprihlási terminálový Codex a naopak.',
       both: 'Prihlás sa dvakrát, raz v každej forme: v ChatGPT aplikácii pre Codex pohľad a cez codex login v termináli. Obe prihlásenia sú samostatné; jedno nepokrýva druhé. Obe otestuj jednou malou správou.',
+    },
+    ownInstall: {
+      desktop: 'Nainštaluj ChatGPT desktop aplikáciu ako normálny program tlačidlom nižšie (Windows: Microsoft Store; Mac: stiahnutie z chatgpt.com/download), raz ju otvor a vyber v nej Codex. Samostatné stiahnutie Codexu neexistuje.',
+      terminal: 'Nainštaluj Codex v termináli príkazmi nižšie a v ďalšom kroku sa prihlás svojím ChatGPT účtom.',
+      both: 'Nainštaluj ChatGPT desktop aplikáciu tlačidlom nižšie a terminálový Codex príkazmi nižšie a v ďalšom kroku sa prihlás samostatne v každej forme.',
     },
     checkInstall: {
       desktop: ['ChatGPT aplikácia sa otvorí a vieš v nej vybrať Codex.', 'Zlé stiahnutie? Použi tlačidlo hore (Windows: Microsoft Store; Mac: chatgpt.com/download). Samostatné stiahnutie Codexu neexistuje. Ak aplikácia pýta prihlásenie len na otvorenie, je to normálne.'],
@@ -214,6 +225,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     checkConnect: ['Tvoj malý Codex test odpovie a FreeLLMAPI Dashboard > Logs ukáže tú požiadavku so skutočným poskytovateľom a modelom.', 'Žiadny záznam v Logs: testoval si normálny ChatGPT chat, alebo aplikácia nebola úplne ukončená a znova otvorená. Chyba 401: použi opravu 401 v tomto kroku. FreeLLMAPI nebeží? Najprv ho spusti a testuj znova.'],
     checkOwn: ['Codex odpovie na tvoju malú testovaciu správu vo forme, ktorú si vybral (aplikácia, terminál alebo obe).', 'Prihlásenie v aplikácii neprihlási terminál: spusti tam codex login. Prihlásenie v termináli neotvorí aplikáciu: prihlás sa vnútri aplikácie. Stav terminálu skontroluj cez codex login status.'],
+    checkOwnDesktop: ['Codex vnútri ChatGPT aplikácie odpovie na tvoju malú testovaciu správu.', 'Odhlás sa a znova sa prihlás vnútri ChatGPT aplikácie svojím ChatGPT účtom, vyber v nej Codex a otestuj v novej Codex úlohe.'],
     code: {
       oneTime: 'JEDNORAZOVÝ NASTAVOVACÍ PRÍKAZ pre desktop aplikáciu — vlož do {where}, stlač Enter a počkaj, kým skončí. Toto je jediný príkaz na desktop ceste; terminálový Codex neinštaluje.',
       dryRunOptional: 'Voliteľný bezpečný náhľad vopred (ukáže, čo by sa zmenilo, nič nezmení). Napíš ho sám len ak náhľad chceš:',
@@ -271,9 +283,14 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     undo: 'Para volver a tu propia cuenta de ChatGPT: en el dashboard de FreeLLMAPI abre Agents, elige Codex y haz clic en Undo, o ejecuta el comando de deshacer siguiente. Luego cierra del todo y reabre la app de ChatGPT. Como app y terminal comparten los ajustes, deshacer cambia ambas de vuelta. Después inicia sesión con tu cuenta otra vez si Codex lo pide.',
     imageLimit: 'Imágenes: en la ruta FreeLLMAPI no cuentes con que Codex lea fotos o capturas que adjuntes: el modelo gratuito detrás puede rechazar o ignorar las imágenes. Describe el problema en texto o da rutas de archivos; usa la ruta de tu propia cuenta si realmente necesitas entrada de imágenes.',
     own: {
-      desktop: 'Con tu propia cuenta no necesitas comando de conexión: abre la app de ChatGPT, inicia sesión con tu cuenta de ChatGPT, elige Codex dentro y envía un mensaje de prueba pequeño. Los comandos de acceso de terminal no hacen falta para la app.',
+      desktop: 'Con tu propia cuenta no necesitas comando de conexión: abre la app de ChatGPT, inicia sesión con tu cuenta de ChatGPT, elige Codex dentro y envía un mensaje de prueba pequeño.',
       terminal: 'Inicia sesión en el terminal con los comandos siguientes: codex login abre el navegador para tu cuenta de ChatGPT. Iniciar sesión en la app de escritorio no inicia sesión en Codex en terminal, ni al revés.',
       both: 'Inicia sesión dos veces, una en cada forma: en la app de ChatGPT para la vista Codex y con codex login en el terminal. Los dos inicios de sesión son separados; uno no cubre el otro. Prueba ambas con un mensaje pequeño cada una.',
+    },
+    ownInstall: {
+      desktop: 'Instala la app de escritorio de ChatGPT como un programa normal con el botón siguiente (Windows: Microsoft Store; Mac: descarga de chatgpt.com/download), ábrela una vez y elige Codex dentro. No hay una descarga separada de Codex.',
+      terminal: 'Instala Codex en el terminal con los comandos siguientes e inicia sesión con tu cuenta de ChatGPT en el paso siguiente.',
+      both: 'Instala la app de escritorio de ChatGPT con el botón siguiente y Codex de terminal con los comandos siguientes, e inicia sesión por separado en cada forma en el paso siguiente.',
     },
     checkInstall: {
       desktop: ['La app de ChatGPT se abre y puedes elegir Codex dentro.', '¿Descarga equivocada? Usa el botón de arriba (Windows: Microsoft Store; Mac: chatgpt.com/download). No hay descarga separada de Codex. Si la app pide iniciar sesión solo para abrirse, es normal.'],
@@ -282,6 +299,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     checkConnect: ['Tu prueba pequeña de Codex responde y FreeLLMAPI Dashboard > Logs muestra esa solicitud con el proveedor y modelo reales.', 'Sin entrada en Logs: probaste un chat normal de ChatGPT, o la app no se cerró del todo y se reabrió. Error 401: usa la corrección 401 de este paso. ¿FreeLLMAPI no funciona? Inícialo primero y prueba otra vez.'],
     checkOwn: ['Codex responde a tu mensaje de prueba pequeño en la forma elegida (app, terminal o ambas).', 'El inicio de sesión de la app no inicia sesión en el terminal: ejecuta codex login allí. El inicio de sesión de terminal no abre la app: inicia sesión dentro de la app. Comprueba el estado de terminal con codex login status.'],
+    checkOwnDesktop: ['Codex dentro de la app de ChatGPT responde a tu mensaje de prueba pequeño.', 'Cierra sesión e inicia sesión otra vez dentro de la app de ChatGPT con tu cuenta, elige Codex dentro y prueba en una tarea nueva de Codex.'],
     code: {
       oneTime: 'COMANDO DE CONFIGURACIÓN ÚNICO para la app de escritorio: pégalo en {where}, pulsa Enter y espera a que termine. Es el único comando de la ruta de escritorio; no instala Codex en terminal.',
       dryRunOptional: 'Vista previa segura opcional primero (muestra qué cambiaría, no cambia nada). Escríbela tú solo si quieres la vista previa:',
@@ -339,9 +357,14 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     undo: 'Zurück zu deinem eigenen ChatGPT-Konto: Öffne im FreeLLMAPI-Dashboard Agents, wähle Codex und klicke Undo — oder führe den Undo-Befehl unten aus. Beende danach die ChatGPT-App ganz und öffne sie neu. Weil App und Terminal die Einstellungen teilen, schaltet Undo beide zurück. Melde dich danach wieder mit deinem eigenen Konto an, wenn Codex fragt.',
     imageLimit: 'Bilder: Verlasse dich auf dem FreeLLMAPI-Weg nicht darauf, dass Codex angehängte Bilder oder Screenshots liest — das freie Modell dahinter kann Bilder ablehnen oder ignorieren. Beschreibe das Problem in Text oder gib Dateipfade an; nutze den Weg mit eigenem Konto, wenn du wirklich Bildeingabe brauchst.',
     own: {
-      desktop: 'Mit eigenem Konto brauchst du keinen Verbindungsbefehl: Öffne die ChatGPT-App, melde dich mit deinem ChatGPT-Konto an, wähle darin Codex und sende eine kleine Testnachricht. Terminal-Anmeldebefehle sind für die App nicht nötig.',
+      desktop: 'Mit eigenem Konto brauchst du keinen Verbindungsbefehl: Öffne die ChatGPT-App, melde dich mit deinem ChatGPT-Konto an, wähle darin Codex und sende eine kleine Testnachricht.',
       terminal: 'Melde dich im Terminal mit den Befehlen unten an: codex login öffnet den Browser für dein ChatGPT-Konto. In der Desktop-App angemeldet zu sein meldet Codex im Terminal nicht an, und umgekehrt.',
       both: 'Melde dich zweimal an, einmal in jeder Form: in der ChatGPT-App für die Codex-Ansicht und mit codex login im Terminal. Die beiden Anmeldungen sind getrennt; eine deckt die andere nicht ab. Teste beide mit je einer kleinen Nachricht.',
+    },
+    ownInstall: {
+      desktop: 'Installiere die ChatGPT-Desktop-App wie ein normales Programm mit der Schaltfläche unten (Windows: Microsoft Store; Mac: Download von chatgpt.com/download), öffne sie einmal und wähle darin Codex. Es gibt keinen separaten Codex-Download.',
+      terminal: 'Installiere Codex im Terminal mit den Befehlen unten und melde dich im nächsten Schritt mit deinem ChatGPT-Konto an.',
+      both: 'Installiere die ChatGPT-Desktop-App mit der Schaltfläche unten und Codex im Terminal mit den Befehlen unten und melde dich im nächsten Schritt in jeder Form getrennt an.',
     },
     checkInstall: {
       desktop: ['Die ChatGPT-App öffnet sich und du kannst darin Codex wählen.', 'Falscher Download? Nutze die Schaltfläche oben (Windows: Microsoft Store; Mac: chatgpt.com/download). Einen separaten Codex-Download gibt es nicht. Verlangt die App eine Anmeldung nur zum Öffnen, ist das normal.'],
@@ -350,6 +373,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     checkConnect: ['Dein kleiner Codex-Test antwortet, und FreeLLMAPI Dashboard > Logs zeigt diese Anfrage mit echtem Anbieter und Modell.', 'Kein Logs-Eintrag: Du hast einen normalen ChatGPT-Chat getestet, oder die App wurde nicht ganz beendet und neu geöffnet. Fehler 401: die 401-Korrektur in diesem Schritt nutzen. FreeLLMAPI läuft nicht? Zuerst starten, dann erneut testen.'],
     checkOwn: ['Codex antwortet auf deine kleine Testnachricht in der gewählten Form (App, Terminal oder beides).', 'App-Anmeldung meldet das Terminal nicht an: dort codex login ausführen. Terminal-Anmeldung öffnet die App nicht: in der App anmelden. Terminal-Status mit codex login status prüfen.'],
+    checkOwnDesktop: ['Codex in der ChatGPT-App antwortet auf deine kleine Testnachricht.', 'Melde dich in der ChatGPT-App ab und mit deinem ChatGPT-Konto wieder an, wähle darin Codex und teste in einer neuen Codex-Aufgabe.'],
     code: {
       oneTime: 'EINMALIGER SETUP-BEFEHL für die Desktop-App — in {where} einfügen, Enter drücken und warten, bis er fertig ist. Das ist der einzige Befehl auf dem Desktop-Weg; er installiert kein Codex im Terminal.',
       dryRunOptional: 'Optionale sichere Vorschau zuerst (zeigt, was sich ändern würde, ändert nichts). Nur selbst tippen, wenn du die Vorschau willst:',
@@ -407,9 +431,14 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     undo: 'Pour revenir à votre propre compte ChatGPT : dans le dashboard FreeLLMAPI, ouvrez Agents, choisissez Codex et cliquez Undo — ou exécutez la commande d’annulation ci-dessous. Quittez ensuite complètement l’application ChatGPT et rouvrez-la. Comme application et terminal partagent les réglages, l’annulation rebascule les deux. Reconnectez-vous ensuite avec votre compte si Codex le demande.',
     imageLimit: 'Images : sur la route FreeLLMAPI, ne comptez pas sur Codex pour lire les images ou captures jointes — le modèle gratuit derrière peut refuser ou ignorer les images. Décrivez le problème en texte ou donnez des chemins de fichiers ; utilisez la route de votre propre compte si vous avez vraiment besoin d’entrée image.',
     own: {
-      desktop: 'Avec votre propre compte, aucune commande de connexion : ouvrez l’application ChatGPT, connectez-vous avec votre compte ChatGPT, choisissez Codex dedans et envoyez un petit message de test. Les commandes de connexion terminal ne sont pas nécessaires pour l’application.',
+      desktop: 'Avec votre propre compte, aucune commande de connexion : ouvrez l’application ChatGPT, connectez-vous avec votre compte ChatGPT, choisissez Codex dedans et envoyez un petit message de test.',
       terminal: 'Connectez-vous dans le terminal avec les commandes ci-dessous : codex login ouvre le navigateur pour votre compte ChatGPT. Être connecté à l’application bureau ne connecte pas Codex en terminal, ni l’inverse.',
       both: 'Connectez-vous deux fois, une dans chaque forme : dans l’application ChatGPT pour la vue Codex et avec codex login dans le terminal. Les deux connexions sont séparées ; l’une ne couvre pas l’autre. Testez les deux avec un petit message chacune.',
+    },
+    ownInstall: {
+      desktop: 'Installez l’application bureau ChatGPT comme un programme normal avec le bouton ci-dessous (Windows : Microsoft Store ; Mac : téléchargement depuis chatgpt.com/download), ouvrez-la une fois et choisissez Codex dedans. Il n’y a pas de téléchargement Codex séparé.',
+      terminal: 'Installez Codex dans le terminal avec les commandes ci-dessous, puis connectez-vous avec votre compte ChatGPT à l’étape suivante.',
+      both: 'Installez l’application bureau ChatGPT avec le bouton ci-dessous et Codex en terminal avec les commandes ci-dessous, puis connectez-vous séparément dans chaque forme à l’étape suivante.',
     },
     checkInstall: {
       desktop: ['L’application ChatGPT s’ouvre et vous pouvez choisir Codex dedans.', 'Mauvais téléchargement ? Utilisez le bouton ci-dessus (Windows : Microsoft Store ; Mac : chatgpt.com/download). Il n’y a pas de téléchargement Codex séparé. Si l’application demande une connexion juste pour s’ouvrir, c’est normal.'],
@@ -418,6 +447,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     checkConnect: ['Votre petit test Codex répond et FreeLLMAPI Dashboard > Logs montre cette demande avec le vrai fournisseur et modèle.', 'Aucune entrée Logs : vous avez testé un chat ChatGPT normal, ou l’application n’a pas été complètement quittée et rouverte. Erreur 401 : utilisez la correction 401 de cette étape. FreeLLMAPI ne tourne pas ? Démarrez-le d’abord, puis testez à nouveau.'],
     checkOwn: ['Codex répond à votre petit message de test dans la forme choisie (application, terminal ou les deux).', 'La connexion application ne connecte pas le terminal : exécutez-y codex login. La connexion terminal n’ouvre pas l’application : connectez-vous dans l’application. Vérifiez l’état terminal avec codex login status.'],
+    checkOwnDesktop: ['Codex dans l’application ChatGPT répond à votre petit message de test.', 'Déconnectez-vous et reconnectez-vous dans l’application ChatGPT avec votre compte, choisissez Codex dedans et testez dans une nouvelle tâche Codex.'],
     code: {
       oneTime: 'COMMANDE DE CONFIGURATION UNIQUE pour l’application bureau — collez-la dans {where}, appuyez sur Entrée et attendez la fin. C’est la seule commande du parcours bureau ; elle n’installe pas Codex en terminal.',
       dryRunOptional: 'Aperçu sûr facultatif d’abord (montre ce qui changerait, ne change rien). Tapez-le vous-même seulement si vous voulez l’aperçu :',
@@ -475,9 +505,14 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     undo: 'Para voltar à sua própria conta ChatGPT: no dashboard do FreeLLMAPI abra Agents, escolha Codex e clique Undo — ou execute o comando de anular abaixo. Depois feche totalmente e reabra a app do ChatGPT. Como app e terminal partilham as definições, anular volta a mudar ambas. Depois inicie sessão com a sua conta outra vez se o Codex pedir.',
     imageLimit: 'Imagens: na rota FreeLLMAPI não conte com o Codex a ler fotografias ou capturas que anexe — o modelo gratuito por trás pode rejeitar ou ignorar imagens. Descreva o problema em texto ou dê caminhos de ficheiros; use a rota da sua própria conta se precisar mesmo de entrada de imagens.',
     own: {
-      desktop: 'Com a sua própria conta não precisa de comando de ligação: abra a app do ChatGPT, inicie sessão com a sua conta ChatGPT, escolha Codex dentro dela e envie uma mensagem de teste pequena. Os comandos de início de sessão no terminal não são precisos para a app.',
+      desktop: 'Com a sua própria conta não precisa de comando de ligação: abra a app do ChatGPT, inicie sessão com a sua conta ChatGPT, escolha Codex dentro dela e envie uma mensagem de teste pequena.',
       terminal: 'Inicie sessão no terminal com os comandos abaixo: codex login abre o navegador para a sua conta ChatGPT. Iniciar sessão na app desktop não inicia sessão no Codex no terminal, nem o contrário.',
       both: 'Inicie sessão duas vezes, uma em cada forma: na app do ChatGPT para a vista Codex e com codex login no terminal. Os dois inícios de sessão são separados; um não cobre o outro. Teste ambas com uma mensagem pequena cada.',
+    },
+    ownInstall: {
+      desktop: 'Instale a app desktop do ChatGPT como um programa normal com o botão abaixo (Windows: Microsoft Store; Mac: transferência de chatgpt.com/download), abra-a uma vez e escolha Codex dentro dela. Não há uma transferência separada do Codex.',
+      terminal: 'Instale o Codex no terminal com os comandos abaixo e inicie sessão com a sua conta ChatGPT no passo seguinte.',
+      both: 'Instale a app desktop do ChatGPT com o botão abaixo e o Codex de terminal com os comandos abaixo, e inicie sessão separadamente em cada forma no passo seguinte.',
     },
     checkInstall: {
       desktop: ['A app do ChatGPT abre e consegue escolher Codex dentro dela.', 'Transferência errada? Use o botão acima (Windows: Microsoft Store; Mac: chatgpt.com/download). Não há transferência separada do Codex. Se a app pedir início de sessão só para abrir, é normal.'],
@@ -486,6 +521,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     checkConnect: ['O seu teste pequeno do Codex responde e FreeLLMAPI Dashboard > Logs mostra esse pedido com o fornecedor e modelo reais.', 'Sem entrada em Logs: testou um chat normal do ChatGPT, ou a app não foi fechada totalmente e reaberta. Erro 401: use a correção 401 deste passo. O FreeLLMAPI não está a funcionar? Inicie-o primeiro e teste outra vez.'],
     checkOwn: ['O Codex responde à sua mensagem de teste pequena na forma escolhida (app, terminal ou ambas).', 'O início de sessão da app não inicia sessão no terminal: execute codex login lá. O início de sessão no terminal não abre a app: inicie sessão dentro da app. Verifique o estado do terminal com codex login status.'],
+    checkOwnDesktop: ['O Codex dentro da app do ChatGPT responde à sua mensagem de teste pequena.', 'Termine sessão e inicie sessão outra vez dentro da app do ChatGPT com a sua conta, escolha Codex dentro dela e teste numa tarefa nova do Codex.'],
     code: {
       oneTime: 'COMANDO DE CONFIGURAÇÃO ÚNICO para a app desktop — cole no {where}, prima Enter e espere até terminar. É o único comando do caminho desktop; não instala o Codex no terminal.',
       dryRunOptional: 'Pré-visualização segura opcional primeiro (mostra o que mudaria, não muda nada). Escreva-a só se quiser a pré-visualização:',
@@ -547,6 +583,11 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
       terminal: '下のコマンドでターミナルでサインインしてください。codex login が ChatGPT アカウント用にブラウザーを開きます。デスクトップアプリにサインインしてもターミナルの Codex にはサインインされず、逆も同じです。',
       both: '2回サインインしてください。各形式で1回ずつです。Codex ビュー用に ChatGPT アプリで、ターミナルでは codex login で。2つのサインインは別々で、一方が他方をカバーしません。両方を小さいメッセージ1つずつでテストしてください。',
     },
+    ownInstall: {
+      desktop: '下のボタンで ChatGPT デスクトップアプリを通常のプログラムとしてインストールし（Windows：Microsoft Store、Mac：chatgpt.com/download からダウンロード）、一度開いて中で Codex を選んでください。Codex だけの別ダウンロードはありません。',
+      terminal: '下のコマンドでターミナルに Codex をインストールし、次のステップで ChatGPT アカウントにサインインしてください。',
+      both: '下のボタンで ChatGPT デスクトップアプリを、下のコマンドでターミナルの Codex をインストールし、次のステップで各形式に別々にサインインしてください。',
+    },
     checkInstall: {
       desktop: ['ChatGPT アプリが開き、中で Codex を選べます。', 'ダウンロードが違いますか？上のボタンを使ってください（Windows：Microsoft Store、Mac：chatgpt.com/download）。別の Codex ダウンロードはありません。開くだけでサインインを求められるのは正常です。'],
       terminal: ['codex --version がバージョン番号を表示します。', '「command not found」の場合：新しいターミナルを開いて再試行してください。それでも失敗する場合は、同じターミナルで上のインストーラーを再実行してください。'],
@@ -554,6 +595,7 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
     },
     checkConnect: ['小さい Codex テストが答え、FreeLLMAPI Dashboard > Logs がそのリクエストを実際のプロバイダーとモデル付きで表示します。', 'Logs 項目がない場合：通常の ChatGPT チャットをテストしたか、アプリが完全に終了・再オープンされていません。エラー 401 の場合はこのステップの 401 修正を使ってください。FreeLLMAPI が動いていませんか？先に起動して再テストしてください。'],
     checkOwn: ['選んだ形式（アプリ、ターミナル、または両方）で Codex が小さいテストメッセージに答えます。', 'アプリのサインインはターミナルにサインインしません。そこで codex login を実行してください。ターミナルのサインインはアプリを開きません。アプリ内でサインインしてください。ターミナル状態は codex login status で確認してください。'],
+    checkOwnDesktop: ['ChatGPT アプリ内の Codex が小さいテストメッセージに答えます。', 'ChatGPT アプリ内でサインアウトし、ChatGPT アカウントでもう一度サインインして、中で Codex を選び、新しい Codex タスクでテストしてください。'],
     code: {
       oneTime: 'デスクトップアプリ用の一回限りの設定コマンド — {where} に貼り付け、Enter を押し、終わるまで待ってください。これがデスクトップ経路で唯一のコマンドです。ターミナルの Codex はインストールしません。',
       dryRunOptional: '任意の安全なプレビューを先に（何が変わるか表示し、何も変えません）。プレビューが欲しい場合だけ自分で入力してください：',
@@ -574,7 +616,195 @@ export const CODEX_SURFACE: Record<Locale, CodexText> = {
   },
 };
 
-type Ctx = { surface: CodexSurface; os: CodexOs; needsTerminal?: boolean };
+
+export type CodexDistro = 'debian' | 'fedora' | 'arch' | 'other';
+type BeginnerText = {
+  labelLinux: string; descDesktopLinux: string; distroHelp: string; distroOther: string;
+  nodeButton: string; nodeDesktop: string; nodeLinux: string; nodeOther: string;
+  tui: string; armTray: string; installWindows: string; installMacos: string; windowsBoth: string;
+  finishTitleFree: string; finishTitleOwn: string; finishDoneDesktop: string;
+  finishDoneTerminalDesktop: string; finishDoneTerminalDocker: string; finishDoneBoth: string; finishDoneOwn: string;
+  finishUpdate: string; finishStopDesktop: string; finishStopTerminalDesktop: string; finishStopTerminalDocker: string; finishStopOwn: string; finishContinue: string;
+};
+export const CODEX_BEGINNER: Record<Locale, BeginnerText> = {
+  en: {
+    labelLinux: 'Codex in Terminal (Linux)', descDesktopLinux: 'No ChatGPT desktop app in this guide on Linux: this choice installs terminal Codex.',
+    distroHelp: 'Not sure? Open Settings > About, or run cat /etc/os-release in Terminal and read NAME=. Ubuntu, Debian, Mint and Pop!_OS: choose Ubuntu / Debian. Fedora and RHEL-like systems: Fedora. Arch and Manjaro: Arch. Anything else: Other / not sure.',
+    distroOther: 'Other / not sure', nodeButton: 'Download Node.js LTS (needed once for the setup command)',
+    nodeDesktop: 'Node.js is required for the one setup command below, even though you will use Codex by clicking afterwards. Use the Node.js button in this step first if node --version or npx --version fails, install the LTS version, then open a new command window and continue.',
+    nodeLinux: 'Node.js LTS is required for terminal Codex on the FreeLLMAPI route because the connect step uses npx. The install commands below install it for your Linux first; node, npm and npx must all print versions before you continue.',
+    nodeOther: 'For Other Linux, install the current Node.js LTS with your package manager or from nodejs.org, then check node --version, npm --version and npx --version. Do not continue until all three print versions.',
+    tui: 'First terminal start: Codex may ask whether you trust this folder. Choose trust only for your own project folder whose files you know; do not trust a random downloaded folder. On the own-account route, sign in when Codex asks. On the FreeLLMAPI route, a ChatGPT sign-in prompt is not proof of routing: finish the connect step, test, and check FreeLLMAPI Logs. To leave the Codex text screen, type /quit and press Enter if shown, or press Ctrl+C to interrupt and Ctrl+C again to exit; then you are back at the normal terminal prompt.',
+    armTray: 'Linux ARM and tray warning: the FreeLLMAPI desktop files in this guide are for x86_64/amd64 computers. Run uname -m first: if it prints aarch64 or arm64, do not install the .deb/.rpm/AppImage desktop file; choose the Docker route instead. Some Linux desktops, especially GNOME, may show no tray icon: start FreeLLMAPI from the app menu and open its dashboard from the app window instead of hunting for a tray icon.',
+    installWindows: 'Windows install: use Microsoft Store, search ChatGPT, check the publisher is OpenAI, then Get/Install and open ChatGPT from the Start menu. Do not install a random ChatGPT .exe from a search ad or unknown site.',
+    installMacos: 'Mac install: download the .dmg from the official button, open it, drag ChatGPT into Applications, eject the .dmg, then open ChatGPT from Applications or Launchpad. If Gatekeeper asks, choose Open only for this official download; if blocked, use System Settings > Privacy & Security > Open Anyway. The current app needs macOS 14 or newer.',
+    windowsBoth: 'Windows Both is two homes, not one connection: run setup once in Ubuntu for terminal Codex and once in PowerShell for the ChatGPT app side. Do both before the interactive codex test at the end; testing only one side does not prove the other side.',
+    finishTitleFree: 'Finished: Codex + FreeLLMAPI', finishTitleOwn: 'Finished: Codex with your own account',
+    finishDoneDesktop: 'Done means: after setup you fully quit and reopened ChatGPT, tested inside the Codex view only (not a normal ChatGPT chat), it answered, and FreeLLMAPI Dashboard > Logs shows the request. Every day: start FreeLLMAPI first, then open ChatGPT and choose Codex.',
+    finishDoneTerminalDesktop: 'Done means: terminal Codex answered a tiny test and FreeLLMAPI Dashboard > Logs shows the request. Every day: start the FreeLLMAPI desktop app first, open Terminal in your project folder, then run codex.',
+    finishDoneTerminalDocker: 'Done means: terminal Codex answered a tiny test and FreeLLMAPI Dashboard > Logs shows the request. Every day: start Docker, start FreeLLMAPI from its folder/dashboard, open Terminal in your project folder, then run codex.',
+    finishDoneBoth: 'Done means: both forms answered a tiny test and FreeLLMAPI Dashboard > Logs shows the requests. Every day: start FreeLLMAPI first; for the app, fully quit and reopen ChatGPT if it was open during setup, and test in the Codex view only. On Windows, remember Ubuntu and PowerShell are separate homes.',
+    finishDoneOwn: 'Done means: Codex answered a tiny test in the form you chose while signed in to your own account. Every day: open that same form; terminal and app sign-ins are separate.',
+    finishUpdate: 'Update Codex/ChatGPT and FreeLLMAPI when they offer updates, then repeat one tiny test and check Logs again on the FreeLLMAPI route.',
+    finishStopDesktop: 'Stop: close ChatGPT fully, then quit FreeLLMAPI from its tray/menu-bar icon. Your keys and settings stay saved.',
+    finishStopTerminalDesktop: 'Stop: leave Codex with /quit or Ctrl+C, then quit the FreeLLMAPI desktop app from its tray/menu-bar icon.',
+    finishStopTerminalDocker: 'Stop: leave Codex with /quit or Ctrl+C, then stop FreeLLMAPI in its Docker folder with docker compose down. Do not delete its data folder or encryption key.',
+    finishStopOwn: 'Stop: close the app or leave terminal Codex with /quit or Ctrl+C. Your sign-in stays saved.',
+    finishContinue: 'Want the full Project Zero workflow later? Continue from here; keep the same Codex form and FreeLLMAPI route unless the guide tells you to switch.',
+  },
+  sk: {
+    labelLinux: 'Codex v termináli (Linux)', descDesktopLinux: 'Na Linuxe tento návod nemá ChatGPT desktop aplikáciu: táto voľba nainštaluje terminálový Codex.',
+    distroHelp: 'Nevieš? Otvor Nastavenia > O systéme, alebo v termináli spusti cat /etc/os-release a prečítaj NAME=. Ubuntu, Debian, Mint a Pop!_OS: vyber Ubuntu / Debian. Fedora a RHEL podobné systémy: Fedora. Arch a Manjaro: Arch. Čokoľvek iné: Iné / neviem.',
+    distroOther: 'Iné / neviem', nodeButton: 'Stiahnuť Node.js LTS (treba raz pre nastavovací príkaz)',
+    nodeDesktop: 'Node.js je potrebný pre jeden nastavovací príkaz nižšie, aj keď potom budeš Codex používať klikaním. Ak node --version alebo npx --version zlyhá, najprv použi tlačidlo Node.js v tomto kroku, nainštaluj LTS verziu, otvor nové okno príkazov a pokračuj.',
+    nodeLinux: 'Node.js LTS je potrebný pre terminálový Codex na ceste FreeLLMAPI, lebo krok pripojenia používa npx. Inštalačné príkazy nižšie ho najprv nainštalujú pre tvoj Linux; node, npm aj npx musia vypísať verzie, až potom pokračuj.',
+    nodeOther: 'Pri inom Linuxe nainštaluj aktuálny Node.js LTS správcom balíkov alebo z nodejs.org a potom skontroluj node --version, npm --version a npx --version. Nepokračuj, kým všetky tri nevypíšu verzie.',
+    tui: 'Prvé spustenie v termináli: Codex sa môže pýtať, či dôveruješ tomuto priečinku. Dôveru vyber len pre vlastný projektový priečinok, ktorého súbory poznáš; nedôveruj náhodnému stiahnutému priečinku. Na ceste s vlastným účtom sa prihlás, keď to Codex pýta. Na ceste FreeLLMAPI prihlásenie do ChatGPT nie je dôkaz smerovania: dokonči krok pripojenia, otestuj a skontroluj FreeLLMAPI Logs. Z textovej obrazovky Codexu odídeš cez /quit a Enter, ak sa zobrazuje, alebo Ctrl+C na prerušenie a znova Ctrl+C na ukončenie; potom si späť v normálnom termináli.',
+    armTray: 'Upozornenie Linux ARM a tray: desktop súbory FreeLLMAPI v tomto návode sú pre počítače x86_64/amd64. Najprv spusti uname -m: ak vypíše aarch64 alebo arm64, neinštaluj desktop súbor .deb/.rpm/AppImage; vyber namiesto toho cestu Docker. Niektoré Linux desktopy, najmä GNOME, nemusia ukazovať tray ikonu: FreeLLMAPI spusti z menu aplikácií a dashboard otvor z okna aplikácie, nehľadaj tray ikonu.',
+    installWindows: 'Inštalácia Windows: použi Microsoft Store, vyhľadaj ChatGPT, skontroluj, že vydavateľ je OpenAI, potom Získať/Inštalovať a ChatGPT otvor z menu Štart. Neinštaluj náhodný ChatGPT .exe z reklamy vo vyhľadávaní alebo neznámej stránky.',
+    installMacos: 'Inštalácia Mac: stiahni .dmg oficiálnym tlačidlom, otvor ho, presuň ChatGPT do Applications, vysuň .dmg a ChatGPT otvor z Applications alebo Launchpadu. Ak sa Gatekeeper pýta, Open vyber len pre toto oficiálne stiahnutie; ak je blokované, použi System Settings > Privacy & Security > Open Anyway. Aktuálna aplikácia potrebuje macOS 14 alebo novší.',
+    windowsBoth: 'Windows Oboje sú dva domovy, nie jedno pripojenie: nastavenie spusti raz v Ubuntu pre terminálový Codex a raz v PowerShelli pre stranu ChatGPT aplikácie. Urob obe pred interaktívnym testom codex na konci; test len jednej strany nedokazuje druhú stranu.',
+    finishTitleFree: 'Hotovo: Codex + FreeLLMAPI', finishTitleOwn: 'Hotovo: Codex s tvojím vlastným účtom',
+    finishDoneDesktop: 'Hotovo znamená: po nastavení si ChatGPT úplne ukončil a znova otvoril, testoval si len vnútri Codex pohľadu (nie normálny ChatGPT chat), odpovedal a FreeLLMAPI Dashboard > Logs ukáže požiadavku. Každý deň: najprv spusti FreeLLMAPI, potom otvor ChatGPT a vyber Codex.',
+    finishDoneTerminalDesktop: 'Hotovo znamená: terminálový Codex odpovedal na malý test a FreeLLMAPI Dashboard > Logs ukáže požiadavku. Každý deň: najprv spusti FreeLLMAPI desktop aplikáciu, otvor terminál v projektovom priečinku a potom spusti codex.',
+    finishDoneTerminalDocker: 'Hotovo znamená: terminálový Codex odpovedal na malý test a FreeLLMAPI Dashboard > Logs ukáže požiadavku. Každý deň: spusti Docker, spusti FreeLLMAPI z jeho priečinka/dashboardu, otvor terminál v projektovom priečinku a potom spusti codex.',
+    finishDoneBoth: 'Hotovo znamená: obe formy odpovedali na malý test a FreeLLMAPI Dashboard > Logs ukáže požiadavky. Každý deň: najprv spusti FreeLLMAPI; pri aplikácii ChatGPT úplne ukonči a znova otvor, ak bola počas nastavenia otvorená, a testuj len v Codex pohľade. Na Windowse pamätaj, že Ubuntu a PowerShell sú samostatné domovy.',
+    finishDoneOwn: 'Hotovo znamená: Codex odpovedal na malý test vo forme, ktorú si vybral, a si prihlásený do vlastného účtu. Každý deň: otvor tú istú formu; prihlásenia terminálu a aplikácie sú samostatné.',
+    finishUpdate: 'Aktualizuj Codex/ChatGPT aj FreeLLMAPI, keď ponúknu aktualizácie, potom zopakuj jeden malý test a na ceste FreeLLMAPI znova skontroluj Logs.',
+    finishStopDesktop: 'Stop: ChatGPT úplne zavri a potom FreeLLMAPI ukonči cez ikonu v lište/menu. Kľúče a nastavenia zostanú uložené.',
+    finishStopTerminalDesktop: 'Stop: z Codexu odíď cez /quit alebo Ctrl+C a potom FreeLLMAPI desktop aplikáciu ukonči cez ikonu v lište/menu.',
+    finishStopTerminalDocker: 'Stop: z Codexu odíď cez /quit alebo Ctrl+C a potom FreeLLMAPI zastav v jeho Docker priečinku cez docker compose down. Nemaž jeho dátový priečinok ani šifrovací kľúč.',
+    finishStopOwn: 'Stop: zavri aplikáciu alebo z terminálového Codexu odíď cez /quit alebo Ctrl+C. Prihlásenie zostane uložené.',
+    finishContinue: 'Chceš neskôr celý Project Zero workflow? Pokračuj odtiaľto; nechaj tú istú formu Codexu a cestu FreeLLMAPI, kým ti návod nepovie prepnúť.',
+  },
+  es: {
+    labelLinux: 'Codex en Terminal (Linux)', descDesktopLinux: 'En Linux esta guía no tiene app de escritorio de ChatGPT: esta opción instala Codex en terminal.',
+    distroHelp: '¿No lo sabes? Abre Ajustes > Acerca de, o ejecuta cat /etc/os-release en Terminal y lee NAME=. Ubuntu, Debian, Mint y Pop!_OS: elige Ubuntu / Debian. Fedora y sistemas tipo RHEL: Fedora. Arch y Manjaro: Arch. Cualquier otro: Otro / no lo sé.',
+    distroOther: 'Otro / no lo sé', nodeButton: 'Descargar Node.js LTS (necesario una vez para el comando de configuración)',
+    nodeDesktop: 'Node.js es necesario para el único comando de configuración siguiente, aunque después uses Codex haciendo clic. Si node --version o npx --version falla, usa primero el botón de Node.js de este paso, instala la versión LTS, abre una ventana de comandos nueva y continúa.',
+    nodeLinux: 'Node.js LTS es necesario para Codex en terminal en la ruta FreeLLMAPI porque el paso de conexión usa npx. Los comandos siguientes lo instalan primero para tu Linux; node, npm y npx deben mostrar versiones antes de continuar.',
+    nodeOther: 'En otro Linux, instala el Node.js LTS actual con tu gestor de paquetes o desde nodejs.org y comprueba node --version, npm --version y npx --version. No continúes hasta que los tres muestren versiones.',
+    tui: 'Primer inicio en terminal: Codex puede preguntar si confías en esta carpeta. Confía solo en tu propia carpeta de proyecto cuyos archivos conoces; no confíes en una carpeta descargada al azar. En la ruta de tu cuenta, inicia sesión cuando Codex lo pida. En la ruta FreeLLMAPI, un aviso de inicio de sesión de ChatGPT no prueba la ruta: termina el paso de conexión, prueba y mira FreeLLMAPI Logs. Para salir de la pantalla de texto de Codex, escribe /quit y pulsa Enter si aparece, o pulsa Ctrl+C para interrumpir y Ctrl+C otra vez para salir; volverás al terminal normal.',
+    armTray: 'Aviso Linux ARM y bandeja: los archivos de escritorio de FreeLLMAPI de esta guía son para computadoras x86_64/amd64. Ejecuta primero uname -m: si muestra aarch64 o arm64, no instales el archivo .deb/.rpm/AppImage; elige la ruta Docker. Algunos escritorios Linux, sobre todo GNOME, pueden no mostrar icono de bandeja: inicia FreeLLMAPI desde el menú de apps y abre su dashboard desde la ventana de la app.',
+    installWindows: 'Instalación en Windows: usa Microsoft Store, busca ChatGPT, comprueba que el editor es OpenAI, luego Obtener/Instalar y abre ChatGPT desde el menú Inicio. No instales un .exe de ChatGPT al azar de un anuncio o sitio desconocido.',
+    installMacos: 'Instalación en Mac: descarga el .dmg con el botón oficial, ábrelo, arrastra ChatGPT a Applications, expulsa el .dmg y abre ChatGPT desde Applications o Launchpad. Si Gatekeeper pregunta, elige Open solo para esta descarga oficial; si está bloqueado, usa System Settings > Privacy & Security > Open Anyway. La app actual necesita macOS 14 o posterior.',
+    windowsBoth: 'Ambas en Windows son dos hogares, no una conexión: ejecuta la configuración una vez en Ubuntu para Codex en terminal y una vez en PowerShell para el lado de la app de ChatGPT. Haz ambas antes de la prueba interactiva codex del final; probar un solo lado no prueba el otro.',
+    finishTitleFree: 'Terminado: Codex + FreeLLMAPI', finishTitleOwn: 'Terminado: Codex con tu propia cuenta',
+    finishDoneDesktop: 'Terminado significa: tras la configuración cerraste del todo y reabriste ChatGPT, probaste solo dentro de la vista Codex (no un chat normal de ChatGPT), respondió y FreeLLMAPI Dashboard > Logs muestra la solicitud. Cada día: inicia primero FreeLLMAPI, luego abre ChatGPT y elige Codex.',
+    finishDoneTerminalDesktop: 'Terminado significa: Codex en terminal respondió a una prueba pequeña y FreeLLMAPI Dashboard > Logs muestra la solicitud. Cada día: inicia primero la app de escritorio FreeLLMAPI, abre Terminal en tu carpeta de proyecto y luego ejecuta codex.',
+    finishDoneTerminalDocker: 'Terminado significa: Codex en terminal respondió a una prueba pequeña y FreeLLMAPI Dashboard > Logs muestra la solicitud. Cada día: inicia Docker, inicia FreeLLMAPI desde su carpeta/dashboard, abre Terminal en tu carpeta de proyecto y luego ejecuta codex.',
+    finishDoneBoth: 'Terminado significa: ambas formas respondieron a una prueba pequeña y FreeLLMAPI Dashboard > Logs muestra las solicitudes. Cada día: inicia primero FreeLLMAPI; para la app, cierra del todo y reabre ChatGPT si estaba abierta durante la configuración, y prueba solo en la vista Codex. En Windows, Ubuntu y PowerShell son hogares separados.',
+    finishDoneOwn: 'Terminado significa: Codex respondió a una prueba pequeña en la forma elegida con tu propia cuenta. Cada día: abre esa misma forma; los inicios de sesión de terminal y app son separados.',
+    finishUpdate: 'Actualiza Codex/ChatGPT y FreeLLMAPI cuando ofrezcan actualizaciones, luego repite una prueba pequeña y mira Logs otra vez en la ruta FreeLLMAPI.',
+    finishStopDesktop: 'Parar: cierra ChatGPT del todo y luego sal de FreeLLMAPI desde su icono de bandeja/barra de menú. Tus claves y ajustes quedan guardados.',
+    finishStopTerminalDesktop: 'Parar: sal de Codex con /quit o Ctrl+C y luego sal de la app de escritorio FreeLLMAPI desde su icono de bandeja/barra de menú.',
+    finishStopTerminalDocker: 'Parar: sal de Codex con /quit o Ctrl+C y luego detén FreeLLMAPI en su carpeta Docker con docker compose down. No borres su carpeta de datos ni su clave de cifrado.',
+    finishStopOwn: 'Parar: cierra la app o sal de Codex en terminal con /quit o Ctrl+C. Tu inicio de sesión queda guardado.',
+    finishContinue: '¿Quieres luego el flujo completo de Project Zero? Continúa desde aquí; conserva la misma forma de Codex y ruta FreeLLMAPI salvo que la guía te diga cambiar.',
+  },
+  de: {
+    labelLinux: 'Codex im Terminal (Linux)', descDesktopLinux: 'Unter Linux hat diese Anleitung keine ChatGPT-Desktop-App: Diese Wahl installiert Codex im Terminal.',
+    distroHelp: 'Nicht sicher? Öffne Einstellungen > Info oder führe im Terminal cat /etc/os-release aus und lies NAME=. Ubuntu, Debian, Mint und Pop!_OS: Ubuntu / Debian wählen. Fedora und RHEL-ähnliche Systeme: Fedora. Arch und Manjaro: Arch. Alles andere: Andere / nicht sicher.',
+    distroOther: 'Andere / nicht sicher', nodeButton: 'Node.js LTS herunterladen (einmal für den Setup-Befehl nötig)',
+    nodeDesktop: 'Node.js ist für den einen Setup-Befehl unten nötig, auch wenn du Codex danach per Klick nutzt. Schlägt node --version oder npx --version fehl, nutze zuerst die Node.js-Schaltfläche in diesem Schritt, installiere die LTS-Version, öffne ein neues Befehlsfenster und fahre fort.',
+    nodeLinux: 'Node.js LTS ist für Codex im Terminal auf dem FreeLLMAPI-Weg nötig, weil der Verbindungsschritt npx nutzt. Die Installationsbefehle unten installieren es zuerst für dein Linux; node, npm und npx müssen Versionen ausgeben, bevor du fortfährst.',
+    nodeOther: 'Bei anderem Linux installiere das aktuelle Node.js LTS mit deinem Paketmanager oder von nodejs.org und prüfe node --version, npm --version und npx --version. Fahre nicht fort, bis alle drei Versionen ausgeben.',
+    tui: 'Erster Terminal-Start: Codex kann fragen, ob du diesem Ordner vertraust. Vertraue nur deinem eigenen Projektordner, dessen Dateien du kennst; vertraue keinem zufällig heruntergeladenen Ordner. Auf dem eigenen Konto-Weg melde dich an, wenn Codex es verlangt. Auf dem FreeLLMAPI-Weg ist eine ChatGPT-Anmeldeaufforderung kein Routing-Beweis: Verbindungsschritt beenden, testen und FreeLLMAPI Logs prüfen. Zum Verlassen des Codex-Textbildschirms /quit eingeben und Enter drücken, falls angezeigt, oder Ctrl+C zum Unterbrechen und nochmals Ctrl+C zum Beenden; danach bist du wieder im normalen Terminal.',
+    armTray: 'Linux-ARM- und Tray-Warnung: Die FreeLLMAPI-Desktop-Dateien dieser Anleitung sind für x86_64/amd64-Computer. Führe zuerst uname -m aus: Zeigt es aarch64 oder arm64, installiere die .deb/.rpm/AppImage-Desktop-Datei nicht; wähle stattdessen den Docker-Weg. Manche Linux-Desktops, besonders GNOME, zeigen kein Tray-Symbol: FreeLLMAPI aus dem App-Menü starten und das Dashboard aus dem App-Fenster öffnen.',
+    installWindows: 'Windows-Installation: Microsoft Store nutzen, ChatGPT suchen, prüfen, dass der Herausgeber OpenAI ist, dann Holen/Installieren und ChatGPT aus dem Startmenü öffnen. Kein zufälliges ChatGPT-.exe aus einer Suchanzeige oder unbekannten Seite installieren.',
+    installMacos: 'Mac-Installation: .dmg über die offizielle Schaltfläche laden, öffnen, ChatGPT in Applications ziehen, .dmg auswerfen und ChatGPT aus Applications oder Launchpad öffnen. Fragt Gatekeeper, Open nur für diesen offiziellen Download wählen; bei Blockade System Settings > Privacy & Security > Open Anyway nutzen. Die aktuelle App braucht macOS 14 oder neuer.',
+    windowsBoth: 'Beides unter Windows sind zwei Homes, nicht eine Verbindung: Setup einmal in Ubuntu für Codex im Terminal und einmal in PowerShell für die ChatGPT-App-Seite ausführen. Beides vor dem interaktiven codex-Test am Ende machen; nur eine Seite zu testen beweist die andere nicht.',
+    finishTitleFree: 'Fertig: Codex + FreeLLMAPI', finishTitleOwn: 'Fertig: Codex mit deinem eigenen Konto',
+    finishDoneDesktop: 'Fertig heißt: Nach dem Setup hast du ChatGPT ganz beendet und neu geöffnet, nur in der Codex-Ansicht getestet (kein normaler ChatGPT-Chat), es antwortete und FreeLLMAPI Dashboard > Logs zeigt die Anfrage. Jeden Tag: zuerst FreeLLMAPI starten, dann ChatGPT öffnen und Codex wählen.',
+    finishDoneTerminalDesktop: 'Fertig heißt: Codex im Terminal antwortete auf einen kleinen Test und FreeLLMAPI Dashboard > Logs zeigt die Anfrage. Jeden Tag: zuerst die FreeLLMAPI-Desktop-App starten, Terminal im Projektordner öffnen, dann codex ausführen.',
+    finishDoneTerminalDocker: 'Fertig heißt: Codex im Terminal antwortete auf einen kleinen Test und FreeLLMAPI Dashboard > Logs zeigt die Anfrage. Jeden Tag: Docker starten, FreeLLMAPI aus seinem Ordner/Dashboard starten, Terminal im Projektordner öffnen, dann codex ausführen.',
+    finishDoneBoth: 'Fertig heißt: Beide Formen antworteten auf einen kleinen Test und FreeLLMAPI Dashboard > Logs zeigt die Anfragen. Jeden Tag: zuerst FreeLLMAPI starten; für die App ChatGPT ganz beenden und neu öffnen, falls es beim Setup offen war, und nur in der Codex-Ansicht testen. Unter Windows sind Ubuntu und PowerShell getrennte Homes.',
+    finishDoneOwn: 'Fertig heißt: Codex antwortete auf einen kleinen Test in der gewählten Form mit deinem eigenen Konto. Jeden Tag: dieselbe Form öffnen; Terminal- und App-Anmeldungen sind getrennt.',
+    finishUpdate: 'Codex/ChatGPT und FreeLLMAPI aktualisieren, wenn sie Updates anbieten, dann einen kleinen Test wiederholen und auf dem FreeLLMAPI-Weg Logs erneut prüfen.',
+    finishStopDesktop: 'Stopp: ChatGPT ganz schließen, dann FreeLLMAPI über sein Tray-/Menüleisten-Symbol beenden. Schlüssel und Einstellungen bleiben gespeichert.',
+    finishStopTerminalDesktop: 'Stopp: Codex mit /quit oder Ctrl+C verlassen, dann die FreeLLMAPI-Desktop-App über ihr Tray-/Menüleisten-Symbol beenden.',
+    finishStopTerminalDocker: 'Stopp: Codex mit /quit oder Ctrl+C verlassen, dann FreeLLMAPI in seinem Docker-Ordner mit docker compose down stoppen. Datenordner und Verschlüsselungsschlüssel nicht löschen.',
+    finishStopOwn: 'Stopp: App schließen oder Codex im Terminal mit /quit oder Ctrl+C verlassen. Deine Anmeldung bleibt gespeichert.',
+    finishContinue: 'Später den vollen Project-Zero-Workflow? Von hier fortfahren; dieselbe Codex-Form und FreeLLMAPI-Route behalten, außer die Anleitung sagt wechseln.',
+  },
+  fr: {
+    labelLinux: 'Codex dans le terminal (Linux)', descDesktopLinux: 'Sous Linux, ce guide n’a pas d’application bureau ChatGPT : ce choix installe Codex dans le terminal.',
+    distroHelp: 'Vous ne savez pas ? Ouvrez Paramètres > À propos, ou lancez cat /etc/os-release dans le terminal et lisez NAME=. Ubuntu, Debian, Mint et Pop!_OS : choisissez Ubuntu / Debian. Fedora et systèmes type RHEL : Fedora. Arch et Manjaro : Arch. Tout autre : Autre / je ne sais pas.',
+    distroOther: 'Autre / je ne sais pas', nodeButton: 'Télécharger Node.js LTS (nécessaire une fois pour la commande de configuration)',
+    nodeDesktop: 'Node.js est nécessaire pour l’unique commande de configuration ci-dessous, même si vous utiliserez ensuite Codex en cliquant. Si node --version ou npx --version échoue, utilisez d’abord le bouton Node.js de cette étape, installez la version LTS, ouvrez une nouvelle fenêtre de commandes et continuez.',
+    nodeLinux: 'Node.js LTS est nécessaire pour Codex dans le terminal sur le parcours FreeLLMAPI car l’étape de connexion utilise npx. Les commandes ci-dessous l’installent d’abord pour votre Linux ; node, npm et npx doivent afficher des versions avant de continuer.',
+    nodeOther: 'Pour un autre Linux, installez le Node.js LTS actuel avec votre gestionnaire de paquets ou depuis nodejs.org, puis vérifiez node --version, npm --version et npx --version. Ne continuez pas avant que les trois affichent des versions.',
+    tui: 'Premier démarrage dans le terminal : Codex peut demander si vous faites confiance à ce dossier. Faites confiance seulement à votre propre dossier de projet dont vous connaissez les fichiers ; pas à un dossier téléchargé au hasard. Sur le parcours compte personnel, connectez-vous quand Codex le demande. Sur le parcours FreeLLMAPI, une demande de connexion ChatGPT ne prouve pas le routage : terminez l’étape de connexion, testez et vérifiez FreeLLMAPI Logs. Pour quitter l’écran texte de Codex, tapez /quit et Entrée si affiché, ou Ctrl+C pour interrompre et Ctrl+C encore pour sortir ; vous revenez au terminal normal.',
+    armTray: 'Avertissement Linux ARM et zone de notification : les fichiers bureau FreeLLMAPI de ce guide sont pour ordinateurs x86_64/amd64. Lancez d’abord uname -m : s’il affiche aarch64 ou arm64, n’installez pas le fichier .deb/.rpm/AppImage ; choisissez le parcours Docker. Certains bureaux Linux, surtout GNOME, peuvent ne montrer aucune icône de zone de notification : lancez FreeLLMAPI depuis le menu d’applications et ouvrez son tableau depuis la fenêtre de l’app.',
+    installWindows: 'Installation Windows : utilisez Microsoft Store, cherchez ChatGPT, vérifiez que l’éditeur est OpenAI, puis Obtenir/Installer et ouvrez ChatGPT depuis le menu Démarrer. N’installez pas un .exe ChatGPT au hasard depuis une annonce ou un site inconnu.',
+    installMacos: 'Installation Mac : téléchargez le .dmg avec le bouton officiel, ouvrez-le, glissez ChatGPT dans Applications, éjectez le .dmg, puis ouvrez ChatGPT depuis Applications ou Launchpad. Si Gatekeeper demande, choisissez Open seulement pour ce téléchargement officiel ; si bloqué, utilisez System Settings > Privacy & Security > Open Anyway. L’app actuelle exige macOS 14 ou plus récent.',
+    windowsBoth: 'Les deux sous Windows sont deux dossiers personnels, pas une seule connexion : lancez la configuration une fois dans Ubuntu pour Codex terminal et une fois dans PowerShell pour le côté app ChatGPT. Faites les deux avant le test interactif codex à la fin ; tester un seul côté ne prouve pas l’autre.',
+    finishTitleFree: 'Terminé : Codex + FreeLLMAPI', finishTitleOwn: 'Terminé : Codex avec votre propre compte',
+    finishDoneDesktop: 'Terminé signifie : après configuration, vous avez quitté complètement et rouvert ChatGPT, testé seulement dans la vue Codex (pas un chat ChatGPT normal), il a répondu et FreeLLMAPI Dashboard > Logs montre la demande. Chaque jour : démarrez d’abord FreeLLMAPI, puis ouvrez ChatGPT et choisissez Codex.',
+    finishDoneTerminalDesktop: 'Terminé signifie : Codex terminal a répondu à un petit test et FreeLLMAPI Dashboard > Logs montre la demande. Chaque jour : démarrez d’abord l’app bureau FreeLLMAPI, ouvrez le terminal dans votre dossier de projet, puis lancez codex.',
+    finishDoneTerminalDocker: 'Terminé signifie : Codex terminal a répondu à un petit test et FreeLLMAPI Dashboard > Logs montre la demande. Chaque jour : démarrez Docker, démarrez FreeLLMAPI depuis son dossier/tableau, ouvrez le terminal dans votre dossier de projet, puis lancez codex.',
+    finishDoneBoth: 'Terminé signifie : les deux formes ont répondu à un petit test et FreeLLMAPI Dashboard > Logs montre les demandes. Chaque jour : démarrez d’abord FreeLLMAPI ; pour l’app, quittez complètement et rouvrez ChatGPT s’il était ouvert pendant la configuration, et testez seulement dans la vue Codex. Sous Windows, Ubuntu et PowerShell sont des dossiers séparés.',
+    finishDoneOwn: 'Terminé signifie : Codex a répondu à un petit test dans la forme choisie avec votre propre compte. Chaque jour : ouvrez cette même forme ; les connexions terminal et app sont séparées.',
+    finishUpdate: 'Mettez à jour Codex/ChatGPT et FreeLLMAPI quand ils proposent des mises à jour, puis répétez un petit test et vérifiez Logs sur le parcours FreeLLMAPI.',
+    finishStopDesktop: 'Arrêt : fermez complètement ChatGPT, puis quittez FreeLLMAPI depuis son icône de zone de notification/barre de menus. Vos clés et réglages restent enregistrés.',
+    finishStopTerminalDesktop: 'Arrêt : quittez Codex avec /quit ou Ctrl+C, puis quittez l’app bureau FreeLLMAPI depuis son icône de zone de notification/barre de menus.',
+    finishStopTerminalDocker: 'Arrêt : quittez Codex avec /quit ou Ctrl+C, puis arrêtez FreeLLMAPI dans son dossier Docker avec docker compose down. Ne supprimez pas son dossier de données ni sa clé de chiffrement.',
+    finishStopOwn: 'Arrêt : fermez l’app ou quittez Codex terminal avec /quit ou Ctrl+C. Votre connexion reste enregistrée.',
+    finishContinue: 'Vous voulez plus tard le workflow Project Zero complet ? Continuez d’ici ; gardez la même forme Codex et le même parcours FreeLLMAPI sauf si le guide dit de changer.',
+  },
+  pt: {
+    labelLinux: 'Codex no Terminal (Linux)', descDesktopLinux: 'No Linux este guia não tem app desktop ChatGPT: esta opção instala Codex no terminal.',
+    distroHelp: 'Não sabe? Abra Definições > Acerca de, ou execute cat /etc/os-release no Terminal e leia NAME=. Ubuntu, Debian, Mint e Pop!_OS: escolha Ubuntu / Debian. Fedora e sistemas tipo RHEL: Fedora. Arch e Manjaro: Arch. Qualquer outro: Outro / não sei.',
+    distroOther: 'Outro / não sei', nodeButton: 'Baixar Node.js LTS (necessário uma vez para o comando de configuração)',
+    nodeDesktop: 'O Node.js é necessário para o único comando de configuração abaixo, mesmo que depois use o Codex clicando. Se node --version ou npx --version falhar, use primeiro o botão Node.js desta etapa, instale a versão LTS, abra uma nova janela de comandos e continue.',
+    nodeLinux: 'O Node.js LTS é necessário para Codex no terminal na rota FreeLLMAPI porque a etapa de ligação usa npx. Os comandos abaixo instalam-no primeiro para o seu Linux; node, npm e npx têm de mostrar versões antes de continuar.',
+    nodeOther: 'Noutro Linux, instale o Node.js LTS atual com o gestor de pacotes ou de nodejs.org e verifique node --version, npm --version e npx --version. Não continue até os três mostrarem versões.',
+    tui: 'Primeiro arranque no terminal: o Codex pode perguntar se confia nesta pasta. Confie apenas na sua pasta de projeto cujos ficheiros conhece; não confie numa pasta baixada ao acaso. Na rota da sua conta, inicie sessão quando o Codex pedir. Na rota FreeLLMAPI, um pedido de início de sessão ChatGPT não prova o encaminhamento: termine a etapa de ligação, teste e verifique FreeLLMAPI Logs. Para sair do ecrã de texto do Codex, escreva /quit e Enter se aparecer, ou Ctrl+C para interromper e Ctrl+C outra vez para sair; volta ao terminal normal.',
+    armTray: 'Aviso Linux ARM e bandeja: os ficheiros desktop FreeLLMAPI deste guia são para computadores x86_64/amd64. Execute primeiro uname -m: se mostrar aarch64 ou arm64, não instale o ficheiro .deb/.rpm/AppImage; escolha a rota Docker. Alguns desktops Linux, sobretudo GNOME, podem não mostrar ícone de bandeja: inicie FreeLLMAPI pelo menu de apps e abra o painel pela janela da app.',
+    installWindows: 'Instalação Windows: use a Microsoft Store, procure ChatGPT, confirme que o editor é OpenAI, depois Obter/Instalar e abra ChatGPT pelo menu Iniciar. Não instale um .exe ChatGPT ao acaso de um anúncio ou site desconhecido.',
+    installMacos: 'Instalação Mac: baixe o .dmg pelo botão oficial, abra-o, arraste ChatGPT para Applications, ejete o .dmg e abra ChatGPT por Applications ou Launchpad. Se o Gatekeeper perguntar, escolha Open apenas para este download oficial; se bloqueado, use System Settings > Privacy & Security > Open Anyway. A app atual precisa de macOS 14 ou posterior.',
+    windowsBoth: 'Ambas no Windows são duas pastas pessoais, não uma ligação: execute a configuração uma vez no Ubuntu para Codex terminal e uma vez no PowerShell para o lado da app ChatGPT. Faça ambas antes do teste interativo codex no fim; testar um lado não prova o outro.',
+    finishTitleFree: 'Terminado: Codex + FreeLLMAPI', finishTitleOwn: 'Terminado: Codex com a sua própria conta',
+    finishDoneDesktop: 'Terminado significa: após a configuração fechou totalmente e reabriu ChatGPT, testou apenas dentro da vista Codex (não um chat normal ChatGPT), respondeu e FreeLLMAPI Dashboard > Logs mostra o pedido. Todos os dias: inicie primeiro FreeLLMAPI, depois abra ChatGPT e escolha Codex.',
+    finishDoneTerminalDesktop: 'Terminado significa: Codex terminal respondeu a um pequeno teste e FreeLLMAPI Dashboard > Logs mostra o pedido. Todos os dias: inicie primeiro a app desktop FreeLLMAPI, abra o Terminal na pasta do projeto e depois execute codex.',
+    finishDoneTerminalDocker: 'Terminado significa: Codex terminal respondeu a um pequeno teste e FreeLLMAPI Dashboard > Logs mostra o pedido. Todos os dias: inicie Docker, inicie FreeLLMAPI pela pasta/painel, abra o Terminal na pasta do projeto e depois execute codex.',
+    finishDoneBoth: 'Terminado significa: ambas as formas responderam a um pequeno teste e FreeLLMAPI Dashboard > Logs mostra os pedidos. Todos os dias: inicie primeiro FreeLLMAPI; para a app, feche totalmente e reabra ChatGPT se estava aberto durante a configuração, e teste apenas na vista Codex. No Windows, Ubuntu e PowerShell são pastas separadas.',
+    finishDoneOwn: 'Terminado significa: Codex respondeu a um pequeno teste na forma escolhida com a sua própria conta. Todos os dias: abra essa mesma forma; inícios de sessão terminal e app são separados.',
+    finishUpdate: 'Atualize Codex/ChatGPT e FreeLLMAPI quando oferecerem atualizações, depois repita um pequeno teste e verifique Logs na rota FreeLLMAPI.',
+    finishStopDesktop: 'Parar: feche totalmente ChatGPT e depois saia do FreeLLMAPI pelo ícone de bandeja/barra de menus. Chaves e definições ficam guardadas.',
+    finishStopTerminalDesktop: 'Parar: saia do Codex com /quit ou Ctrl+C e depois saia da app desktop FreeLLMAPI pelo ícone de bandeja/barra de menus.',
+    finishStopTerminalDocker: 'Parar: saia do Codex com /quit ou Ctrl+C e depois pare FreeLLMAPI na pasta Docker com docker compose down. Não apague a pasta de dados nem a chave de encriptação.',
+    finishStopOwn: 'Parar: feche a app ou saia do Codex terminal com /quit ou Ctrl+C. O início de sessão fica guardado.',
+    finishContinue: 'Quer depois o fluxo completo Project Zero? Continue daqui; mantenha a mesma forma Codex e rota FreeLLMAPI salvo se o guia disser para mudar.',
+  },
+  ja: {
+    labelLinux: 'ターミナルの Codex（Linux）', descDesktopLinux: 'Linux ではこのガイドに ChatGPT デスクトップアプリはありません。この選択ではターミナルの Codex をインストールします。',
+    distroHelp: '分からない場合は、設定 > 概要を開くか、ターミナルで cat /etc/os-release を実行して NAME= を読んでください。Ubuntu、Debian、Mint、Pop!_OS は Ubuntu / Debian、Fedora と RHEL 系は Fedora、Arch と Manjaro は Arch、それ以外は その他 / 分からない を選んでください。',
+    distroOther: 'その他 / 分からない', nodeButton: 'Node.js LTS をダウンロード（設定コマンドに一度必要）',
+    nodeDesktop: '下の1つの設定コマンドには Node.js が必要です。その後クリックで Codex を使う場合でも同じです。node --version または npx --version が失敗したら、まずこのステップの Node.js ボタンを使い、LTS 版をインストールし、新しいコマンドウィンドウを開いて続けてください。',
+    nodeLinux: 'FreeLLMAPI 経路のターミナル Codex には Node.js LTS が必要です。接続ステップで npx を使うためです。下のコマンドが先にあなたの Linux 用にインストールします。続ける前に node、npm、npx がすべてバージョンを表示しなければなりません。',
+    nodeOther: 'その他の Linux では、パッケージマネージャーまたは nodejs.org から現在の Node.js LTS をインストールし、node --version、npm --version、npx --version を確認してください。3つすべてがバージョンを表示するまで続けないでください。',
+    tui: 'ターミナル初回起動時、Codex がこのフォルダーを信頼するか聞く場合があります。ファイルを知っている自分のプロジェクトフォルダーだけを信頼し、ランダムにダウンロードしたフォルダーは信頼しないでください。自分のアカウント経路では、Codex が求めたらサインインしてください。FreeLLMAPI 経路では ChatGPT サインイン表示はルーティングの証明ではありません。接続ステップを終え、テストし、FreeLLMAPI Logs を確認してください。Codex のテキスト画面を出るには、表示されれば /quit と Enter、または Ctrl+C で中断し、もう一度 Ctrl+C で終了します。通常のターミナルに戻ります。',
+    armTray: 'Linux ARM とトレイの警告：このガイドの FreeLLMAPI デスクトップファイルは x86_64/amd64 コンピューター用です。まず uname -m を実行してください。aarch64 または arm64 と出たら .deb/.rpm/AppImage デスクトップファイルはインストールせず、Docker 経路を選んでください。GNOME など一部の Linux デスクトップではトレイアイコンが出ない場合があります。アプリメニューから FreeLLMAPI を起動し、アプリウィンドウからダッシュボードを開いてください。',
+    installWindows: 'Windows インストール：Microsoft Store を使い、ChatGPT を検索し、発行元が OpenAI であることを確認して、入手/インストールし、スタートメニューから ChatGPT を開いてください。検索広告や不明なサイトのランダムな ChatGPT .exe はインストールしないでください。',
+    installMacos: 'Mac インストール：公式ボタンから .dmg をダウンロードし、開いて ChatGPT を Applications にドラッグし、.dmg を取り出し、Applications または Launchpad から ChatGPT を開いてください。Gatekeeper が聞いたら、この公式ダウンロードの場合だけ Open を選び、ブロックされたら System Settings > Privacy & Security > Open Anyway を使ってください。現在のアプリには macOS 14 以降が必要です。',
+    windowsBoth: 'Windows の両方は1つの接続ではなく2つのホームです。ターミナル Codex 用に Ubuntu で1回、ChatGPT アプリ側用に PowerShell で1回設定を実行してください。最後の対話型 codex テストの前に両方行ってください。片側だけのテストでは反対側は証明できません。',
+    finishTitleFree: '完了：Codex + FreeLLMAPI', finishTitleOwn: '完了：自分のアカウントの Codex',
+    finishDoneDesktop: '完了とは、設定後に ChatGPT を完全に終了して開き直し、通常の ChatGPT チャットではなく Codex ビュー内だけでテストし、応答があり、FreeLLMAPI Dashboard > Logs にリクエストが出ることです。毎日、まず FreeLLMAPI を起動し、次に ChatGPT を開いて Codex を選んでください。',
+    finishDoneTerminalDesktop: '完了とは、ターミナル Codex が小さいテストに応答し、FreeLLMAPI Dashboard > Logs にリクエストが出ることです。毎日、まず FreeLLMAPI デスクトップアプリを起動し、プロジェクトフォルダーでターミナルを開き、codex を実行してください。',
+    finishDoneTerminalDocker: '完了とは、ターミナル Codex が小さいテストに応答し、FreeLLMAPI Dashboard > Logs にリクエストが出ることです。毎日、Docker を起動し、フォルダー/ダッシュボードから FreeLLMAPI を起動し、プロジェクトフォルダーでターミナルを開き、codex を実行してください。',
+    finishDoneBoth: '完了とは、両方の形式が小さいテストに応答し、FreeLLMAPI Dashboard > Logs にリクエストが出ることです。毎日、まず FreeLLMAPI を起動してください。アプリは設定中に開いていたら完全に終了して開き直し、Codex ビュー内だけでテストしてください。Windows では Ubuntu と PowerShell は別々のホームです。',
+    finishDoneOwn: '完了とは、選んだ形式で自分のアカウントにより Codex が小さいテストに応答することです。毎日同じ形式を開いてください。ターミナルとアプリのサインインは別々です。',
+    finishUpdate: 'Codex/ChatGPT と FreeLLMAPI が更新を提示したら更新し、小さいテストを繰り返し、FreeLLMAPI 経路では Logs を再確認してください。',
+    finishStopDesktop: '停止：ChatGPT を完全に閉じ、トレイ/メニューバーアイコンから FreeLLMAPI を終了してください。キーと設定は保存されます。',
+    finishStopTerminalDesktop: '停止：/quit または Ctrl+C で Codex を出て、トレイ/メニューバーアイコンから FreeLLMAPI デスクトップアプリを終了してください。',
+    finishStopTerminalDocker: '停止：/quit または Ctrl+C で Codex を出て、Docker フォルダーで docker compose down により FreeLLMAPI を停止してください。データフォルダーや暗号化キーは削除しないでください。',
+    finishStopOwn: '停止：アプリを閉じるか、/quit または Ctrl+C でターミナル Codex を出てください。サインインは保存されます。',
+    finishContinue: '後で Project Zero の完全ワークフローが必要ですか。ここから続けてください。ガイドが変更を指示しない限り、同じ Codex 形式と FreeLLMAPI 経路を保ってください。',
+  },
+};
+
+type Ctx = { surface: CodexSurface; os: CodexOs; needsTerminal?: boolean; distro?: CodexDistro; free?: boolean; freeRoute?: 'desktop' | 'docker' };
 
 /**
  * The form the steps must actually show: Linux has no desktop app in
@@ -604,11 +834,11 @@ export function codexGateText(locale: Locale, ctx: Ctx): string {
  */
 export function codexSurfaceLabels(locale: Locale, os: CodexOs): Record<CodexSurface, string> {
   const t = CODEX_SURFACE[locale];
-  return os === 'linux' ? { ...t.labels, both: t.labels.terminal } : t.labels;
+  return os === 'linux' ? { desktop: CODEX_BEGINNER[locale].labelLinux, terminal: t.labels.terminal, both: CODEX_BEGINNER[locale].labelLinux } : t.labels;
 }
 export function codexSurfaceDescs(locale: Locale, os: CodexOs): Record<CodexSurface, string> {
   const t = CODEX_SURFACE[locale];
-  return os === 'linux' ? { ...t.descs, both: t.descBothLinux } : t.descs;
+  return os === 'linux' ? { ...t.descs, desktop: CODEX_BEGINNER[locale].descDesktopLinux, both: t.descBothLinux } : t.descs;
 }
 
 function fill(text: string, vars: Record<string, string>): string {
@@ -669,6 +899,36 @@ function comment(text: string): string {
   return lines.join('\n');
 }
 
+
+export function codexNodeLinuxLines(locale: Locale, distro: CodexDistro): string[] {
+  const t = CODEX_BEGINNER[locale];
+  const head = [comment(t.nodeLinux)];
+  if (distro === 'debian') return [...head, 'sudo apt update && sudo apt install -y curl ca-certificates', 'curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -', 'sudo apt install -y nodejs', 'node --version && npm --version && npx --version'];
+  if (distro === 'fedora') return [...head, 'sudo dnf install -y curl ca-certificates', 'curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash -', 'sudo dnf install -y nodejs', 'node --version && npm --version && npx --version'];
+  if (distro === 'arch') return [...head, 'sudo pacman -Syu --needed nodejs npm', 'node --version && npm --version && npx --version'];
+  return [comment(t.nodeOther), 'cat /etc/os-release', 'node --version && npm --version && npx --version'];
+}
+export function codexLinuxWarning(locale: Locale): string { return CODEX_BEGINNER[locale].armTray; }
+export function codexNodeButtonLabel(locale: Locale): string { return CODEX_BEGINNER[locale].nodeButton; }
+export function codexDistroHelp(locale: Locale): string { return CODEX_BEGINNER[locale].distroHelp; }
+export function codexDistroOtherLabel(locale: Locale): string { return CODEX_BEGINNER[locale].distroOther; }
+export function codexFinish(locale: Locale, ctx: Ctx): { title: string; done: string; tomorrow: string; update: string; stop: string; continueTitle: string; continueBody: string } {
+  const continueTitle: Record<Locale, string> = { en: 'Optional: continue to the full setup', sk: 'Voliteľné: pokračovať na celé nastavenie', es: 'Opcional: seguir con la configuración completa', de: 'Optional: mit der vollständigen Einrichtung weiter', fr: 'Optionnel : continuer vers la configuration complète', pt: 'Opcional: continuar para a configuração completa', ja: '任意：完全なセットアップへ続ける' };
+  const t = CODEX_BEGINNER[locale];
+  const eff = codexEffectiveSurface(ctx);
+  if (!ctx.free) return { title: t.finishTitleOwn, done: t.finishDoneOwn, tomorrow: '', update: t.finishUpdate, stop: t.finishStopOwn, continueTitle: continueTitle[locale], continueBody: t.finishContinue };
+  const docker = ctx.freeRoute === 'docker';
+  return {
+    title: t.finishTitleFree,
+    done: eff === 'desktop' ? t.finishDoneDesktop : eff === 'both' ? t.finishDoneBoth : docker ? t.finishDoneTerminalDocker : t.finishDoneTerminalDesktop,
+    tomorrow: '',
+    update: t.finishUpdate,
+    stop: eff === 'desktop' ? t.finishStopDesktop : docker ? t.finishStopTerminalDocker : t.finishStopTerminalDesktop,
+    continueTitle: continueTitle[locale],
+    continueBody: t.finishContinue,
+  };
+}
+
 /** Step 1 body (install your AI) for the chosen Codex form. */
 export function codexInstallBody(locale: Locale, ctx: Ctx): string {
   const t = CODEX_SURFACE[locale];
@@ -676,11 +936,14 @@ export function codexInstallBody(locale: Locale, ctx: Ctx): string {
   const parts: string[] = [];
   // Terminal-only paths (incl. Linux desktop/both fallback) must not
   // claim a ChatGPT app to install: insideApp is desktop/both only.
-  if (eff !== 'terminal') parts.push(t.insideApp);
-  if (ctx.os === 'linux' && ctx.surface === 'desktop') parts.push(t.installLinuxDesktop);
-  parts.push(t.install[eff]);
-  if (eff === 'both') parts.push(t.shared);
-  if (ctx.os === 'windows' && eff === 'both') parts.push(t.wslSplit);
+  if (ctx.free === false) { if (ctx.os === 'linux' && ctx.surface === 'desktop') parts.push(t.installLinuxDesktop); parts.push(t.ownInstall[eff]); }
+  else { if (eff !== 'terminal') parts.push(t.insideApp); if (ctx.os === 'linux' && ctx.surface === 'desktop') parts.push(t.installLinuxDesktop); parts.push(t.install[eff]); }
+  if (eff !== 'terminal' && ctx.os === 'windows') parts.push(CODEX_BEGINNER[locale].installWindows);
+  if (eff !== 'terminal' && ctx.os === 'macos') parts.push(CODEX_BEGINNER[locale].installMacos);
+  if (ctx.os === 'linux' && eff === 'terminal' && ctx.free) parts.push(CODEX_BEGINNER[locale].nodeLinux, CODEX_BEGINNER[locale].armTray);
+  if (ctx.free !== false && eff === 'both' && ctx.os !== 'windows') parts.push(t.shared);
+  if (ctx.free !== false && eff === 'both' && ctx.os === 'windows') parts.push(CODEX_BEGINNER[locale].windowsBoth);
+  if (ctx.free !== false && ctx.os === 'windows' && eff === 'both') parts.push(t.wslSplit);
   // Linux Both body stays purely terminal (the gate note is already
   // shown with the surface choice); Linux desktop keeps its gate.
   const gate = codexGateText(locale, ctx);
@@ -696,23 +959,30 @@ export function codexInstallBody(locale: Locale, ctx: Ctx): string {
 export function codexInstallCode(locale: Locale, ctx: Ctx): string {
   const t = CODEX_SURFACE[locale];
   const eff = codexEffectiveSurface(ctx);
+  const nodeLinux = ctx.os === 'linux' && ctx.free ? [...codexNodeLinuxLines(locale, ctx.distro || 'other'), 'uname -m'] : [];
   const terminalInstall = [
+    ...nodeLinux,
     comment(fill(t.code.installTerminal, { where: whereFor(locale, ctx.os, 'terminal') })),
     'curl -fsSL https://chatgpt.com/codex/install.sh | sh',
     'codex --version',
   ].join('\n');
-  if (eff === 'desktop') return comment(t.code.installDesktop);
+  const desktopInstall = [comment(t.code.installDesktop), ...(ctx.os === 'windows' ? [comment(CODEX_BEGINNER[locale].installWindows)] : ctx.os === 'macos' ? [comment(CODEX_BEGINNER[locale].installMacos)] : [])].join('\n');
+  if (eff === 'desktop') return desktopInstall;
   if (eff === 'terminal') return terminalInstall;
-  return `${comment(t.code.installDesktop)}\n${terminalInstall}`;
+  return `${desktopInstall}\n${terminalInstall}`;
 }
 
 /** Step 6 body (connect to FreeLLMAPI) for the chosen Codex form. */
 export function codexConnectBody(locale: Locale, ctx: Ctx & { url: string }): string {
   const t = CODEX_SURFACE[locale];
   const eff = codexEffectiveSurface(ctx);
-  const parts = [t.connect[eff], t.setupWrites, t.test[eff], t.logsProof];
+  const parts = [ctx.os === 'windows' && eff === 'both' ? CODEX_BEGINNER[locale].windowsBoth : t.connect[eff]];
+  if (eff === 'desktop') parts.push(CODEX_BEGINNER[locale].nodeDesktop);
+  if (ctx.os === 'linux' && eff === 'terminal') parts.push(CODEX_BEGINNER[locale].nodeLinux, CODEX_BEGINNER[locale].armTray);
+  parts.push(t.setupWrites, t.test[eff], t.logsProof);
+  if (eff !== 'desktop') parts.push(CODEX_BEGINNER[locale].tui);
   if (eff !== 'terminal') parts.push(t.onlyCodexView, t.signInToOpen, t.reopen);
-  if (eff === 'both') parts.push(t.shared);
+  if (ctx.free !== false && eff === 'both' && ctx.os !== 'windows') parts.push(t.shared);
   if (ctx.os === 'windows' && eff === 'both') parts.push(t.wslSplit);
   if (eff !== 'desktop') parts.push(t.launchTempBody);
   parts.push(fill(t.fallback401, { envPath: CODEX_ENV_PATH, envLine: CODEX_ENV_LINE }), t.undo, t.imageLimit);
@@ -774,16 +1044,12 @@ export function codexConnectCode(locale: Locale, ctx: Ctx & { url: string }): st
     `${setup} --dry-run`,
     setup,
     'npx freellmapi doctor',
-    comment(t.code.testFirst),
-    'codex',
-    comment(t.code.expectedTerminal),
-    comment(fill(t.launchTemp, { url: ctx.url })),
   ];
   if (eff === 'both') {
     lines.push(comment(t.test.both), comment(t.reopen));
-    if (ctx.os === 'windows') lines.push(comment(t.code.winBoth), `# ${setup}`, comment(fill(t.code.nodeNeeded, { whereWindow: whereWindowFor(locale, 'windows', 'desktop') })));
+    if (ctx.os === 'windows') lines.push(comment(CODEX_BEGINNER[locale].windowsBoth), comment(t.code.winBoth), `# ${setup}`, comment(fill(t.code.nodeNeeded, { whereWindow: whereWindowFor(locale, 'windows', 'desktop') })));
   }
-  lines.push(...codexConnectUndoLines(locale, ctx, eff));
+  lines.push(comment(fill(t.launchTemp, { url: ctx.url })), ...codexConnectUndoLines(locale, ctx, eff), comment(CODEX_BEGINNER[locale].tui), comment(t.code.testFirst), comment(t.code.expectedTerminal), 'codex');
   return lines.join('\n');
 }
 
@@ -792,7 +1058,7 @@ export function codexOwnBody(locale: Locale, ctx: Ctx): string {
   const t = CODEX_SURFACE[locale];
   const eff = codexEffectiveSurface(ctx);
   const parts = [t.own[eff]];
-  if (eff !== 'terminal') parts.push(t.insideApp);
+  if (eff !== 'desktop') parts.push(CODEX_BEGINNER[locale].tui);
   const gate = codexGateText(locale, ctx);
   if (gate) parts.push(gate);
   return parts.join(' ');
@@ -806,6 +1072,7 @@ export function codexOwnCode(locale: Locale, ctx: Ctx): string {
     comment(fill(t.code.ownTerminal, { where: whereFor(locale, ctx.os, 'terminal') })),
     'codex login',
     'codex login status',
+    comment(CODEX_BEGINNER[locale].tui),
     'codex',
   ].join('\n');
   if (eff === 'desktop') return comment(t.code.ownDesktop);
@@ -841,6 +1108,6 @@ export function codexInstallCheck(locale: Locale, ctx: Ctx): [string, string] {
 export function codexConnectCheck(locale: Locale): [string, string] {
   return CODEX_SURFACE[locale].checkConnect;
 }
-export function codexOwnCheck(locale: Locale): [string, string] {
-  return CODEX_SURFACE[locale].checkOwn;
+export function codexOwnCheck(locale: Locale, ctx?: Ctx): [string, string] {
+  return ctx && codexEffectiveSurface(ctx) === 'desktop' ? CODEX_SURFACE[locale].checkOwnDesktop : CODEX_SURFACE[locale].checkOwn;
 }

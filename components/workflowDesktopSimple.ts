@@ -15,7 +15,7 @@ import type { Locale } from '@/lib/content';
 export const SIMPLE: Record<Locale, {
   hint: string; advanced: string; advancedText: string;
   body: Record<'windows' | 'macos' | 'linux', string>;
-  prepBody: string; prepCheck: string; prepFix: string;
+  prepBody: string; prepCheck: string; prepFix: string; prepBodyOwn: string; prepCheckOwn: string; prepFixOwn: string;
   freeCheck: string; freeFix: string; connectFix: string;
   finishTomorrow: Record<'desktop' | 'docker', string>;
   finishStopDesktop: string;
@@ -32,6 +32,9 @@ export const SIMPLE: Record<Locale, {
     prepBody: 'Optional check: if you only install and click in the FreeLLMAPI desktop app, you do not need Node.js. Node.js is needed only if you will use the prepared command / Codex setup in this guide. In that case, if the check below fails, install Node.js LTS from nodejs.org, open a new terminal window and run the check again. WSL is not needed either.',
     prepCheck: 'Optional (prepared command / Codex setup only): node, npm and npx each print a version number. Skip this check for the desktop click path.',
     prepFix: '“command not found” matters only for the prepared command / Codex setup: install Node.js LTS from nodejs.org, close the terminal, open a new one and run the check again. For the desktop click path, skip it.',
+    prepBodyOwn: 'This choice uses the terminal form on this system. Open a terminal and run the check below first: it confirms the basic tools the installer needs. If a check fails, install the missing tool with your system package manager, open a new terminal and run it again.',
+    prepCheckOwn: 'node, npm and curl each print a version number.',
+    prepFixOwn: 'Install the missing tool with your system package manager, close the terminal, open a new one and run the check again.',
     freeCheck: 'The FreeLLMAPI dashboard opens in your browser after you click Open Dashboard on the app icon, with no username or password.',
     freeFix: 'No icon? Start FreeLLMAPI again from the Start menu / Launchpad / app menu. On Windows, click the ^ arrow near the clock to show hidden icons. Wrong file for your chip or system? Download the exact file named in this step.',
     connectFix: 'Click through it once more: make sure the FreeLLMAPI app is running and its icon opens the dashboard (Open Dashboard), copy your real unified key from Dashboard > Keys and paste it into the API key box exactly as copied, check each copied value sits in its matching box, then click Submit, close OpenCode fully, reopen it and pick freellmapi/auto.',
@@ -53,6 +56,9 @@ export const SIMPLE: Record<Locale, {
     prepBody: 'Nepovinná kontrola: ak len nainštaluješ a klikáš v desktop aplikácii FreeLLMAPI, Node.js nepotrebuješ. Node.js treba len vtedy, keď použiješ pripravený príkaz / nastavenie Codexu v tomto návode. Vtedy, ak kontrola nižšie zlyhá, nainštaluj Node.js LTS z nodejs.org, otvor nové okno terminálu a kontrolu spusti znova. WSL netreba.',
     prepCheck: 'Nepovinné (len pre pripravený príkaz / nastavenie Codexu): node, npm aj npx vypíšu číslo verzie. Pri desktop klikacej ceste túto kontrolu preskoč.',
     prepFix: '„command not found“ rieš len pri pripravenom príkaze / nastavení Codexu: nainštaluj Node.js LTS z nodejs.org, zavri terminál, otvor nový a kontrolu spusti znova. Pri desktop klikacej ceste to preskoč.',
+    prepBodyOwn: 'Táto voľba používa na tomto systéme terminálovú formu. Otvor terminál a najprv spusti kontrolu nižšie: potvrdí základné nástroje, ktoré inštalátor potrebuje. Ak kontrola zlyhá, chýbajúci nástroj nainštaluj správcom balíkov svojho systému, otvor nový terminál a spusti ju znova.',
+    prepCheckOwn: 'node, npm aj curl vypíšu číslo verzie.',
+    prepFixOwn: 'Chýbajúci nástroj nainštaluj správcom balíkov svojho systému, terminál zavri, otvor nový a kontrolu spusti znova.',
     freeCheck: 'Dashboard FreeLLMAPI sa otvorí v prehliadači po kliknutí na Open Dashboard na ikone aplikácie, bez mena a hesla.',
     freeFix: 'Žiadna ikona? Spusti FreeLLMAPI znova z ponuky Štart / Launchpadu / menu aplikácií. Na Windowse klikni na šípku ^ pri hodinách, aby sa ukázali skryté ikony. Zlý súbor pre čip alebo systém? Stiahni presný súbor pomenovaný v tomto kroku.',
     connectFix: 'Preklikaj to ešte raz: skontroluj, že aplikácia FreeLLMAPI beží a jej ikona otvára dashboard (Open Dashboard), skopíruj skutočný jednotný kľúč z Dashboard > Keys a vlož ho do políčka API key presne tak, ako si ho skopíroval, skontroluj, že každá skopírovaná hodnota je v správnom políčku, potom klikni Submit, OpenCode úplne zavri, znova ho otvor a vyber freellmapi/auto.',
@@ -74,6 +80,9 @@ export const SIMPLE: Record<Locale, {
     prepBody: 'Comprobación opcional: si solo instalas y haces clic en la aplicación de escritorio de FreeLLMAPI, no necesitas Node.js. Node.js solo hace falta si vas a usar el comando preparado / la configuración de Codex de esta guía. En ese caso, si la comprobación siguiente falla, instala Node.js LTS desde nodejs.org, abre un terminal nuevo y repítela. Tampoco necesitas WSL.',
     prepCheck: 'Opcional (solo para el comando preparado / la configuración de Codex): node, npm y npx muestran cada uno un número de versión. Omite esta comprobación en la ruta de clics en la aplicación de escritorio.',
     prepFix: '“command not found” solo importa para el comando preparado / la configuración de Codex: instala Node.js LTS desde nodejs.org, cierra el terminal, abre uno nuevo y repite la comprobación. En la ruta de clics en la aplicación de escritorio, omítelo.',
+    prepBodyOwn: 'Esta elección usa la forma de terminal en este sistema. Abre un terminal y ejecuta primero la comprobación siguiente: confirma las herramientas básicas que necesita el instalador. Si falla, instala la herramienta que falta con el gestor de paquetes de tu sistema, abre un terminal nuevo y repítela.',
+    prepCheckOwn: 'node, npm y curl imprimen un número de versión.',
+    prepFixOwn: 'Instala la herramienta que falta con el gestor de paquetes de tu sistema, cierra el terminal, abre uno nuevo y repite la comprobación.',
     freeCheck: 'El dashboard de FreeLLMAPI se abre en tu navegador al hacer clic en Open Dashboard en el icono de la aplicación, sin usuario ni contraseña.',
     freeFix: '¿Sin icono? Inicia FreeLLMAPI otra vez desde Inicio / Launchpad / menú de aplicaciones. En Windows, haz clic en la flecha ^ junto al reloj para mostrar iconos ocultos. ¿Archivo equivocado para tu chip o sistema? Descarga el archivo exacto nombrado en este paso.',
     connectFix: 'Repásalo haciendo clic: comprueba que la aplicación FreeLLMAPI está funcionando y su icono abre el dashboard (Open Dashboard), copia tu clave unificada real de Dashboard > Keys y pégala en la casilla API key exactamente como la copiaste, comprueba que cada valor copiado está en su casilla, luego haz clic en Submit, cierra OpenCode por completo, ábrelo de nuevo y elige freellmapi/auto.',
@@ -95,6 +104,9 @@ export const SIMPLE: Record<Locale, {
     prepBody: 'Optionale Prüfung: Wenn du nur die FreeLLMAPI-Desktop-App installierst und darin klickst, brauchst du kein Node.js. Node.js ist nur nötig, wenn du den vorbereiteten Befehl / die Codex-Einrichtung in dieser Anleitung verwendest. Falls dann die Prüfung unten fehlschlägt, installiere Node.js LTS von nodejs.org, öffne ein neues Terminalfenster und führe die Prüfung erneut aus. WSL ist auch nicht nötig.',
     prepCheck: 'Optional (nur für vorbereiteten Befehl / Codex-Einrichtung): node, npm und npx zeigen jeweils eine Versionsnummer. Überspringe diese Prüfung beim Desktop-Klickweg.',
     prepFix: '„command not found“ ist nur für den vorbereiteten Befehl / die Codex-Einrichtung wichtig: Node.js LTS von nodejs.org installieren, Terminal schließen, neues öffnen und Prüfung erneut ausführen. Beim Desktop-Klickweg überspringen.',
+    prepBodyOwn: 'Diese Wahl nutzt auf diesem System die Terminal-Form. Öffne ein Terminal und führe zuerst die Prüfung unten aus: Sie bestätigt die Grundwerkzeuge, die der Installer braucht. Schlägt sie fehl, installiere das fehlende Werkzeug mit dem Paketmanager deines Systems, öffne ein neues Terminal und wiederhole sie.',
+    prepCheckOwn: 'node, npm und curl geben jeweils eine Versionsnummer aus.',
+    prepFixOwn: 'Installiere das fehlende Werkzeug mit dem Paketmanager deines Systems, schließe das Terminal, öffne ein neues und wiederhole die Prüfung.',
     freeCheck: 'Das FreeLLMAPI-Dashboard öffnet sich im Browser, nachdem du am App-Symbol Open Dashboard geklickt hast, ohne Benutzername oder Passwort.',
     freeFix: 'Kein Symbol? FreeLLMAPI erneut über Startmenü / Launchpad / App-Menü starten. Auf Windows auf den ^-Pfeil bei der Uhr klicken, um versteckte Symbole zu zeigen. Falsche Datei für Chip oder System? Lade genau die in diesem Schritt genannte Datei.',
     connectFix: 'Klicke dich noch einmal durch: Stelle sicher, dass die FreeLLMAPI-App läuft und ihr Symbol das Dashboard öffnet (Open Dashboard), kopiere deinen echten einheitlichen Schlüssel aus Dashboard > Keys und füge ihn genau so in das API-Key-Feld ein, prüfe, ob jeder kopierte Wert im passenden Feld steht, klicke dann Submit, schließe OpenCode vollständig, öffne es erneut und wähle freellmapi/auto.',
@@ -116,6 +128,9 @@ export const SIMPLE: Record<Locale, {
     prepBody: 'Vérification facultative : si vous installez seulement l’application desktop FreeLLMAPI et cliquez dedans, Node.js n’est pas nécessaire. Node.js ne sert que si vous utilisez la commande préparée / la configuration Codex de ce guide. Dans ce cas, si la vérification ci-dessous échoue, installez Node.js LTS depuis nodejs.org, ouvrez un nouveau terminal et relancez la vérification. WSL est inutile aussi.',
     prepCheck: 'Facultatif (commande préparée / configuration Codex uniquement) : node, npm et npx affichent chacun un numéro de version. Ignorez cette vérification pour le parcours desktop par clics.',
     prepFix: '« command not found » ne compte que pour la commande préparée / la configuration Codex : installez Node.js LTS depuis nodejs.org, fermez le terminal, ouvrez-en un nouveau et relancez la vérification. Pour le parcours desktop par clics, ignorez-le.',
+    prepBodyOwn: 'Ce choix utilise la forme terminal sur ce système. Ouvrez un terminal et lancez d’abord la vérification ci-dessous : elle confirme les outils de base nécessaires à l’installateur. Si elle échoue, installez l’outil manquant avec le gestionnaire de paquets de votre système, ouvrez un nouveau terminal et relancez-la.',
+    prepCheckOwn: 'node, npm et curl affichent chacun un numéro de version.',
+    prepFixOwn: 'Installez l’outil manquant avec le gestionnaire de paquets de votre système, fermez le terminal, ouvrez-en un nouveau et relancez la vérification.',
     freeCheck: 'Le dashboard FreeLLMAPI s’ouvre dans le navigateur après un clic sur Open Dashboard sur l’icône de l’application, sans identifiant ni mot de passe.',
     freeFix: 'Pas d’icône ? Redémarrez FreeLLMAPI depuis le menu Démarrer / Launchpad / menu d’applications. Sous Windows, cliquez la flèche ^ près de l’horloge pour montrer les icônes cachées. Mauvais fichier pour votre puce ou système ? Téléchargez le fichier exact nommé dans cette étape.',
     connectFix: 'Refaites le parcours en cliquant : vérifiez que l’application FreeLLMAPI tourne et que son icône ouvre le dashboard (Open Dashboard), copiez votre vraie clé unifiée depuis Dashboard > Keys et collez-la dans le champ API key exactement comme copiée, vérifiez que chaque valeur copiée est dans le bon champ, puis cliquez Submit, fermez complètement OpenCode, rouvrez-le et choisissez freellmapi/auto.',
@@ -137,6 +152,9 @@ export const SIMPLE: Record<Locale, {
     prepBody: 'Verificação opcional: se apenas instalar e clicar na aplicação desktop do FreeLLMAPI, não precisa do Node.js. O Node.js só é necessário se for usar o comando preparado / a configuração do Codex deste guia. Nesse caso, se a verificação abaixo falhar, instale o Node.js LTS de nodejs.org, abra um terminal novo e repita a verificação. Também não precisa do WSL.',
     prepCheck: 'Opcional (apenas para o comando preparado / a configuração do Codex): node, npm e npx mostram cada um um número de versão. Ignore esta verificação no caminho desktop por cliques.',
     prepFix: '“command not found” só importa para o comando preparado / a configuração do Codex: instale o Node.js LTS de nodejs.org, feche o terminal, abra um novo e repita a verificação. No caminho desktop por cliques, ignore-o.',
+    prepBodyOwn: 'Esta escolha usa a forma de terminal neste sistema. Abra um terminal e execute primeiro a verificação abaixo: confirma as ferramentas básicas de que o instalador precisa. Se falhar, instale a ferramenta em falta com o gestor de pacotes do seu sistema, abra um terminal novo e repita-a.',
+    prepCheckOwn: 'node, npm e curl imprimem um número de versão.',
+    prepFixOwn: 'Instale a ferramenta em falta com o gestor de pacotes do seu sistema, feche o terminal, abra um novo e repita a verificação.',
     freeCheck: 'O dashboard do FreeLLMAPI abre no navegador depois de clicar em Open Dashboard no ícone da aplicação, sem utilizador nem palavra-passe.',
     freeFix: 'Sem ícone? Inicie o FreeLLMAPI outra vez a partir do menu Iniciar / Launchpad / menu de aplicações. No Windows, clique na seta ^ junto ao relógio para mostrar ícones ocultos. Ficheiro errado para o chip ou sistema? Transfira o ficheiro exato nomeado neste passo.',
     connectFix: 'Repita clicando: confirme que a aplicação FreeLLMAPI está a funcionar e o ícone abre o dashboard (Open Dashboard), copie a sua chave unificada real de Dashboard > Keys e cole-a na caixa API key exatamente como copiada, confirme que cada valor copiado está na caixa certa, depois clique Submit, feche completamente o OpenCode, reabra-o e escolha freellmapi/auto.',
@@ -158,6 +176,9 @@ export const SIMPLE: Record<Locale, {
     prepBody: '任意の確認：FreeLLMAPI デスクトップアプリをインストールしてクリックするだけなら、Node.js は不要です。Node.js が必要なのは、このガイドの用意されたコマンド／Codex 設定を使う場合だけです。その場合に下の確認が失敗したら nodejs.org から Node.js LTS をインストールし、新しいターミナルを開いて確認をやり直してください。WSL も不要です。',
     prepCheck: '任意（用意されたコマンド／Codex 設定の場合のみ）：node、npm、npx がそれぞれバージョン番号を表示します。デスクトップアプリをクリックするだけの場合は、この確認を飛ばしてください。',
     prepFix: '「command not found」は、用意されたコマンド／Codex 設定の場合だけ問題になります。nodejs.org から Node.js LTS をインストールし、ターミナルを閉じて新しく開き、確認をやり直してください。デスクトップアプリをクリックするだけの場合は飛ばしてください。',
+    prepBodyOwn: 'この選択では、このシステムでターミナル形式を使います。ターミナルを開き、まず下の確認を実行してください。インストーラーに必要な基本ツールを確認します。失敗したら、システムのパッケージマネージャーで不足しているツールをインストールし、新しいターミナルを開いて再実行してください。',
+    prepCheckOwn: 'node、npm、curl がそれぞれバージョン番号を表示します。',
+    prepFixOwn: '不足しているツールをシステムのパッケージマネージャーでインストールし、ターミナルを閉じて新しく開き、確認を再実行してください。',
     freeCheck: 'アプリのアイコンで Open Dashboard をクリックすると、ユーザー名もパスワードもなしで FreeLLMAPI ダッシュボードがブラウザに開きます。',
     freeFix: 'アイコンがない場合：スタートメニュー／Launchpad／アプリメニューから FreeLLMAPI をもう一度起動してください。Windows では時計近くの ^ をクリックすると隠れたアイコンが表示されます。チップやシステムに合わないファイルの場合は、このステップで指定された正確なファイルをダウンロードしてください。',
     connectFix: 'もう一度クリックで確認してください。FreeLLMAPI アプリが動いていて、アイコンからダッシュボードが開くこと（Open Dashboard）を確認し、Dashboard > Keys から実際の統一キーをコピーして API key の欄にそのまま貼り付け、コピーした各値が正しい欄に入っているか確認してから Submit をクリックし、OpenCode を完全に閉じて開き直し、freellmapi/auto を選んでください。',

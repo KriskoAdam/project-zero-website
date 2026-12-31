@@ -41,7 +41,7 @@ export const SURFACE: Record<Locale, {
       codex: 'ChatGPT desktop app (Codex): after the setup command below, fully close and reopen the ChatGPT desktop app and pick Codex inside it; it reads the same settings as the terminal, so FreeLLMAPI models appear there. Honest limits: only the Codex view uses FreeLLMAPI, normal ChatGPT chats do not; the app may still ask you to sign in to ChatGPT just to open it; and if you get 401, the desktop app did not see the key from your terminal, so put the unified key into the .codex/.env file in your home folder and restart the app.',
     },
     own: {
-      opencode: 'OpenCode Desktop app with your own account: open OpenCode Desktop, use /connect inside it and pick your provider, then pick your model. Terminal version uses the same settings.',
+      opencode: 'OpenCode Desktop app with your own account: install it with the button below, open it, then sign in through Settings > Providers in the next step and pick your model.',
       claude: 'Claude Desktop app with your own account: just sign in inside the Claude app. The terminal sign-in below is only for Claude Code in the terminal.',
       codex: 'ChatGPT desktop app (Codex) with your own account: sign in inside the ChatGPT desktop app and pick Codex. The terminal login below is only for the terminal version.',
     },
@@ -62,7 +62,7 @@ export const SURFACE: Record<Locale, {
       codex: 'ChatGPT desktop aplikácia (Codex): po nastavovacom príkaze nižšie úplne zavri a znova otvor ChatGPT desktop aplikáciu a vyber v nej Codex; číta rovnaké nastavenia ako terminál, takže sa tam objavia FreeLLMAPI modely. Úprimné limity: FreeLLMAPI používa len Codex pohľad, normálne ChatGPT chaty nie; aplikácia môže aj tak pýtať prihlásenie do ChatGPT len na otvorenie; a ak dostaneš 401, desktop aplikácia nevidela kľúč z terminálu, tak vlož jednotný kľúč do súboru .codex/.env v domovskom priečinku a aplikáciu reštartuj.',
     },
     own: {
-      opencode: 'OpenCode Desktop aplikácia s vlastným účtom: otvor OpenCode Desktop, použi v ňom /connect a vyber poskytovateľa, potom vyber model. Terminálová verzia používa rovnaké nastavenia.',
+      opencode: 'OpenCode Desktop aplikácia s vlastným účtom: nainštaluj ju tlačidlom nižšie, otvor ju a v ďalšom kroku sa prihlás cez Settings > Providers a vyber model.',
       claude: 'Claude Desktop aplikácia s vlastným účtom: jednoducho sa prihlás vnútri Claude aplikácie. Terminálové prihlásenie nižšie je len pre Claude Code v termináli.',
       codex: 'ChatGPT desktop aplikácia (Codex) s vlastným účtom: prihlás sa vnútri ChatGPT desktop aplikácie a vyber Codex. Terminálové prihlásenie nižšie je len pre terminálovú verziu.',
     },
@@ -83,7 +83,7 @@ export const SURFACE: Record<Locale, {
       codex: 'App de escritorio ChatGPT (Codex): tras el comando siguiente, cierra del todo y reabre la app de ChatGPT y elige Codex dentro; lee los mismos ajustes que el terminal, así que aparecen los modelos FreeLLMAPI. Límites honestos: solo la vista Codex usa FreeLLMAPI, los chats normales de ChatGPT no; la app puede pedirte iniciar sesión en ChatGPT solo para abrirse; y si recibes 401, la app no vio la clave de tu terminal, así que pon la clave unificada en el archivo .codex/.env de tu carpeta personal y reinicia la app.',
     },
     own: {
-      opencode: 'App OpenCode Desktop con tu cuenta: abre OpenCode Desktop, usa /connect dentro y elige tu proveedor, luego elige tu modelo. La versión de terminal usa los mismos ajustes.',
+      opencode: 'App OpenCode Desktop con tu cuenta: instálala con el botón siguiente, ábrela y en el paso siguiente inicia sesión en Settings > Providers y elige tu modelo.',
       claude: 'App Claude Desktop con tu cuenta: inicia sesión dentro de la app Claude. El acceso de terminal siguiente es solo para Claude Code en terminal.',
       codex: 'App de escritorio ChatGPT (Codex) con tu cuenta: inicia sesión dentro de la app de ChatGPT y elige Codex. El acceso de terminal siguiente es solo para la versión de terminal.',
     },
@@ -104,7 +104,7 @@ export const SURFACE: Record<Locale, {
       codex: 'ChatGPT-Desktop-App (Codex): Nach dem Setup-Befehl unten die ChatGPT-Desktop-App ganz schließen, neu öffnen und darin Codex wählen; sie liest dieselben Einstellungen wie das Terminal, FreeLLMAPI-Modelle erscheinen dort. Ehrliche Grenzen: Nur die Codex-Ansicht nutzt FreeLLMAPI, normale ChatGPT-Chats nicht; die App kann trotzdem eine ChatGPT-Anmeldung nur zum Öffnen verlangen; und bei 401 hat die Desktop-App den Schlüssel aus deinem Terminal nicht gesehen, also einheitlichen Schlüssel in die Datei .codex/.env in deinem Home-Ordner legen und App neu starten.',
     },
     own: {
-      opencode: 'OpenCode-Desktop-App mit eigenem Konto: OpenCode Desktop öffnen, darin /connect nutzen und Anbieter wählen, dann Modell wählen. Die Terminal-Version nutzt dieselben Einstellungen.',
+      opencode: 'OpenCode-Desktop-App mit eigenem Konto: mit der Schaltfläche unten installieren, öffnen und im nächsten Schritt über Settings > Providers anmelden und Modell wählen.',
       claude: 'Claude-Desktop-App mit eigenem Konto: einfach in der Claude-App anmelden. Die Terminal-Anmeldung unten ist nur für Claude Code im Terminal.',
       codex: 'ChatGPT-Desktop-App (Codex) mit eigenem Konto: in der ChatGPT-Desktop-App anmelden und Codex wählen. Die Terminal-Anmeldung unten ist nur für die Terminal-Version.',
     },
@@ -125,7 +125,7 @@ export const SURFACE: Record<Locale, {
       codex: 'Application bureau ChatGPT (Codex) : après la commande ci-dessous, fermez complètement et rouvrez l’application bureau ChatGPT et choisissez Codex dedans ; elle lit les mêmes réglages que le terminal, les modèles FreeLLMAPI y apparaissent. Limites honnêtes : seule la vue Codex utilise FreeLLMAPI, pas les chats ChatGPT normaux ; l’application peut quand même demander une connexion ChatGPT juste pour s’ouvrir ; et en cas de 401, l’application bureau n’a pas vu la clé de votre terminal, mettez donc la clé unifiée dans le fichier .codex/.env de votre dossier personnel et redémarrez l’application.',
     },
     own: {
-      opencode: 'Application OpenCode Desktop avec votre compte : ouvrez OpenCode Desktop, utilisez /connect dedans et choisissez votre fournisseur, puis votre modèle. La version terminal utilise les mêmes réglages.',
+      opencode: 'Application OpenCode Desktop avec votre compte : installez-la avec le bouton ci-dessous, ouvrez-la, puis connectez-vous à l’étape suivante via Settings > Providers et choisissez votre modèle.',
       claude: 'Application Claude Desktop avec votre compte : connectez-vous simplement dans l’application Claude. La connexion terminal ci-dessous ne concerne que Claude Code en terminal.',
       codex: 'Application bureau ChatGPT (Codex) avec votre compte : connectez-vous dans l’application bureau ChatGPT et choisissez Codex. La connexion terminal ci-dessous ne concerne que la version terminal.',
     },
@@ -146,7 +146,7 @@ export const SURFACE: Record<Locale, {
       codex: 'App desktop ChatGPT (Codex): depois do comando abaixo, feche totalmente e reabra a app desktop do ChatGPT e escolha Codex dentro dela; lê os mesmos ajustes do terminal, por isso os modelos FreeLLMAPI aparecem lá. Limites honestos: só a vista Codex usa o FreeLLMAPI, os chats normais do ChatGPT não; a app pode mesmo assim pedir início de sessão no ChatGPT só para abrir; e se receber 401, a app desktop não viu a chave do seu terminal, por isso ponha a chave unificada no ficheiro .codex/.env da sua pasta pessoal e reinicie a app.',
     },
     own: {
-      opencode: 'App OpenCode Desktop com a sua conta: abra o OpenCode Desktop, use /connect dentro dele e escolha o fornecedor, depois escolha o modelo. A versão terminal usa os mesmos ajustes.',
+      opencode: 'App OpenCode Desktop com a sua conta: instale-a com o botão abaixo, abra-a e no passo seguinte inicie sessão em Settings > Providers e escolha o modelo.',
       claude: 'App Claude Desktop com a sua conta: inicie sessão dentro da app Claude. O início de sessão de terminal abaixo é só para o Claude Code no terminal.',
       codex: 'App desktop ChatGPT (Codex) com a sua conta: inicie sessão dentro da app desktop do ChatGPT e escolha Codex. O início de sessão de terminal abaixo é só para a versão terminal.',
     },
@@ -167,7 +167,7 @@ export const SURFACE: Record<Locale, {
       codex: 'ChatGPT デスクトップアプリ（Codex）：下の設定コマンドの後、ChatGPT デスクトップアプリを完全に閉じて開き直し、その中で Codex を選んでください。ターミナルと同じ設定を読むため、FreeLLMAPI モデルが表示されます。正直な制限：FreeLLMAPI を使うのは Codex ビューだけで、通常の ChatGPT チャットは使いません。アプリを開くだけで ChatGPT サインインを求められることがあります。401 が出たら、デスクトップアプリがターミナルのキーを見ていないので、統一キーをホームフォルダーの .codex/.env ファイルに入れてアプリを再起動してください。',
     },
     own: {
-      opencode: '自分のアカウントの OpenCode Desktop アプリ：OpenCode Desktop を開き、その中で /connect を使ってプロバイダーを選び、次にモデルを選んでください。ターミナル版も同じ設定を使います。',
+      opencode: '自分のアカウントの OpenCode Desktop アプリ：下のボタンでインストールして開き、次のステップで Settings > Providers からサインインしてモデルを選んでください。',
       claude: '自分のアカウントの Claude Desktop アプリ：Claude アプリの中でサインインするだけです。下のターミナルサインインはターミナルの Claude Code 専用です。',
       codex: '自分のアカウントの ChatGPT デスクトップアプリ（Codex）：ChatGPT デスクトップアプリの中でサインインして Codex を選んでください。下のターミナルログインはターミナル版専用です。',
     },

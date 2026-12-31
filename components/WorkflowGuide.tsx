@@ -486,7 +486,7 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
   bodies[7] = effFree ? BODYFIX[locale].dailyFree : BODYFIX[locale].dailyOwn;
   const checks = [...B[locale].checks.map((c: [string, string], i: number) => i === 7 && !effFree ? FINAL_OWN_CHECK[locale] : c), GOAL[locale].dsCheck, FULLFIX[locale].taskCheck];
   if (freeRoute === 'desktop') { heads[4] = DESKTOP[locale].head; bodies[4] = SIMPLE[locale].body[os]; checks[4] = [SIMPLE[locale].freeCheck, SIMPLE[locale].freeFix]; checks[6] = [checks[6][0], SIMPLE[locale].connectFix]; }
-  if (lightPrep) { bodies[0] = SIMPLE[locale].prepBody; checks[0] = [SIMPLE[locale].prepCheck, SIMPLE[locale].prepFix]; }
+  if (lightPrep) { const ownTerm = goal === 'ai' && !effFree && surf === 'terminal'; bodies[0] = ownTerm ? SIMPLE[locale].prepBodyOwn : SIMPLE[locale].prepBody; checks[0] = ownTerm ? [SIMPLE[locale].prepCheckOwn, SIMPLE[locale].prepFixOwn] : [SIMPLE[locale].prepCheck, SIMPLE[locale].prepFix]; if (ownTerm) codes[0] = 'node --version\nnpm --version\ncurl --version'; }
   else if (freeRoute === 'docker') { bodies[4] = DESKTOP[locale].dockerBody; }
   if (effAi === 'opencode' && surf === 'desktop') checks[1] = [gate.ocDeskCheck, gate.ocDeskFix]; else if (effAi === 'opencode' && effFree && surf === 'both') checks[1] = [OCFORM[locale].check, OCFORM[locale].fix];
   if (effAi === 'claude') {
