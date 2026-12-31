@@ -30,6 +30,6 @@ Step images are now selected by the chosen route in `WorkflowGuide.tsx`, with NO
 - `providers.webp` — Keys ringed with arrow, Groq/OpenRouter/Google, Playground `auto` success.
 - `connect-{opencode,claude,codex}-{desktop,docker}.webp` — only the selected AI, exact address/port for the route, Claude WITHOUT /v1, doctor OK success.
 - `redteamagents-native-{opencode,claude,codex}.webp`, `redteamagents-docker.webp` — exact folder/start command per mode.
-- `deepseek-loop.webp`, `upload.webp` — unnumbered, real Tasks board with Claim/Copy/Upload.
+- `deepseek-loop.webp`, `upload.webp` — unnumbered, faithful Project Zero Tasks UI/data render with current Phase 10 cards and Claim/Copy/Upload (no skeleton bars; not a pixel capture of the live page).
 
 27 variants, 1200×750 WebP, composed from the real screenshots in `public/workflow-tools/` (see its CREDITS.md); no keys/private data. Baked text is short English tool/command labels; the localized figcaption (SHOTCAP, all 7 locales) + step heading/checkpoint carry the instruction. Old `step-*.webp` cards are superseded and no longer referenced.
