@@ -7,6 +7,11 @@ export function middleware(request: NextRequest) {
     canonicalUrl.protocol = 'https:';
     return NextResponse.redirect(canonicalUrl, 308);
   }
+  if (request.nextUrl.pathname === '/workflow') {
+    const saved = request.cookies.get('pzero-locale')?.value;
+    const locale = saved === 'es' ? 'es' : 'en';
+    return NextResponse.redirect(new URL(`/${locale}/workflow`, request.url));
+  }
   if (request.nextUrl.pathname === '/') {
     const saved = request.cookies.get('pzero-locale')?.value;
     const locale = locales.includes(saved ?? '') ? saved : 'en';
@@ -14,4 +19,4 @@ export function middleware(request: NextRequest) {
   }
   return NextResponse.next();
 }
-export const config = { matcher: ['/'] };
+export const config = { matcher: ['/', '/workflow'] };
