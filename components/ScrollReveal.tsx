@@ -11,12 +11,12 @@ export function ScrollReveal() {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || !('IntersectionObserver' in window)) return;
 
-    const sections = [...document.querySelectorAll<HTMLElement>('main > .section')];
+    const sections = [...document.querySelectorAll<HTMLElement>('main > .section:not(.workflow-page)')];
     const items = [
       ...document.querySelectorAll<HTMLElement>(
         '.method-card, .goal-row, .profile-card, .info-card, .faq-item, .stat-cell',
       ),
-    ];
+    ].filter((item) => !item.closest('.workflow-page'));
     sections.forEach((section) => section.setAttribute('data-reveal', 'section'));
     items.forEach((item, index) => {
       item.setAttribute('data-reveal-item', '');

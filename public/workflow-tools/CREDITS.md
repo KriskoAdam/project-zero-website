@@ -9,7 +9,8 @@ thumbnail grid in all 7 locales (`thumbnailCredit` in
 `components/WorkflowGuide.tsx`).
 
 All thumbnails are stored locally (no hotlinking), resized/cropped only
-(800x500, 16:10) — logos are not recoloured, redrawn or distorted.
+(800x500, 16:10; dense terminal/dashboard shots cropped to their
+recognisable header/element so they stay legible on mobile) — logos are not recoloured, redrawn or distorted.
 Date captured/downloaded: 2026-12-31.
 
 | File | Tool | Source | Owner / author | Basis |
@@ -20,7 +21,7 @@ Date captured/downloaded: 2026-12-31.
 | `claude.webp` | Claude Code | Claude Code terminal screenshot (third-party, vibecodinghub) | Anthropic | Identification only; Anthropic trademark guidelines require marks unaltered and no implied endorsement. Prefer a self-captured terminal screenshot when available. |
 | `codex.webp` | Codex | Official OpenAI Codex open-graph screenshot (developers.openai.com/codex) | OpenAI | Identification only; OpenAI brand guidelines require acknowledgement that Codex belongs to OpenAI (page credit line) and no implied endorsement. |
 | `freellmapi.webp` | FreeLLMAPI | FreeLLMAPI Models dashboard screenshot from the project repo assets | Tashfeen Ahmed | MIT License — reuse allowed with copyright and licence notice retained (this file + page credit line). No API keys visible. |
-| `tasks.webp` | Project Zero Tasks | Project Zero's own site image | Project Zero | Own material, no third-party credit. |
+| `tasks.webp` | Project Zero Tasks | Rendered from Project Zero's own task data (`lib/tasks.ts`) with the site's exact button labels (Claim task / Copy AI prompt / Upload report), numbered 1-2-3 | Project Zero | Own material, no third-party credit. Replace with a live `/tasks` screenshot when a browser capture is available. |
 | `discord.webp` | Discord | Discord desktop app screenshot (Snapcraft store media) | Discord | Directional identification use per discord.com/branding: unedited, labelled, no implied sponsorship, digital only. No private channels, DMs or member data shown. |
 
 Notes:
@@ -29,6 +30,6 @@ Notes:
   waive trademark rights and is not cited as a licence basis here.
 - Privacy pass: no API keys, tokens, private Discord content, personal
   names/DMs or account emails are visible in any thumbnail.
-- Alt text is the tool name; the localised name + purpose caption sits under
+- Alt text is the tool name plus its localised purpose; the localised name + purpose caption sits under
   each thumbnail like a Windows Explorer label, and no text is baked into
   the images.
