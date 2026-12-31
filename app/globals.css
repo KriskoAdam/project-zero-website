@@ -1785,3 +1785,12 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
    button into a huge oval or pushes the guide around. */
 .wf-trouble-cmd .task-copy{border-radius:16px;line-height:1.35;overflow-wrap:normal;word-break:normal;text-align:center;box-sizing:border-box}
 .wf-copy .task-copy,.wf-trouble-cmd .task-copy{box-sizing:border-box}
+
+/* Sticky summary must never hide step headings: opaque panel + anchor
+   offset covering header (~76px) and the wrapped summary (~130px). */
+.wf-selected{background:rgba(8,47,73,.97)}
+@media(min-width:641px){
+  .workflow-page .wf-step,
+  .workflow-page .wf-guide,
+  .workflow-page [id]{scroll-margin-top:224px}
+}
