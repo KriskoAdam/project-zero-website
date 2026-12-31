@@ -137,3 +137,16 @@ export const SEQSTOP: Record<Locale, { seq: string; stop: string }> = {
   pt: { seq: 'Copie UM comando de cada vez: copie, cole, prima Enter, espere terminar — só depois copie o seguinte. Nunca cole todos os comandos de uma vez.', stop: 'PARE — faça isto primeiro e só depois continue com os comandos abaixo:' },
   ja: { seq: 'コマンドは1つずつコピーしてください。コピー、貼り付け、Enter、終わるまで待つ。終わってから次をコピーします。全部を一度に貼り付けないでください。', stop: 'STOP — まずこれを行ってから、下のコマンドに進んでください：' },
 };
+
+/** Final daily-step checkpoint for the own-account route (step index 7).
+ * The shared B checks[7] says FreeLLMAPI is running, which is only true on
+ * the FreeLLMAPI route; own-account users must not be told to look for it. */
+export const FINAL_OWN_CHECK: Record<Locale, [string, string]> = {
+  en: ['Docker is running, your AI starts in the RedteamAgents folder, is signed in to your own account and shows your own model.', 'Use the fixes listed in this step. Interrupted work: resume it instead of starting again.'],
+  sk: ['Docker beží, tvoja AI sa spustí v priečinku RedteamAgents, je prihlásená do tvojho vlastného účtu a ukazuje tvoj vlastný model.', 'Použi opravy v tomto kroku. Prerušenú prácu obnov, nezačínaj odznova.'],
+  es: ['Docker funciona, tu IA inicia en la carpeta RedteamAgents, ha iniciado sesión con tu propia cuenta y muestra tu propio modelo.', 'Usa las soluciones de este paso. Reanuda el trabajo interrumpido en vez de empezar de nuevo.'],
+  de: ['Docker läuft, deine KI startet im RedteamAgents-Ordner, ist in deinem eigenen Konto angemeldet und zeigt dein eigenes Modell.', 'Nutze die Fixes in diesem Schritt. Setze unterbrochene Arbeit fort statt neu zu beginnen.'],
+  fr: ['Docker tourne, votre IA démarre dans le dossier RedteamAgents, est connectée à votre propre compte et montre votre propre modèle.', 'Utilisez les corrections de cette étape. Reprenez le travail interrompu au lieu de recommencer.'],
+  pt: ['O Docker funciona, a IA inicia na pasta RedteamAgents, está com sessão iniciada na sua própria conta e mostra o seu próprio modelo.', 'Use as correções deste passo. Retome trabalho interrompido em vez de recomeçar.'],
+  ja: ['Docker が動き、AI が RedteamAgents フォルダーで起動し、自分のアカウントにサインインして自分のモデルを表示します。', 'このステップの修正を使ってください。中断した作業は最初からではなく再開してください。'],
+};
