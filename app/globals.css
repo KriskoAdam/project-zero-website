@@ -1682,6 +1682,8 @@ main, footer { position: relative; z-index: 1; }
 
 /* Workflow mobile blockers: first-load visible, top setup, 48px targets */
 body:has(main > .section.workflow-page) .pz-loader{display:none!important}
+body:has(main > .section.workflow-page) .site-header,
+body:has(main > .section.workflow-page) .site-header.is-scrolled{background:rgba(5,7,13,.97)}
 body.motion-ready main > .section.workflow-page[data-reveal],
 body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;transform:none;transition:none}
 .workflow-page .wf-guide{scroll-margin-top:84px}
@@ -1756,3 +1758,30 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
 }
 .wf-glossary summary{min-height:48px}
 .wf-selected .wf-linkcopy{min-height:48px}
+
+/* Selector wrapping fixes (live mobile visual check): words must never
+   break mid-word, the recommended badge sits under the label, the check
+   badge never covers text, and the copied state keeps a calm rectangle. */
+.site-header{background:rgba(5,7,13,.93)}
+.site-header.is-scrolled{background:rgba(5,7,13,.97)}
+.wf-selector button{overflow-wrap:normal;word-break:normal;hyphens:none}
+.wf-rec{flex:0 0 auto;white-space:nowrap}
+.wf-selected .wf-sel-part{white-space:nowrap}
+.wf-copy .task-copy{border-radius:16px;line-height:1.35;overflow-wrap:normal;word-break:normal;text-align:center}
+.wf-tool strong{overflow-wrap:normal;word-break:normal}
+@media(max-width:640px){
+  .wf-selector>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .wf-selector button{flex:none;width:100%;min-width:0;flex-wrap:wrap;justify-content:center;align-content:center;row-gap:6px;padding:14px 12px;overflow-wrap:normal;word-break:normal}
+  .wf-selector button.active::after{top:-9px;right:-9px;width:24px;height:24px}
+  .wf-stepnav a{overflow-wrap:normal;word-break:normal}
+  .wf-copy .task-copy{min-height:60px}
+}
+@media(max-width:380px){
+  .wf-selector>div{grid-template-columns:1fr}
+}
+
+/* Copy button expansion fix: short copied label + same calm shape in
+   troubleshooting command rows, so confirming a copy never grows the
+   button into a huge oval or pushes the guide around. */
+.wf-trouble-cmd .task-copy{border-radius:16px;line-height:1.35;overflow-wrap:normal;word-break:normal;text-align:center;box-sizing:border-box}
+.wf-copy .task-copy,.wf-trouble-cmd .task-copy{box-sizing:border-box}

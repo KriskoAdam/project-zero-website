@@ -7,11 +7,15 @@ export function CopyPromptButton({
   prompt,
   label,
   copiedLabel,
+  copiedAriaLabel,
   failedLabel,
 }: {
   prompt: string;
   label: string;
   copiedLabel: string;
+  /** Full confirmation for screen readers when the visible copied label is
+   *  kept short so the button does not grow and push the guide around. */
+  copiedAriaLabel?: string;
   failedLabel?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -44,8 +48,8 @@ export function CopyPromptButton({
   }
 
   return (
-    <button type="button" className={`task-copy${copied ? ' is-copied' : ''}`} onClick={copy} aria-live="polite">
-      {copied ? <Check size={15} /> : <Copy size={15} />}
+    <button type="button" className={`task-copy${copied ? ' is-copied' : ''}`} onClick={copy} aria-live="polite" aria-label={copied ? copiedAriaLabel : undefined}>
+      {copied ? <Check size={15} style={{ flex: 'none' }} /> : <Copy size={15} style={{ flex: 'none' }} />}
       {copied ? copiedLabel : failed && failedLabel ? failedLabel : label}
     </button>
   );
