@@ -381,7 +381,7 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
       </section>
     </section>
     <section className="article-section"><h2>{c.tools}</h2>
-      <div className="wf-tools">{tools.map(([name, img, href], i) => <a key={name} className="wf-tool" href={name === 'Tasks' ? `/${locale}/tasks` : href} target={name === 'Tasks' ? undefined : '_blank'} rel="noreferrer"><img src={`/workflow-tools/${img}.svg`} alt="" width={800} height={500} loading="lazy" /><strong>{name === 'Tasks' ? TASKS_LABEL[locale] : name}{name === 'Tasks' ? '' : ' ↗'}</strong><span>{t.toolsDesc[i]}</span></a>)}</div>
+      <div className="wf-tools">{tools.map(([name, img, href], i) => <a key={name} className="wf-tool" href={name === 'Tasks' ? `/${locale}/tasks` : href} target={name === 'Tasks' ? undefined : '_blank'} rel="noreferrer"><img src={`/workflow-tools/${img}.svg`} alt={`${name === 'Tasks' ? TASKS_LABEL[locale] : name} — ${t.toolsDesc[i]}`} width={800} height={500} loading="lazy" /><strong>{name === 'Tasks' ? TASKS_LABEL[locale] : name}{name === 'Tasks' ? '' : ' ↗'}</strong><span>{t.toolsDesc[i]}</span></a>)}</div>
       <p className="wf-credits">{thumbnailCredit[locale]}</p>
       <p>{c.note}</p>
     </section>
