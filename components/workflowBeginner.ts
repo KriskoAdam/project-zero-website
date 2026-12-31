@@ -150,3 +150,36 @@ export const FINAL_OWN_CHECK: Record<Locale, [string, string]> = {
   pt: ['O Docker funciona, a IA inicia na pasta RedteamAgents, está com sessão iniciada na sua própria conta e mostra o seu próprio modelo.', 'Use as correções deste passo. Retome trabalho interrompido em vez de recomeçar.'],
   ja: ['Docker が動き、AI が RedteamAgents フォルダーで起動し、自分のアカウントにサインインして自分のモデルを表示します。', 'このステップの修正を使ってください。中断した作業は最初からではなく再開してください。'],
 };
+
+/** Quick-route checkpoints for using an AI through FreeLLMAPI only.
+ * {ai} is replaced with the chosen AI name where it appears. */
+export const QUICK_CHECKS: Record<Locale, { providers: [string, string]; connect: [string, string] }> = {
+  en: {
+    providers: ['At least two providers show healthy, Playground with model auto answers a short message, and Logs show that request and the real provider that answered.', 'If fewer than two are healthy, or a key is red or invalid, create a fresh key at that provider, paste it again exactly with no spaces, or add another provider until at least two are healthy. Then send the Playground auto message again and check Logs once more.'],
+    connect: ['{ai} answers a tiny test message, and FreeLLMAPI Logs show that request and the real provider that answered.', 'Make sure FreeLLMAPI is still running, check that the unified freellmapi- key was copied exactly with no missing characters or extra spaces, then repeat the connect step for {ai} and send the tiny test again.'],
+  },
+  sk: {
+    providers: ['Aspoň dvaja poskytovatelia sú healthy, Playground s modelom auto odpovie na krátku správu a Logs ukážu túto požiadavku aj skutočného poskytovateľa, ktorý odpovedal.', 'Ak sú healthy menej než dvaja alebo je kľúč červený či neplatný, vytvor u poskytovateľa nový kľúč, vlož ho znova presne a bez medzier, alebo pridaj ďalšieho poskytovateľa, kým nebudú healthy aspoň dvaja. Potom znova pošli správu v Playground auto a ešte raz skontroluj Logs.'],
+    connect: ['{ai} odpovie na malú testovaciu správu a Logs vo FreeLLMAPI ukážu túto požiadavku aj skutočného poskytovateľa, ktorý odpovedal.', 'Skontroluj, že FreeLLMAPI stále beží, že jednotný kľúč freellmapi- bol skopírovaný presne, bez chýbajúcich znakov a medzier navyše, a potom zopakuj krok pripojenia pre {ai} a malý test pošli znova.'],
+  },
+  es: {
+    providers: ['Al menos dos proveedores están healthy, Playground con el modelo auto responde a un mensaje corto y Logs muestra esa solicitud y el proveedor real que respondió.', 'Si hay menos de dos healthy, o una clave está roja o no es válida, crea una clave nueva en ese proveedor, pégala otra vez exactamente y sin espacios, o añade otro proveedor hasta tener al menos dos healthy. Después envía otra vez el mensaje en Playground auto y revisa Logs una vez más.'],
+    connect: ['{ai} responde a un mensaje pequeño de prueba y Logs de FreeLLMAPI muestra esa solicitud y el proveedor real que respondió.', 'Comprueba que FreeLLMAPI sigue funcionando, que la clave unificada freellmapi- se copió exactamente, sin caracteres que falten ni espacios de más, y después repite el paso de conexión de {ai} y envía la prueba pequeña otra vez.'],
+  },
+  de: {
+    providers: ['Mindestens zwei Anbieter sind healthy, Playground mit dem Modell auto beantwortet eine kurze Nachricht und Logs zeigen diese Anfrage und den echten Anbieter, der geantwortet hat.', 'Wenn weniger als zwei healthy sind oder ein Schlüssel rot oder ungültig ist, erstelle bei diesem Anbieter einen neuen Schlüssel, füge ihn genau und ohne Leerzeichen erneut ein, oder füge einen weiteren Anbieter hinzu, bis mindestens zwei healthy sind. Sende dann die Nachricht in Playground auto erneut und prüfe Logs noch einmal.'],
+    connect: ['{ai} beantwortet eine kleine Testnachricht, und die Logs von FreeLLMAPI zeigen diese Anfrage und den echten Anbieter, der geantwortet hat.', 'Prüfe, dass FreeLLMAPI noch läuft, dass der einheitliche freellmapi--Schlüssel genau kopiert wurde, ohne fehlende Zeichen oder zusätzliche Leerzeichen, und wiederhole dann den Verbindungsschritt für {ai} und sende den kleinen Test erneut.'],
+  },
+  fr: {
+    providers: ['Au moins deux fournisseurs sont healthy, Playground avec le modèle auto répond à un court message et Logs montre cette requête et le vrai fournisseur qui a répondu.', 'Si moins de deux sont healthy, ou si une clé est rouge ou invalide, créez une nouvelle clé chez ce fournisseur, collez-la de nouveau exactement et sans espaces, ou ajoutez un autre fournisseur jusqu’à en avoir au moins deux healthy. Envoyez ensuite de nouveau le message dans Playground auto et vérifiez Logs encore une fois.'],
+    connect: ['{ai} répond à un petit message de test, et les Logs de FreeLLMAPI montrent cette requête et le vrai fournisseur qui a répondu.', 'Vérifiez que FreeLLMAPI tourne toujours, que la clé unifiée freellmapi- a été copiée exactement, sans caractère manquant ni espace en trop, puis répétez l’étape de connexion pour {ai} et renvoyez le petit test.'],
+  },
+  pt: {
+    providers: ['Pelo menos dois fornecedores estão healthy, o Playground com o modelo auto responde a uma mensagem curta e os Logs mostram esse pedido e o fornecedor real que respondeu.', 'Se menos de dois estiverem healthy, ou uma chave estiver vermelha ou inválida, crie uma nova chave nesse fornecedor, cole-a outra vez exatamente e sem espaços, ou adicione outro fornecedor até ter pelo menos dois healthy. Depois envie outra vez a mensagem no Playground auto e verifique os Logs mais uma vez.'],
+    connect: ['{ai} responde a uma pequena mensagem de teste e os Logs do FreeLLMAPI mostram esse pedido e o fornecedor real que respondeu.', 'Confirme que o FreeLLMAPI continua a funcionar, que a chave unificada freellmapi- foi copiada exatamente, sem caracteres em falta nem espaços a mais, e depois repita o passo de ligação para {ai} e envie o pequeno teste outra vez.'],
+  },
+  ja: {
+    providers: ['少なくとも2つのプロバイダーが healthy で、モデル auto の Playground が短いメッセージに答え、Logs にそのリクエストと実際に答えたプロバイダーが表示されます。', 'healthy が2つ未満の場合、またはキーが赤い・無効な場合は、そのプロバイダーで新しいキーを作って空白なしで正確に貼り直すか、少なくとも2つが healthy になるまで別のプロバイダーを追加してください。その後、Playground auto のメッセージをもう一度送り、Logs をもう一度確認してください。'],
+    connect: ['{ai} が小さなテストメッセージに答え、FreeLLMAPI の Logs にそのリクエストと実際に答えたプロバイダーが表示されます。', 'FreeLLMAPI がまだ動いていること、統一 freellmapi- キーが不足した文字や余分な空白なしで正確にコピーされていることを確認し、{ai} の接続ステップを繰り返して小さなテストをもう一度送ってください。'],
+  },
+};

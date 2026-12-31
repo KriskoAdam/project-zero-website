@@ -1748,6 +1748,11 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
 .wf-desk-file,.wf-desk-success{flex-basis:100%;margin:2px 0;font-size:15px;line-height:1.6}
 .wf-desk-file code{font-size:14px;word-break:break-all}
 @media (max-width:640px){.wf-desk-button{flex-basis:100%;justify-content:center}}
+.wf-step-links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.wf-step-link{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 20px;border-radius:12px;border:1px solid rgba(125,211,252,.55);background:rgba(14,116,233,.14);color:inherit;font-weight:700;font-size:16px;line-height:1.3;text-align:center;text-decoration:none}
+.wf-step-link.is-primary{background:rgba(14,116,233,.34);border-color:rgba(125,211,252,.9)}
+.wf-step-link:hover,.wf-step-link:focus-visible{background:rgba(14,116,233,.42);outline:2px solid rgba(125,211,252,.8);outline-offset:2px}
+@media (max-width:640px){.wf-step-link{flex-basis:100%}}
 @media(max-width:640px){
   .mobile-toggle{min-width:48px;min-height:48px;padding:12px}
   .language-select select{min-height:48px;font-size:16px;padding:10px 12px}
@@ -1858,11 +1863,12 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
   .workflow-page .wf-step[id^="wf-step-"]{
     display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
     column-gap:40px;margin:0;padding:34px 38px;
-    grid-template-areas:"kicker shot" "title shot" "body shot" "desk shot" "code code" "check check" "trouble trouble" "done done";
+    grid-template-areas:"kicker shot" "title shot" "body shot" "links shot" "desk shot" "code code" "check check" "trouble trouble" "done done";
   }
   .workflow-page .wf-step[id^="wf-step-"]>.section-kicker{grid-area:kicker;justify-self:start}
   .workflow-page .wf-step[id^="wf-step-"]>h3{grid-area:title;font-size:30px;margin:14px 0 10px}
   .workflow-page .wf-step[id^="wf-step-"]>p{grid-area:body;font-size:16.5px;line-height:1.8;max-width:68ch}
+  .workflow-page .wf-step[id^="wf-step-"]>.wf-step-links{grid-area:links;align-content:start;margin:0}
   .workflow-page .wf-step[id^="wf-step-"]>.wf-desk-actions{grid-area:desk;align-content:start}
   .workflow-page .wf-step[id^="wf-step-"]>.wf-shot{grid-area:shot;margin:0;align-self:start}
   .workflow-page .wf-step[id^="wf-step-"] .wf-step-img{width:100%;margin:0}
@@ -1892,3 +1898,304 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
 .wf-goal button strong{font-size:16px;line-height:1.3}
 .wf-goal button small{font-size:13.5px;line-height:1.45;opacity:.82;font-weight:400}
 @media(min-width:901px){.wf-goal{grid-column:1/-1}}
+
+/* ===== Workflow responsive pass: goal/surface cards, summary, anchors =====
+   Goal (.wf-goal, exists) and surface cards carry a title + description,
+   so they need real card width in every language. The surface selector
+   has no class yet: matched via :has(button > small); integrator should
+   add class "wf-selector wf-surface" to that div (line ~419) and these
+   rules keep working unchanged. */
+
+/* Words wrap whole; only a token wider than its box may split.
+   Code/commands keep their own break rules above. */
+.workflow-page :is(h1,h2,h3,h4,p,li,dd,figcaption,strong,small,span,a,button,summary),
+.workflow-page .wf-selector button,
+.workflow-page .wf-stepnav a,
+.workflow-page .wf-tool :is(strong,span),
+.workflow-page .wf-do li,
+.workflow-page .wf-seq > li,
+.workflow-page .wf-advanced p{
+  overflow-wrap:break-word;word-break:normal;hyphens:none;
+}
+.workflow-page,.workflow-page .wf-guide,.workflow-page .wf-selector,
+.workflow-page .wf-selected,.workflow-page .wf-step,
+.workflow-page .wf-tools,.workflow-page .wf-tool{min-width:0;max-width:100%}
+.workflow-page img{max-width:100%;height:auto}
+
+/* Goal + surface cards: left-aligned title over description, room
+   reserved on the right so the check badge sits inside the card and
+   never covers text or a neighbouring card. */
+.workflow-page .wf-goal button,
+.workflow-page .wf-surface button,
+.workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) button{
+  flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  text-align:left;gap:5px;min-height:84px;min-width:0;
+  padding:16px 48px 16px 18px;
+}
+.workflow-page .wf-surface button small,
+.workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) button small{
+  font-size:13.5px;line-height:1.45;font-weight:400;opacity:.82;
+}
+.workflow-page .wf-goal button.active::after,
+.workflow-page .wf-surface button.active::after,
+.workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) button.active::after{
+  top:12px;right:12px;width:26px;height:26px;
+}
+/* Plain selectors: badge becomes an in-flow flex item, so it can
+   never overlap the label (it wraps under it on very narrow cards). */
+.workflow-page .wf-selector:not(.wf-goal):not(.wf-surface):not(:has(> div > button > small)) button.active::after{
+  position:static;flex:0 0 auto;width:24px;height:24px;margin-left:2px;
+}
+
+/* Summary: parts wrap instead of forcing nowrap overflow; the bar
+   itself may wrap to as many rows as the chosen path needs. */
+.workflow-page .wf-selected{flex-wrap:wrap;row-gap:8px}
+.workflow-page .wf-selected .wf-sel-part{
+  white-space:normal;min-width:0;overflow-wrap:break-word;
+}
+.workflow-page .wf-selected .wf-progress{flex:1 1 140px;min-width:110px}
+.workflow-page .wf-selected .wf-linkcopy{flex:0 1 auto;min-width:0;max-width:100%}
+
+/* Anchors: scroll-margin on the target is the single offset (the
+   global 96px scroll-padding would otherwise add on top of it). */
+html:has(.workflow-page){scroll-padding-top:0}
+
+/* Two tool tiles fill their row instead of leaving a broken half-row
+   in the four-across grid; one tile keeps a sane tile width. */
+@media(min-width:641px){
+  .workflow-page .wf-tools:has(> .wf-tool:nth-child(2):last-child){
+    grid-template-columns:repeat(2,minmax(0,1fr));max-width:920px;
+  }
+  .workflow-page .wf-tools:has(> .wf-tool:only-child){
+    grid-template-columns:minmax(0,1fr);max-width:460px;
+  }
+}
+
+/* Desktop: guide as wrapping flex rows. Unlike the previous grid,
+   the sticky summary is a flex item of the full-height guide, so it
+   can actually travel and stay visible through the steps. Selectors
+   pair up half-width; goal, surface, summary, nav and steps span. */
+@media(min-width:901px){
+  .workflow-page .wf-guide{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+  .workflow-page .wf-guide > *{min-width:0}
+  .workflow-page .wf-guide > .wf-selector,
+  .workflow-page .wf-guide > .wf-start{flex:1 1 calc(50% - 10px);margin:0}
+  .workflow-page .wf-guide > .section-kicker,
+  .workflow-page .wf-guide > h2,
+  .workflow-page .wf-guide > p,
+  .workflow-page .wf-guide > noscript,
+  .workflow-page .wf-guide > .wf-goal,
+  .workflow-page .wf-guide > .wf-surface,
+  .workflow-page .wf-guide > .wf-selector:has(> div > button > small),
+  .workflow-page .wf-guide > .wf-glossary,
+  .workflow-page .wf-guide > .wf-selected,
+  .workflow-page .wf-guide > .wf-stepnav,
+  .workflow-page .wf-guide > .wf-shot,
+  .workflow-page .wf-guide > .wf-step{flex:0 0 100%}
+  .workflow-page .wf-guide > .wf-selected{
+    position:sticky;top:84px;z-index:20;align-self:flex-start;margin:0;
+  }
+  .workflow-page .wf-step,
+  .workflow-page .wf-guide,
+  .workflow-page [id]{scroll-margin-top:224px}
+}
+/* 901-1360px: five goal cards in one row would be ~150-220px each
+   (unreadable for long DE/FR labels), so wrap 3 + 2 with the last
+   row stretched to the same total width. Above 1360px each card is
+   ~240px+ and the wide five-across layout stays. */
+@media(min-width:901px) and (max-width:1360px){
+  .workflow-page .wf-goal > div{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;
+  }
+  .workflow-page .wf-goal button{grid-column:span 2;width:auto}
+  .workflow-page .wf-goal button:nth-child(4),
+  .workflow-page .wf-goal button:nth-child(5){grid-column:span 3}
+  .workflow-page .wf-step,
+  .workflow-page .wf-guide,
+  .workflow-page [id]{scroll-margin-top:256px}
+}
+/* Narrow tablets: summary wraps taller (goal + surface parts), so
+   anchors clear header (68px) + sticky bar with room to spare. */
+@media(min-width:641px) and (max-width:900px){
+  .workflow-page .wf-goal > div{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  }
+  .workflow-page .wf-goal button{width:auto}
+  .workflow-page .wf-goal button:nth-child(5){grid-column:1/-1}
+  .workflow-page .wf-surface > div,
+  .workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) > div{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;
+  }
+  .workflow-page .wf-surface button,
+  .workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) button{width:auto}
+  .workflow-page .wf-step,
+  .workflow-page .wf-guide,
+  .workflow-page [id]{scroll-margin-top:324px}
+}
+/* Phones: goal and surface cards full width (never ~160px two-column
+   cards with long DE/FR text); plain selectors keep two columns. */
+@media(max-width:640px){
+  .workflow-page .wf-goal > div,
+  .workflow-page .wf-surface > div,
+  .workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) > div{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+  }
+  .workflow-page .wf-goal button,
+  .workflow-page .wf-surface button,
+  .workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) button{
+    width:100%;min-height:76px;padding:14px 48px 14px 16px;
+  }
+  .workflow-page .wf-goal button strong{font-size:16.5px}
+  .workflow-page .wf-goal button small,
+  .workflow-page .wf-surface button small,
+  .workflow-page .wf-selector:not(.wf-goal):has(> div > button > small) button small{
+    font-size:14px;line-height:1.5;
+  }
+  .workflow-page .wf-selector button.active::after{top:10px;right:10px}
+  /* Summary stays static on phones (mobile invariant); its parts and
+     progress wrap inside the card at 360px instead of overflowing. */
+  .workflow-page .wf-selected{position:static}
+  .workflow-page .wf-selected .wf-progress{flex-basis:100%;order:5;min-width:0}
+  .workflow-page .wf-selected .wf-linkcopy{min-height:48px}
+  /* Step links: full-width, at least 56px tall tap targets. */
+  .workflow-page .wf-step-links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .workflow-page .wf-step-link{
+    width:100%;min-width:0;max-width:100%;min-height:56px;
+    padding:14px 16px;overflow-wrap:break-word;word-break:normal;hyphens:none;
+  }
+  .workflow-page .wf-desk-button{width:100%;min-height:56px;min-width:0}
+  .workflow-page .wf-step,
+  .workflow-page .wf-guide,
+  .workflow-page [id]{scroll-margin-top:84px}
+  .workflow-page .wf-tools:has(> .wf-tool:only-child){
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+/* ===== Workflow P1 patch: height, plain-selector wrap, finish card,
+   copy-field rows, #wf-setup anchor (see workflow-css-p1-patch-child.md) ===== */
+
+/* #wf-setup is the top of the guide: no sticky summary above it yet,
+   so it only clears the 76px header, not header + summary. */
+.workflow-page .wf-guide#wf-setup{scroll-margin-top:84px}
+
+/* Finish card: success accent, primary continue button; desktop
+   margin/padding match trouble-final/details so flex-gap spacing is even. */
+.workflow-page .wf-step.wf-finish{
+  background:
+    linear-gradient(165deg,rgba(20,54,40,.55),rgba(9,20,16,.45)) padding-box,
+    linear-gradient(180deg,var(--green),var(--cyan)) border-box;
+}
+.workflow-page .wf-finish h3{margin-top:0}
+.workflow-page .wf-finish p{line-height:1.75;margin:10px 0}
+.workflow-page .wf-finish h4{font-size:18px;margin:22px 0 6px}
+.workflow-page .wf-finish .wf-done{
+  min-height:56px;padding:12px 24px;margin-top:20px;
+  background:linear-gradient(120deg,#0e7490,#155e9c);
+  border-color:#67e8f9;color:#fff;
+  box-shadow:0 10px 30px rgba(8,145,178,.45),inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.workflow-page .wf-finish .wf-done:hover{border-color:#a5f3fc}
+.workflow-page .wf-finish .wf-done:focus-visible{outline:3px solid #67e8f9;outline-offset:2px}
+
+/* Copy-field card (OpenCode desktop connect): one row per form field,
+   label + Copy head row, exact value block, hint. API-key row has no
+   button by design. Inert until the .wf-oc-* markup lands. */
+.workflow-page .wf-oc-connect{
+  margin:16px 0;padding:16px 18px;border:1px solid rgba(103,232,249,.35);
+  border-radius:16px;background:rgba(8,145,178,.08);min-width:0;
+}
+.workflow-page .wf-oc-connect h4{font-size:18px;margin:0 0 8px}
+.workflow-page .wf-oc-connect p{line-height:1.65;margin:8px 0}
+.workflow-page .wf-oc-steps{margin:10px 0;padding-left:22px;line-height:1.65}
+.workflow-page .wf-oc-steps li{margin:6px 0}
+.workflow-page .wf-oc-fields{
+  list-style:none;margin:14px 0 0;padding:0;
+  display:grid;gap:10px;
+}
+.workflow-page .wf-oc-field{
+  padding:14px 16px;border:1px solid var(--line-strong);border-radius:14px;
+  background:rgba(15,23,42,.55);min-width:0;
+}
+.workflow-page .wf-oc-field-head{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  justify-content:space-between;
+}
+.workflow-page .wf-oc-field-head strong{font-size:16px;line-height:1.35;min-width:0}
+.workflow-page .wf-oc-field .wf-copy{margin:0;max-width:none;flex:0 0 auto}
+.workflow-page .wf-oc-field .wf-copy .task-copy{
+  min-height:48px;min-width:52px;padding:10px 20px;font-size:15px;
+}
+.workflow-page .wf-oc-value{
+  display:block;margin-top:10px;padding:12px 14px;
+  border:1px solid rgba(103,232,249,.35);border-radius:10px;
+  background:#0b1526;color:#e2e8f0;
+  font-family:var(--font-mono);font-size:14.5px;line-height:1.55;
+  overflow-wrap:anywhere;word-break:break-all;user-select:all;
+}
+.workflow-page .wf-oc-hint{
+  display:block;margin-top:8px;color:var(--muted);
+  font-size:13.5px;line-height:1.55;
+}
+.workflow-page .wf-oc-apikey{border-style:dashed;border-color:rgba(251,191,36,.55)}
+.workflow-page .wf-oc-apikey strong{font-size:16px;line-height:1.35}
+
+@media(min-width:901px){
+  /* Grid-era height:100% (1852/1855) must not apply to flex items;
+     align-items:stretch already equalises paired selector heights. */
+  .workflow-page .wf-guide > .wf-selector,
+  .workflow-page .wf-guide > .wf-start{height:auto}
+  .workflow-page .wf-step.wf-finish{margin:0;padding:34px 38px}
+  /* Copy-field card takes the code area it replaces; the collapsed
+     alternative gets its own row between code and check. */
+  .workflow-page .wf-step[id^="wf-step-"]:has(> .wf-oc-connect){
+    grid-template-areas:
+      "kicker shot" "title shot" "body shot" "links shot" "desk shot"
+      "code code" "alt alt" "check check" "trouble trouble" "done done";
+  }
+  .workflow-page .wf-step[id^="wf-step-"] > .wf-oc-connect{grid-area:code}
+  .workflow-page .wf-step[id^="wf-step-"] > .wf-oc-alt{grid-area:alt}
+}
+
+/* Plain selectors at 901-1100px: ~107-145px per button is too tight for
+   icon + label + in-flow check badge; let the badge wrap under the label
+   and reclaim side padding. Goal/surface cards are excluded. */
+@media(min-width:901px) and (max-width:1100px){
+  .workflow-page .wf-selector:not(.wf-goal):not(.wf-surface):not(:has(> div > button > small)) button{
+    flex-wrap:wrap;row-gap:6px;column-gap:7px;
+    padding-inline:12px;min-width:0;
+  }
+  .workflow-page .wf-selector:not(.wf-goal):not(.wf-surface):not(:has(> div > button > small)) button :is(svg,em){
+    flex:0 0 auto;
+  }
+}
+
+@media(max-width:640px){
+  .workflow-page .wf-oc-connect{padding:14px}
+  .workflow-page .wf-oc-field{padding:12px 14px}
+  .workflow-page .wf-oc-field-head>strong{flex:1 1 100%}
+  .workflow-page .wf-oc-field .wf-copy{flex:1 1 100%;width:100%}
+  .workflow-page .wf-oc-field .wf-copy .task-copy{
+    width:100%;min-height:54px;font-size:16px;
+  }
+  .workflow-page .wf-oc-value{font-size:14px}
+}
+
+/* D1/D5 fix: direct-step Claude fields / advanced details get named
+   full-width rows on desktop instead of auto-placing into the empty
+   desk cell; fields take their own row above code (the .wf-do block
+   already occupies code, so sharing it would overlap), advanced
+   stays on alt; step links may shrink below min-content. Empty
+   fields/alt rows collapse (no row-gap on the step grid). */
+@media(min-width:901px){
+  .workflow-page .wf-step[id^="wf-step-"]:has(> .wf-oc-fields),
+  .workflow-page .wf-step[id^="wf-step-"]:has(> .wf-advanced:not(.wf-oc-alt)){
+    grid-template-areas:
+      "kicker shot" "title shot" "body shot" "links shot" "desk shot"
+      "fields fields" "code code" "alt alt" "check check"
+      "trouble trouble" "done done";
+  }
+  .workflow-page .wf-step[id^="wf-step-"] > .wf-oc-fields{grid-area:fields;min-width:0}
+  .workflow-page .wf-step[id^="wf-step-"] > .wf-advanced:not(.wf-oc-alt){grid-area:alt;min-width:0}
+  .workflow-page .wf-step-link{min-width:0;max-width:100%}
+}
