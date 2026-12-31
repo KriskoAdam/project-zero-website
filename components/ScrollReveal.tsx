@@ -33,9 +33,16 @@ export function ScrollReveal() {
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+      // threshold 0: a whole article can be one huge .section taller than
+      // 10x the mobile viewport, so a ratio threshold would never fire and
+      // the page would stay opacity:0 (blank workflow page on iPhone).
+      { threshold: 0, rootMargin: '0px 0px -40px 0px' },
     );
     [...sections, ...items].forEach((element) => observer.observe(element));
+    // Failsafe: never leave content hidden if the observer misses.
+    const failsafe = window.setTimeout(() => {
+      [...sections, ...items].forEach((element) => element.classList.add('is-visible'));
+    }, 1500);
 
     // Pointer-tracked glow on cards (CSS vars consumed by globals.css).
     const cards = [...document.querySelectorAll<HTMLElement>('.method-card, .info-card, .profile-card')];
@@ -48,6 +55,7 @@ export function ScrollReveal() {
     cards.forEach((card) => card.addEventListener('pointermove', onMove));
 
     return () => {
+      window.clearTimeout(failsafe);
       observer.disconnect();
       cards.forEach((card) => card.removeEventListener('pointermove', onMove));
       document.body.classList.remove('motion-ready');
