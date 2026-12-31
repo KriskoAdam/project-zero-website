@@ -1754,3 +1754,5 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
   .wf-help-template{font-size:14.5px}
   .wf-done,.wf-copy,.wf-code{scroll-margin-bottom:88px}
 }
+.wf-glossary summary{min-height:48px}
+.wf-selected .wf-linkcopy{min-height:48px}
