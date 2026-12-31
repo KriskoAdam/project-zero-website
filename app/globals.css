@@ -2208,4 +2208,5 @@ html:has(.workflow-page){scroll-padding-top:0}
   .workflow-page .wf-phone>strong,.workflow-page .wf-phone>p{display:none}
   .workflow-page .wf-phone .wf-start-actions{margin-top:0}
   .workflow-page .wf-prompt>p.wf-note{display:none}
+  .workflow-page .wf-guide>p.wf-phone-only{display:none}
 }
