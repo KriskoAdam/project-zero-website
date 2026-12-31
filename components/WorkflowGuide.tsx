@@ -139,6 +139,17 @@ const BODYFIX: Record<Locale, { aiFree: string; aiOwn: string; dailyOwn: string;
   ja:{aiFree:'上で選んだ AI（OpenCode、Claude Code、Codex のいずれか）をインストールしてください。サインインもサブスク購入も不要です。下の FreeLLMAPI がモデルを供給します。インストール後は新しいターミナルを開き、バージョンを確認してください。',aiOwn:'上で選んだ AI をインストールし、サインインのステップで自分のアカウントにサインインしてください。インストール後は新しいターミナルを開き、バージョンを確認してください。',dailyOwn:'毎日：Docker を起動し、RedteamAgents フォルダー内で AI を起動し、ウェブサイトからタスクプロンプトを取り、出力を DeepSeek へ、次のプロンプトを AI へ戻してください。このルートでは FreeLLMAPI は不要です。コマンドが見つからない場合は新しいターミナルを開くか環境を確認してください（Windows：PowerShell ではなく Ubuntu）。',dailyFree:'毎日：Docker を起動し、FreeLLMAPI を起動して dashboard が開くか確認し、RedteamAgents フォルダー内で AI を起動し、ウェブサイトからタスクプロンプトを取り、DeepSeek とループしてください。モデルが尽きたら（429）プロバイダーを追加するか無料上限のリセットを待ってください。',phone:'スマートフォンやタブレットだけですか？Tasks、Discord、DeepSeek は使えますが、ローカルセットアップ（Docker、コーディング AI、FreeLLMAPI、RedteamAgents、switch ファイル）には Windows、macOS、Linux のコンピューターが必要です。すべてインストール済みなら日常ステップへ。壊れている場合は下部の修正を使ってください。Windows で WSL/Docker の管理者権限がない場合は所有者/管理者に相談してください。PowerShell は RedteamAgents の対応ルートではありません。'},
 };
 
+
+const TOOLS_HINT: Record<Locale, string> = {
+  en: 'Tiles with ↗ open the official tool page in a new tab, so this guide stays open. Tasks opens here.',
+  sk: 'Dlaždice s ↗ otvoria oficiálnu stránku nástroja v novom tabe, takže tento návod zostane otvorený. Tasks sa otvorí tu.',
+  es: 'Las tarjetas con ↗ abren la página oficial de la herramienta en una pestaña nueva, así esta guía queda abierta. Tasks se abre aquí.',
+  de: 'Kacheln mit ↗ öffnen die offizielle Werkzeugseite in einem neuen Tab, diese Anleitung bleibt offen. Tasks öffnet sich hier.',
+  fr: 'Les tuiles avec ↗ ouvrent la page officielle de l’outil dans un nouvel onglet, ce guide reste ouvert. Tasks s’ouvre ici.',
+  pt: 'Os cartões com ↗ abrem a página oficial da ferramenta num novo separador, este guia fica aberto. Tasks abre aqui.',
+  ja: '↗ のタイルは公式ページを新しいタブで開くので、このガイドは開いたままです。Tasks はここで開きます。',
+};
+
 const thumbnailCredit: Record<Locale, string> = {
   en: 'Image credits: Tool previews are shown only to identify each tool. Product names, logos and screenshots belong to their respective owners (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed, RedteamAgents/NeoTheCapt). Project Zero is not affiliated with, endorsed by, or sponsored by them. FreeLLMAPI screenshot under the MIT License.',
   sk: 'Kredity obrázkov: Náhľady nástrojov slúžia len na ich identifikáciu. Názvy produktov, logá a snímky obrazovky patria ich príslušným vlastníkom (DeepSeek, Anthropic, OpenAI, Anomaly, Discord, Tashfeen Ahmed, RedteamAgents/NeoTheCapt). Project Zero s nimi nie je prepojený, nie je nimi podporovaný ani sponzorovaný. Snímka FreeLLMAPI je pod licenciou MIT.',
@@ -264,7 +275,7 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
     const url = new URL(window.location.href);
     if (osChosen) url.searchParams.set('os', os); else url.searchParams.delete('os');
     url.searchParams.set('ai', ai); url.searchParams.set('free', free ? '1' : '0');
-    url.searchParams.set('route', freeRoute); url.searchParams.set('chip', chip); url.searchParams.set('distro', distro); url.searchParams.set('red', redRoute);
+    url.searchParams.set('route', freeRoute); if (osChosen && os==='macos') url.searchParams.set('chip', chip); else url.searchParams.delete('chip'); if (osChosen && os==='linux') url.searchParams.set('distro', distro); else url.searchParams.delete('distro'); url.searchParams.set('red', redRoute);
     window.localStorage.setItem('wf-done', JSON.stringify(doneSteps));
     window.history.replaceState(null, '', url);
   }, [os, osChosen, ai, free, freeRoute, chip, distro, redRoute, ready, doneSteps]);
@@ -330,9 +341,9 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
       <h2>{t.guide}</h2><p>{t.guideLead}</p><p className="wf-route-desc">{BODYFIX[locale].phone}</p>
       <noscript><p className="wf-note">{BX[locale].noJs}</p></noscript>
       <div className="wf-selector"><span>1. {t.os}</span><div role="group" aria-label={t.os}>
-        <button className={os==='windows'?'active':''} aria-pressed={os==='windows'} onClick={()=>{setOs('windows'); setOsChosen(true); setFreeRoute('docker');}}><AppWindow size={20}/>Windows</button>
-        <button className={os==='macos'?'active':''} aria-pressed={os==='macos'} onClick={()=>{setOs('macos'); setOsChosen(true);}}><Apple size={20}/>macOS</button>
-        <button className={os==='linux'?'active':''} aria-pressed={os==='linux'} onClick={()=>{setOs('linux'); setOsChosen(true);}}><Terminal size={20}/>Linux</button>
+        <button className={osChosen&&os==='windows'?'active':''} aria-pressed={osChosen&&os==='windows'} onClick={()=>{setOs('windows'); setOsChosen(true); setFreeRoute('docker');}}><AppWindow size={20}/>Windows</button>
+        <button className={osChosen&&os==='macos'?'active':''} aria-pressed={osChosen&&os==='macos'} onClick={()=>{setOs('macos'); setOsChosen(true);}}><Apple size={20}/>macOS</button>
+        <button className={osChosen&&os==='linux'?'active':''} aria-pressed={osChosen&&os==='linux'} onClick={()=>{setOs('linux'); setOsChosen(true);}}><Terminal size={20}/>Linux</button>
       </div><p className="wf-route-desc">{BX[locale].osHelp}</p></div>
       {os==='macos' && <div className="wf-selector"><span>2. {SEL[locale].chip}</span><div role="group" aria-label={SEL[locale].chip}>
         <button className={chip==='arm64'?'active':''} aria-pressed={chip==='arm64'} onClick={()=>setChip('arm64')}>Apple Silicon (M1–M4)</button>
@@ -380,7 +391,7 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
         <h4>{x.task}</h4><ul>{x.taskList.map((v: string) => <li key={v}>{fill(v)}</li>)}</ul>
       </section>
     </section>
-    <section className="article-section"><h2>{c.tools}</h2>
+    <section className="article-section"><h2>{c.tools}</h2><p>{TOOLS_HINT[locale]}</p>
       <div className="wf-tools">{tools.map(([name, img, href], i) => <a key={name} className="wf-tool" href={name === 'Tasks' ? `/${locale}/tasks` : href} target={name === 'Tasks' ? undefined : '_blank'} rel="noreferrer"><img src={`/workflow-tools/${img}.svg`} alt={`${name === 'Tasks' ? TASKS_LABEL[locale] : name} — ${t.toolsDesc[i]}`} width={800} height={500} loading="lazy" /><strong>{name === 'Tasks' ? TASKS_LABEL[locale] : name}{name === 'Tasks' ? '' : ' ↗'}</strong><span>{t.toolsDesc[i]}</span></a>)}</div>
       <p className="wf-credits">{thumbnailCredit[locale]}</p>
       <p>{c.note}</p>
