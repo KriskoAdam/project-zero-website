@@ -8,7 +8,7 @@ export const workflowLinks = [
   ['Discord invite', 'https://discord.gg/VW7K2w3Dk'],
 ] as const;
 
-export type WorkflowContent = { title: string; lead: string; steps: readonly (readonly [string, string])[]; promptTitle: string; prompt: string; redTitle: string; red: string; tools: string; note: string; other: string; otherHref: string };
+export type WorkflowContent = { title: string; lead: string; steps: readonly (readonly string[])[]; promptTitle: string; prompt: string; redTitle: string; red: string; tools: string; note: string; other: string; otherHref: string };
 
 export const workflowByLocale: Record<Locale, WorkflowContent> = {
 en: {
