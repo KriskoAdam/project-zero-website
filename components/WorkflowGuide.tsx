@@ -369,7 +369,9 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
   const effSurface: AiSurface = needsTerminal && surface === 'desktop' ? 'both' : surface;
   const codexCtx = { surface, os, needsTerminal, distro, free: effFree, freeRoute };
   const codexEff = codexEffectiveSurface(codexCtx);
-  const claudeEff = claudeEffectiveSurface(effSurface, os, distro === 'other' ? 'arch' : distro);
+  // Distro unanswered is not a block: only a chosen non-Debian distro
+  // forces the Claude terminal fallback.
+  const claudeEff = claudeEffectiveSurface(effSurface, os, distroChosen ? (distro === 'other' ? 'arch' : distro) : 'debian');
   const surf: AiSurface = effAi === 'codex' ? codexEff : effAi === 'claude' ? claudeEff : effSurface;
   const shownSurface: AiSurface = surf;
   const recRoute: FreeRoute = os === 'windows' && (needsTerminal || (goal === 'ai' && surfaceChosen && surf !== 'desktop')) ? 'docker' : 'desktop';
@@ -393,8 +395,15 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
   const osDisplay = osChosen ? osName : t.os;
   const aiSurfaceName = effAi === 'claude' ? (shownSurface === 'desktop' ? 'Claude Desktop' : shownSurface === 'both' ? 'Claude Desktop + Claude Code' : 'Claude Code') : effAi === 'codex' ? (shownSurface === 'desktop' ? 'Codex (ChatGPT app)' : shownSurface === 'both' ? 'Codex (ChatGPT app + terminal)' : 'Codex') : 'OpenCode';
   const aiName = aiSurfaceName + (effFree ? ' + FreeLLMAPI (' + (freeRoute === 'docker' ? 'Docker' : EXTRA[locale].desktop) + ')' : '');
-  const surfSuffix = surfaceChosen ? ' (' + surfLabels[shownSurface] + ')' : '';
-  const aiDisplay = goal === 'opencode-free' ? 'OpenCode + FreeLLMAPI' + surfSuffix : goal === 'deepseek' ? 'DeepSeek' : !aiChosen ? t.ai : aiSurfaceName + (!freeChosen && (goal==='full'||goal==='redteam'||goal==='ai') ? '' : effFree ? ' + FreeLLMAPI' + (routeChosen ? ' (' + (freeRoute === 'docker' ? 'Docker' : EXTRA[locale].desktop) + ')' : '') : ' + ' + t.own) + surfSuffix;
+  // Summary names the surface once: the localized surface label already
+  // contains the AI name (e.g. "Claude Desktop app"), so never append it
+  // again after a name that already says it ("Claude Desktop (Claude
+  // Desktop app)"). Both keeps the combined name; OpenCode both adds
+  // the both label because its plain name does not say it.
+  const aiBaseName = !surfaceChosen ? aiSurfaceName
+    : shownSurface === 'both' ? aiSurfaceName + (effAi === 'opencode' ? ' (' + surfLabels.both + ')' : '')
+    : surfLabels[shownSurface];
+  const aiDisplay = goal === 'opencode-free' ? aiBaseName + ' + FreeLLMAPI' : goal === 'deepseek' ? 'DeepSeek' : !aiChosen ? t.ai : aiBaseName + (!freeChosen && (goal==='full'||goal==='redteam'||goal==='ai') ? '' : effFree ? ' + FreeLLMAPI' + (routeChosen ? ' (' + (freeRoute === 'docker' ? 'Docker' : EXTRA[locale].desktop) + ')' : '') : ' + ' + t.own);
   const term = nativeWindows ? 'PowerShell' : os === 'windows' ? 'Ubuntu (WSL2) terminal — NOT PowerShell' : os === 'macos' ? 'Terminal' : 'terminal';
   const termLabel = nativeWindows ? 'PowerShell' : TERM[locale][os];
   const x = EXTRA[locale];
@@ -589,7 +598,7 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
         <button className={surfaceChosen&&(needsTerminal ? surface==='both' : surface==='desktop')?'active':''} aria-pressed={surfaceChosen&&(needsTerminal ? surface==='both' : surface==='desktop')} onClick={()=>{setSurface(needsTerminal ? 'both' : 'desktop'); setSurfaceChosen(true); if(!routeChosen && goal==='ai') setFreeRoute('desktop');}}><Monitor size={20}/>{needsTerminal ? surfLabels.both : surfLabels.desktop}<small>{needsTerminal ? REDONLY[locale].desktopBothDesc : surfDescs.desktop}</small></button>
         <button className={surfaceChosen&&surface==='terminal'?'active':''} aria-pressed={surfaceChosen&&surface==='terminal'} onClick={()=>{setSurface('terminal'); setSurfaceChosen(true); if(!routeChosen && goal==='ai' && os==='windows') setFreeRoute('docker');}}><Terminal size={20}/>{surfLabels.terminal}{goal==='opencode-free' && os==='windows' ? ' (PowerShell)' : ''}<small>{surfDescs.terminal}</small></button>
         {!needsTerminal && <button className={surfaceChosen&&surface==='both'?'active':''} aria-pressed={surfaceChosen&&surface==='both'} onClick={()=>{setSurface('both'); setSurfaceChosen(true); if(!routeChosen && goal==='ai' && os==='windows') setFreeRoute('docker');}}><Monitor size={20}/>{surfLabels.both}<small>{surfDescs.both}</small></button>}
-      </div>{surfHelp && <p className="wf-route-desc">{surfHelp}</p>}{needsTerminal && <p className="wf-route-desc">{aiKnown && effAi === 'opencode' ? OCX[locale].terminalRequired : gate.terminalRequired}</p>}{aiKnown && effAi === 'codex' && codexGateText(locale, codexCtx) && <p className="wf-route-desc">{codexGateText(locale, codexCtx)}</p>}{aiKnown && effAi === 'claude' && claudeGateText(locale, surface, os, distro === 'other' ? 'arch' : distro) && <p className="wf-route-desc">{claudeGateText(locale, surface, os, distro === 'other' ? 'arch' : distro)}</p>}</div>}
+      </div>{surfHelp && <p className="wf-route-desc">{surfHelp}</p>}{needsTerminal && <p className="wf-route-desc">{aiKnown && effAi === 'opencode' ? OCX[locale].terminalRequired : gate.terminalRequired}</p>}{aiKnown && effAi === 'codex' && codexGateText(locale, codexCtx) && <p className="wf-route-desc">{codexGateText(locale, codexCtx)}</p>}{aiKnown && effAi === 'claude' && claudeGateText(locale, surface, os, distroChosen ? (distro === 'other' ? 'arch' : distro) : 'debian') && <p className="wf-route-desc">{claudeGateText(locale, surface, os, distroChosen ? (distro === 'other' ? 'arch' : distro) : 'debian')}</p>}</div>}
       {goalChosen && effFree && goal!=='deepseek' && goal!=='opencode-free' && <div className="wf-selector"><span>{installQ}. {SEL[locale].install}</span><div role="group" aria-label={SEL[locale].install}>
         <button className={routeChosen&&freeRoute==='desktop'?'active':''} aria-pressed={routeChosen&&freeRoute==='desktop'} onClick={()=>{setFreeRoute('desktop'); setRouteChosen(true);}}><Monitor size={20}/>{SEL[locale].desktop}{recRoute==='desktop' && <em className="wf-rec">{ux.rec}</em>}</button>
         <button className={routeChosen&&freeRoute==='docker'?'active':''} aria-pressed={routeChosen&&freeRoute==='docker'} onClick={()=>{setFreeRoute('docker'); setRouteChosen(true);}}><Cpu size={20}/>{SEL[locale].docker}{recRoute==='docker' && <em className="wf-rec">{ux.rec}</em>}</button>
