@@ -25,6 +25,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   ];
   const linksAfter = [
     [`/${locale}/tasks`, tasksUi[locale].nav],
+    [`/${locale}/workflow`, ({ en: 'Workflow', sk: 'Workflow', es: 'Flujo', de: 'Workflow', fr: 'Flux', pt: 'Fluxo', ja: 'ワークフロー' } as const)[locale]],
     [homePrefix + '#join', c.joinNav],
     [homePrefix + '#support', supportLabel],
   ];

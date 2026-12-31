@@ -9,7 +9,7 @@ export function middleware(request: NextRequest) {
   }
   if (request.nextUrl.pathname === '/workflow') {
     const saved = request.cookies.get('pzero-locale')?.value;
-    const locale = saved === 'es' ? 'es' : 'en';
+    const locale = locales.includes(saved ?? '') ? saved : 'en';
     return NextResponse.redirect(new URL(`/${locale}/workflow`, request.url));
   }
   if (request.nextUrl.pathname === '/') {

@@ -32,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
   const researchPages = [
     { slug: 'research', priority: 0.9 },
+    { slug: 'workflow', priority: 0.9 },
     { slug: 'mariko-security', priority: 0.85 },
     { slug: 'firmware-analysis', priority: 0.85 },
   ].flatMap(({ slug, priority }) =>
