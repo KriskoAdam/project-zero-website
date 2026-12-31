@@ -7,8 +7,8 @@ import { validateTasks } from '@/lib/task-validation.mjs';
  * Shared, editable task data — one format, no projections.
  *
  * lib/tasks.ts is the seed. The admin panel edits a copy stored in KV
- * under pz:tasks-data:v29 as:
- *   { version: 28, updatedAt, tasks: [...active...], archived: [...] }
+ * under pz:tasks-data:v30 as:
+ *   { version: 30, updatedAt, tasks: [...active...], archived: [...] }
  *
  * Reading returns the active tasks exactly as stored: no seed tasks
  * are injected, nothing is renumbered and no legacy phase projection
@@ -20,10 +20,10 @@ import { validateTasks } from '@/lib/task-validation.mjs';
  * separate hashes and are never changed here.
  */
 
-const TASKS_KEY = 'pz:tasks-data:v29';
-const TASKS_BACKUP_KEY = 'pz:tasks-data:v29:backup';
-const TASKS_STAGING_KEY = 'pz:tasks-data:v29:staging';
-export const TASKS_STORAGE_VERSION = 29;
+const TASKS_KEY = 'pz:tasks-data:v30';
+const TASKS_BACKUP_KEY = 'pz:tasks-data:v30:backup';
+const TASKS_STAGING_KEY = 'pz:tasks-data:v30:staging';
+export const TASKS_STORAGE_VERSION = 30;
 const MAX_ARCHIVED = 100;
 export const CLAIMS_KEY = 'pz:task-claims';
 export const SUBMISSIONS_KEY = 'pz:task-submissions';

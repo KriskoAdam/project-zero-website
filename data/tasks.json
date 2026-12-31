@@ -1,43 +1,43 @@
 {
-  "version": 29,
-  "phase": 10,
+  "version": 30,
+  "phase": 11,
   "language": "en",
   "tasks": [
     {
       "number": 1,
-      "id": "phase10-1-privileged-entry-fs-gmmu-gpu-closure",
-      "title": "Privileged Entry, Filesystem and GPU Boundary Closure",
-      "output": "PHASE10_01_PRIVILEGED_ENTRY_FS_GMMU_GPU_CLOSURE.md"
+      "id": "phase11-1-fsp-srv-foreign-pid-nvservices-gmmu-boundary",
+      "title": "FSP-SRV Foreign-PID Usability and NVServices Trust Boundary",
+      "output": "PHASE11_01_FSP_SRV_FOREIGN_PID_NVSVCS_GMMU_BOUNDARY.md"
     },
     {
       "number": 2,
-      "id": "phase10-2-browser-album-ns-applet-reachability-closure",
-      "title": "Browser, Album and Applet Input-to-Sink Closure",
-      "output": "PHASE10_02_BROWSER_ALBUM_NS_APPLET_REACHABILITY_CLOSURE.md"
+      "id": "phase11-2-webkit-alloc-failure-reachability-applet",
+      "title": "WebKit Allocation-Failure Reachability and Applet Input Boundaries",
+      "output": "PHASE11_02_WEBKIT_ALLOC_FAILURE_REACHABILITY_APPLET.md"
     },
     {
       "number": 3,
-      "id": "phase10-3-peripheral-wireless-input-closure",
-      "title": "Peripheral and Wireless Input Boundary Closure",
-      "output": "PHASE10_03_PERIPHERAL_WIRELESS_INPUT_CLOSURE.md"
+      "id": "phase11-3-peripheral-wireless-reachability-closure",
+      "title": "Peripheral and Wireless Reachability Closure",
+      "output": "PHASE11_03_PERIPHERAL_WIRELESS_REACHABILITY_CLOSURE.md"
     },
     {
       "number": 4,
-      "id": "phase10-4-network-tls-socket-boundary-closure",
-      "title": "Network, TLS and Socket Input Boundary Closure",
-      "output": "PHASE10_04_NETWORK_TLS_SOCKET_BOUNDARY_CLOSURE.md"
+      "id": "phase11-4-network-alloc-proxy-tls-crl-closure",
+      "title": "Network Parser Allocations, Proxy Reuse and TLS/CRL Invocation",
+      "output": "PHASE11_04_NETWORK_ALLOC_PROXY_TLS_CRL_CLOSURE.md"
     },
     {
       "number": 5,
-      "id": "phase10-5-ipc-descriptor-authorization-buffer-closure",
-      "title": "IPC Descriptor, Authorization and Output-Buffer Audit",
-      "output": "PHASE10_05_IPC_DESCRIPTOR_AUTHORIZATION_BUFFER_CLOSURE.md"
+      "id": "phase11-5-descriptor-caller-identity-csrng-closure",
+      "title": "Descriptor Trust, Caller Identity and CSRNG Writer Bounds",
+      "output": "PHASE11_05_DESCRIPTOR_CALLER_IDENTITY_CSRNG_CLOSURE.md"
     },
     {
       "number": 6,
-      "id": "phase10-6-provenance-certificate-media-closure",
-      "title": "Firmware Provenance, Certificate Policy and Local-Media Boundaries",
-      "output": "PHASE10_06_PROVENANCE_CERTIFICATE_MEDIA_CLOSURE.md"
+      "id": "phase11-6-provenance-certificate-media-redo",
+      "title": "Firmware Provenance, Certificate Policy and Local-Media Boundaries (Redo)",
+      "output": "PHASE11_06_PROVENANCE_CERTIFICATE_MEDIA_REDO.md"
     }
   ]
 }
