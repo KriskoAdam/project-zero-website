@@ -1665,6 +1665,18 @@ main, footer { position: relative; z-index: 1; }
 .wf-trouble-one p{margin:0 0 14px;line-height:1.65}
 .wf-help-template{white-space:pre-wrap;word-break:break-word;padding:16px;border:1px solid rgba(148,163,184,.35);border-radius:16px;background:rgba(15,23,42,.5);line-height:1.6;font-size:14px}
 @media(max-width:640px){.wf-trouble{padding:4px 12px}.wf-trouble summary{font-size:15px}}
+.wf-trouble-head{display:block;font-size:17px;line-height:1.45;margin:10px 0 4px}
+.wf-trouble .wf-trouble-one{background:rgba(15,23,42,.35)}
+.wf-trouble-fix ol{margin:0 0 12px;padding-left:24px;line-height:1.65}
+.wf-trouble-fix li{margin:7px 0}
+.wf-trouble-cmd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(2,6,23,.55)}
+.wf-trouble-cmd code{flex:1 1 220px;word-break:break-all;font-size:14px}
+.wf-trouble-cmd span{font-size:13.5px;opacity:.85}
+.wf-trouble-done{margin:12px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);line-height:1.6}
+.wf-ladder-key{font-size:15.5px;line-height:1.65}
+.wf-trouble-search{width:100%;min-height:52px;margin:18px 0 6px;padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.5);background:rgba(15,23,42,.6);color:inherit;font-size:16px}
+.wf-trouble-search:focus-visible{outline:3px solid #67e8f9;outline-offset:2px}
+
 .wf-shot{margin:14px 0}
 .wf-shot figcaption{font-size:13.5px;opacity:.75;margin-top:6px}
 
@@ -1700,4 +1712,45 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
 @media(max-width:380px){
   .wf-languages a{flex-basis:calc(33.333% - 6px)}
   .wf-tool span{font-size:13.5px}
+}
+
+/* Sequential one-command-at-a-time guide blocks (beginner P0) */
+.wf-seqhint{margin:10px 0 0;font-weight:700;line-height:1.55;color:#bae6fd}
+.wf-termhow-top{margin-top:10px;border:1px solid rgba(103,232,249,.35);border-radius:12px}
+.wf-seq{margin:12px 0 0;padding-left:22px;line-height:1.65}
+.wf-seq>li{margin:10px 0;overflow-wrap:anywhere}
+.wf-seq>li.wf-stop{list-style:none;margin-left:-22px;padding:14px 16px;border:2px solid #f59e0b;border-radius:14px;background:rgba(245,158,11,.14);font-weight:700}
+.wf-cmd{list-style:none;margin-left:-22px}
+.wf-cmd-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid rgba(103,232,249,.35);border-bottom:none;border-radius:14px 14px 0 0;background:#0b1526;color:#a5f3fc;font-size:14px}
+.wf-cmd-head .wf-copy{margin:0;max-width:none}
+.wf-cmd-head .task-copy{min-height:52px;min-width:52px;padding:10px 22px;font-size:15px}
+.wf-cmd pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;background:rgba(2,6,23,.88);border:1px solid rgba(103,232,249,.35);border-radius:0 0 14px 14px;padding:16px 14px;line-height:1.65;font-size:14px;font-family:var(--font-mono);margin:0}
+@media(max-width:640px){
+  .wf-cmd-head{padding:12px}
+  .wf-cmd-head>span{flex:1 1 100%}
+  .wf-cmd-head .wf-copy{flex:1 1 100%;width:100%}
+  .wf-cmd-head .task-copy{width:100%;min-height:54px;font-size:16px}
+  .wf-cmd pre{font-size:13.5px}
+}
+@media(max-width:640px){.wf-cmd pre{font-size:14.5px;line-height:1.65}}
+
+/* FreeLLMAPI desktop step: big clickable download/dashboard buttons */
+.wf-desk-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.wf-desk-button{display:inline-flex;align-items:center;min-height:52px;padding:12px 18px;border-radius:12px;border:1px solid rgba(125,211,252,.55);background:rgba(14,116,233,.22);color:inherit;font-weight:700;text-decoration:none}
+.wf-desk-button:hover,.wf-desk-button:focus-visible{background:rgba(14,116,233,.38);outline:2px solid rgba(125,211,252,.8);outline-offset:2px}
+.wf-desk-file,.wf-desk-success{flex-basis:100%;margin:2px 0;font-size:15px;line-height:1.6}
+.wf-desk-file code{font-size:14px;word-break:break-all}
+@media (max-width:640px){.wf-desk-button{flex-basis:100%;justify-content:center}}
+@media(max-width:640px){
+  .mobile-toggle{min-width:48px;min-height:48px;padding:12px}
+  .language-select select{min-height:48px;font-size:16px;padding:10px 12px}
+  .nav-github,.nav-discord{min-height:48px;font-size:14px}
+  .nav-dropdown-menu a{min-height:48px;display:flex;align-items:center}
+  .guide-tab{min-height:48px;display:inline-flex;align-items:center;font-size:14px}
+  .workflow-page :is(h1,h2,h3,p,li,dd,figcaption){overflow-wrap:anywhere}
+  .workflow-page img{max-width:100%;height:auto}
+  .wf-step .section-kicker{font-size:11.5px}
+  .wf-rec{font-size:12px}
+  .wf-help-template{font-size:14.5px}
+  .wf-done,.wf-copy,.wf-code{scroll-margin-bottom:88px}
 }

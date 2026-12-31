@@ -114,15 +114,17 @@ export const COPYFAIL: Record<Locale, string> = {
   ja: 'コピーに失敗しました。テキストを選択して手動でコピーしてください',
 };
 
-/** Caption under every step screenshot. */
+/** Caption under every step card. Cards are composed guides (title + screenshot
+ *  + side box + green success line), NOT a photo of one real screen — the
+ *  caption must say what to look for, never promise the screen looks like this. */
 export const SHOTCAP: Record<Locale, string> = {
-  en: 'Your screen should look like this (names and numbers may differ).',
-  sk: 'Tvoja obrazovka má vyzerať takto (mená a čísla sa môžu líšiť).',
-  es: 'Tu pantalla debería verse así (los nombres y números pueden diferir).',
-  de: 'Dein Bildschirm sollte so aussehen (Namen und Zahlen können abweichen).',
-  fr: 'Votre écran devrait ressembler à ceci (les noms et chiffres peuvent différer).',
-  pt: 'O seu ecrã deve parecer-se com isto (nomes e números podem diferir).',
-  ja: 'あなたの画面はこのようになるはずです（名前や数字は異なる場合があります）。',
+  en: 'This picture is a guide, not your exact screen. Look for the name, button or green “Success” result shown here — that is what success looks like. Your own screen will not have this title or green line.',
+  sk: 'Tento obrázok je pomôcka, nie tvoja presná obrazovka. Hľadaj názov, tlačidlo alebo zelený výsledok „Success“ z obrázka — takto vyzerá úspech. Na tvojej obrazovke tento nadpis ani zelený riadok nebude.',
+  es: 'Esta imagen es una guía, no tu pantalla exacta. Busca el nombre, el botón o el resultado verde «Success» de la imagen: así se ve el éxito. En tu pantalla no habrá este título ni la línea verde.',
+  de: 'Dieses Bild ist eine Hilfe, nicht dein genauer Bildschirm. Suche den Namen, die Schaltfläche oder das grüne „Success“-Ergebnis aus dem Bild — so sieht Erfolg aus. Auf deinem Bildschirm gibt es diese Überschrift und die grüne Zeile nicht.',
+  fr: 'Cette image est un guide, pas votre écran exact. Cherchez le nom, le bouton ou le résultat vert « Success » montré ici : c’est à cela que ressemble la réussite. Votre écran n’aura ni ce titre ni cette ligne verte.',
+  pt: 'Esta imagem é um guia, não o seu ecrã exato. Procure o nome, o botão ou o resultado verde «Success» da imagem — é assim que o sucesso se parece. No seu ecrã não haverá este título nem a linha verde.',
+  ja: 'この画像は案内図で、あなたの画面そのものではありません。画像にある名前・ボタン・緑色の「Success」の結果を探してください。それが成功の目印です。あなたの画面にこの見出しや緑の行はありません。',
 };
 
 /** One-command-at-a-time hint + stop banner (Linux logout split). */
