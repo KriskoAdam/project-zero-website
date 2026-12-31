@@ -1,31 +1,43 @@
 {
-  "version": 28,
-  "phase": 9,
+  "version": 29,
+  "phase": 10,
   "language": "en",
   "tasks": [
     {
-      "number": 1,
-      "id": "phase9-1-privileged-entry-gpu-fs-boundary",
-      "title": "Privileged Entry, Filesystem and GPU Boundary Audit",
-      "output": "PHASE9_01_PRIVILEGED_ENTRY_GPU_FS_BOUNDARY_AUDIT.md"
+      "number": "1",
+      "id": "phase10-1-privileged-entry-fs-gmmu-gpu-closure",
+      "title": "Privileged Entry, Filesystem and GPU Boundary Closure",
+      "output": "PHASE10_01_PRIVILEGED_ENTRY_FS_GMMU_GPU_CLOSURE.md"
     },
     {
-      "number": 2,
-      "id": "phase9-2-applet-browser-game-ns-boundary",
-      "title": "Applet, Browser and Game-Service Input Boundary Audit",
-      "output": "PHASE9_02_APPLET_BROWSER_GAME_NS_BOUNDARY_AUDIT.md"
+      "number": "2",
+      "id": "phase10-2-browser-album-ns-applet-reachability-closure",
+      "title": "Browser, Album and Applet Input-to-Sink Closure",
+      "output": "PHASE10_02_BROWSER_ALBUM_NS_APPLET_REACHABILITY_CLOSURE.md"
     },
     {
-      "number": 3,
-      "id": "phase9-3-nfc-lp2p-peer-wkc-usb-hid-closure",
-      "title": "Peripheral and Callback Input Boundary Closure",
-      "output": "PHASE9_03_NFC_LP2P_PEER_WKC_USB_HID_CLOSURE.md"
+      "number": "3",
+      "id": "phase10-3-peripheral-wireless-input-closure",
+      "title": "Peripheral and Wireless Input Boundary Closure",
+      "output": "PHASE10_03_PERIPHERAL_WIRELESS_INPUT_CLOSURE.md"
     },
     {
-      "number": 4,
-      "id": "phase9-4-network-tls-bsd-settings-bluetooth",
-      "title": "Network and Configuration Trust Boundary Audit",
-      "output": "PHASE9_04_NETWORK_TLS_BSD_SETTINGS_BLUETOOTH_AUDIT.md"
+      "number": "4",
+      "id": "phase10-4-network-tls-socket-boundary-closure",
+      "title": "Network, TLS and Socket Input Boundary Closure",
+      "output": "PHASE10_04_NETWORK_TLS_SOCKET_BOUNDARY_CLOSURE.md"
+    },
+    {
+      "number": "5",
+      "id": "phase10-5-ipc-descriptor-authorization-buffer-closure",
+      "title": "IPC Descriptor, Authorization and Output-Buffer Audit",
+      "output": "PHASE10_05_IPC_DESCRIPTOR_AUTHORIZATION_BUFFER_CLOSURE.md"
+    },
+    {
+      "number": "6",
+      "id": "phase10-6-provenance-certificate-media-closure",
+      "title": "Firmware Provenance, Certificate Policy and Local-Media Boundaries",
+      "output": "PHASE10_06_PROVENANCE_CERTIFICATE_MEDIA_CLOSURE.md"
     }
   ]
 }
