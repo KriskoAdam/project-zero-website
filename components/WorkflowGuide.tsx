@@ -240,6 +240,9 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
   const [chipChosen, setChipChosen] = useState(false);
   const [distroChosen, setDistroChosen] = useState(false);
   const [routeChosen, setRouteChosen] = useState(false);
+  const [aiChosen, setAiChosen] = useState(false);
+  const [freeChosen, setFreeChosen] = useState(false);
+  const [redChosen, setRedChosen] = useState(false);
   const [ready, setReady] = useState(false);
   const [doneSteps, setDoneSteps] = useState<number[]>([]);
   const [troubleQuery, setTroubleQuery] = useState('');
@@ -257,38 +260,48 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
     if (!q.get('os') && coarse) { so = null; try { window.localStorage.removeItem('wf-os'); } catch {} }
     const sa = saved('ai'), sf = saved('free'), sr = saved('route'), sc = saved('chip'), sd = saved('distro'), sRed = saved('red');
     if (so === 'windows' || so === 'macos' || so === 'linux') { setOs(so); setOsChosen(true); }
-    if (sa === 'opencode' || sa === 'claude' || sa === 'codex') setAi(sa);
-    if (sf !== null) setFree(sf === '1');
+    if (sa === 'opencode' || sa === 'claude' || sa === 'codex') { setAi(sa); if (q.get('ai')) setAiChosen(true); }
+    if (sf !== null) { setFree(sf === '1'); if (q.get('free') !== null) setFreeChosen(true); }
     if (sr === 'desktop' || sr === 'docker') { setFreeRoute(sr); if (q.get('route')) setRouteChosen(true); }
     if (sc === 'arm64' || sc === 'x64') { setChip(sc); if (q.get('chip')) setChipChosen(true); }
     if (sd === 'debian' || sd === 'fedora' || sd === 'arch') { setDistro(sd); if (q.get('distro')) setDistroChosen(true); }
-    if (sRed === 'native' || sRed === 'docker') setRedRoute(sRed);
+    if (sRed === 'native' || sRed === 'docker') { setRedRoute(sRed); if (q.get('red')) setRedChosen(true); }
     try { const d = JSON.parse(window.localStorage.getItem('wf-done') || '[]'); if (Array.isArray(d)) setDoneSteps(d.filter((v: any) => Number.isInteger(v))); } catch {}
     setReady(true);
   }, []);
   useEffect(() => {
     if (!ready) return;
+    // Only answers the user actually tapped (or opened via a setup link)
+    // are saved and written into the URL. Untapped defaults are just the
+    // recommended example path shown below; writing them would make the
+    // copied setup link claim choices the beginner never made.
     if (osChosen) window.localStorage.setItem('wf-os', os);
-    window.localStorage.setItem('wf-ai', ai);
-    window.localStorage.setItem('wf-free', free ? '1' : '0');
-    window.localStorage.setItem('wf-route', freeRoute);
-    window.localStorage.setItem('wf-chip', chip);
-    window.localStorage.setItem('wf-distro', distro);
-    window.localStorage.setItem('wf-red', redRoute);
+    if (aiChosen) window.localStorage.setItem('wf-ai', ai);
+    if (freeChosen) window.localStorage.setItem('wf-free', free ? '1' : '0');
+    if (routeChosen) window.localStorage.setItem('wf-route', freeRoute);
+    if (chipChosen) window.localStorage.setItem('wf-chip', chip);
+    if (distroChosen) window.localStorage.setItem('wf-distro', distro);
+    if (redChosen) window.localStorage.setItem('wf-red', redRoute);
     const url = new URL(window.location.href);
     if (osChosen) url.searchParams.set('os', os); else url.searchParams.delete('os');
-    url.searchParams.set('ai', ai); url.searchParams.set('free', free ? '1' : '0');
-    url.searchParams.set('route', freeRoute); if (osChosen && os==='macos' && chipChosen) url.searchParams.set('chip', chip); else url.searchParams.delete('chip'); if (osChosen && os==='linux' && distroChosen) url.searchParams.set('distro', distro); else url.searchParams.delete('distro'); url.searchParams.set('red', redRoute);
+    if (aiChosen) url.searchParams.set('ai', ai); else url.searchParams.delete('ai');
+    if (freeChosen) url.searchParams.set('free', free ? '1' : '0'); else url.searchParams.delete('free');
+    if (free && routeChosen) url.searchParams.set('route', freeRoute); else url.searchParams.delete('route'); if (osChosen && os==='macos' && chipChosen) url.searchParams.set('chip', chip); else url.searchParams.delete('chip'); if (osChosen && os==='linux' && distroChosen) url.searchParams.set('distro', distro); else url.searchParams.delete('distro');
+    if (redChosen) url.searchParams.set('red', redRoute); else url.searchParams.delete('red');
     window.localStorage.setItem('wf-done', JSON.stringify(doneSteps));
     window.history.replaceState(null, '', url);
-  }, [os, osChosen, ai, free, freeRoute, chip, distro, chipChosen, distroChosen, redRoute, ready, doneSteps]);
+  }, [os, osChosen, ai, aiChosen, free, freeChosen, freeRoute, routeChosen, chip, distro, chipChosen, distroChosen, redRoute, redChosen, ready, doneSteps]);
   const effAi = ai;
-  const osName = os === 'windows' ? 'Windows + WSL2 Ubuntu' : os === 'macos' ? 'macOS (' + (chip === 'arm64' ? 'Apple Silicon' : 'Intel') + ')' : 'Linux (' + (distro === 'debian' ? 'Ubuntu/Debian' : distro === 'fedora' ? 'Fedora' : 'Arch') + ')';
+  const osName = os === 'windows' ? 'Windows + WSL2 Ubuntu' : os === 'macos' ? 'macOS' + (chipChosen ? ' (' + (chip === 'arm64' ? 'Apple Silicon' : 'Intel') + ')' : '') : 'Linux' + (distroChosen ? ' (' + (distro === 'debian' ? 'Ubuntu/Debian' : distro === 'fedora' ? 'Fedora' : 'Arch') + ')' : '');
   const osDisplay = osChosen ? osName : t.os;
   const aiName = (ai === 'claude' ? 'Claude Code' : ai === 'codex' ? 'Codex' : 'OpenCode') + (free ? ' + FreeLLMAPI (' + (freeRoute === 'docker' ? 'Docker' : EXTRA[locale].desktop) + ')' : '');
+  // Summary/kickers must not claim a setup the user has not answered yet:
+  // until each question is tapped, show the question itself, not the default.
+  const aiDisplay = !aiChosen ? t.ai : (ai === 'claude' ? 'Claude Code' : ai === 'codex' ? 'Codex' : 'OpenCode') + (!freeChosen ? '' : free ? ' + FreeLLMAPI' + (routeChosen ? ' (' + (freeRoute === 'docker' ? 'Docker' : EXTRA[locale].desktop) + ')' : '') : '');
   const term = os === 'windows' ? 'Ubuntu (WSL2) terminal — NOT PowerShell' : os === 'macos' ? 'Terminal' : 'terminal';
   const termLabel = TERM[locale][os]; // localized chip; English term stays for comment localization keys
   const x = EXTRA[locale];
+  const redDisplay = redChosen ? (redRoute === 'docker' ? x.dockerAll : x.native) : x.redRoute;
   const redFolder = redRoute === 'docker' ? '~/redteam-docker' : `~/redteam-${effAi}`;
   const prep = os === 'windows' ? '# 1) FIRST, separately in PowerShell (Administrator), run: wsl --install -d Ubuntu\n#    (Do NOT paste that line into Ubuntu. The copy button below copies only Ubuntu commands.)\n# Restart if Windows asks. Open Ubuntu from Start, create username/password.\n# 2) Install Docker Desktop from https://www.docker.com/products/docker-desktop/ (WSL2 backend), start it, Settings > Resources > WSL Integration > enable Ubuntu.\n# 3) Then INSIDE Ubuntu terminal (not PowerShell):\nsudo apt update && sudo apt install -y git curl jq sqlite3 python3 ca-certificates nodejs npm\ngit --version && curl --version && jq --version && sqlite3 --version && node --version && npm --version && npx --version\ndocker --version && docker compose version && docker info\n# Expected: versions print and docker info has no error. Keep work in Linux home (~/...), not /mnt/c/...'
     : os === 'macos' ? `# Check chip: Apple menu > About This Mac. Selected: ${chip === 'arm64' ? 'Apple Silicon (arm64)' : 'Intel (x64)'}.\n# Install Docker Desktop for that exact chip from https://www.docker.com/products/docker-desktop/, start it, leave it running. Open Terminal (Cmd+Space > Terminal):\n# FIRST separately, only if git is missing, run: xcode-select --install  (wait for the GUI installer to finish)\n# If Homebrew is missing, install it separately from https://brew.sh, then open a NEW Terminal.\nexport PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"\nbrew install git curl jq sqlite python3 node\ngit --version && curl --version && jq --version && sqlite3 --version && python3 --version && node --version && npm --version && npx --version\ndocker --version && docker compose version && docker info\n# Expected: versions print and docker info has no error.`
@@ -341,7 +354,7 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
   const fill = (v: string) => v.replaceAll('{ai}', aiName).replaceAll('{terminal}', termLabel).replaceAll('{folder}', redFolder).replaceAll('{url}', freeUrl);
   return (<>
     <section className="article-section wf-guide" id="wf-setup">
-      <div className="section-kicker">{t.guide} / {osDisplay} / {aiName}</div>
+      <div className="section-kicker">{t.guide} / {osDisplay} / {aiDisplay}</div>
       <h2>{t.guide}</h2><p>{t.guideLead}</p><p className="wf-route-desc">{BODYFIX[locale].phone}</p>
       <noscript><p className="wf-note">{BX[locale].noJs}</p></noscript>
       <div className="wf-selector"><span>1. {t.os}</span><div role="group" aria-label={t.os}>
@@ -359,29 +372,29 @@ export function WorkflowGuide({ locale, c }: { locale: Locale; c: WorkflowConten
         <button className={distroChosen&&distro==='arch'?'active':''} aria-pressed={distroChosen&&distro==='arch'} onClick={()=>{setDistro('arch'); setDistroChosen(true);}}>Arch</button>
       </div></div>}
       <div className="wf-selector"><span>{aiQ}. {t.ai}</span><div role="group" aria-label={t.ai}>
-        <button className={ai==='opencode'?'active':''} aria-pressed={ai==='opencode'} onClick={()=>setAi('opencode')}><Terminal size={20}/>OpenCode <em className="wf-rec">{ux.rec}</em></button>
-        <button className={ai==='claude'?'active':''} aria-pressed={ai==='claude'} onClick={()=>setAi('claude')}><Sparkles size={20}/>Claude</button>
-        <button className={ai==='codex'?'active':''} aria-pressed={ai==='codex'} onClick={()=>setAi('codex')}><Bot size={20}/>Codex</button>
+        <button className={aiChosen&&ai==='opencode'?'active':''} aria-pressed={aiChosen&&ai==='opencode'} onClick={()=>{setAi('opencode'); setAiChosen(true);}}><Terminal size={20}/>OpenCode <em className="wf-rec">{ux.rec}</em></button>
+        <button className={aiChosen&&ai==='claude'?'active':''} aria-pressed={aiChosen&&ai==='claude'} onClick={()=>{setAi('claude'); setAiChosen(true);}}><Sparkles size={20}/>Claude</button>
+        <button className={aiChosen&&ai==='codex'?'active':''} aria-pressed={aiChosen&&ai==='codex'} onClick={()=>{setAi('codex'); setAiChosen(true);}}><Bot size={20}/>Codex</button>
       </div><p className="wf-route-desc">{BX[locale].aiHelp}</p></div>
       <div className="wf-selector"><span>{routeQ}. {t.route}</span><div role="group" aria-label={t.route}>
-        <button className={!free?'active':''} aria-pressed={!free} onClick={()=>setFree(false)}><Bot size={20}/>{t.own}</button>
-        <button className={free?'active':''} aria-pressed={free} onClick={()=>setFree(true)}><Cpu size={20}/>{t.freeRoute} <em className="wf-rec">{ux.rec}</em></button>
+        <button className={freeChosen&&!free?'active':''} aria-pressed={freeChosen&&!free} onClick={()=>{setFree(false); setFreeChosen(true);}}><Bot size={20}/>{t.own}</button>
+        <button className={freeChosen&&free?'active':''} aria-pressed={freeChosen&&free} onClick={()=>{setFree(true); setFreeChosen(true);}}><Cpu size={20}/>{t.freeRoute} <em className="wf-rec">{ux.rec}</em></button>
       </div><p className="wf-route-desc">{t.routeDesc}</p></div>
       {free && <div className="wf-selector"><span>{installQ}. {SEL[locale].install}</span><div role="group" aria-label={SEL[locale].install}>
-        <button className={freeRoute==='desktop'?'active':''} aria-pressed={freeRoute==='desktop'} onClick={()=>{setFreeRoute('desktop'); setRouteChosen(true);}}><Monitor size={20}/>{SEL[locale].desktop}{os!=='windows' && <em className="wf-rec">{ux.rec}</em>}</button>
-        <button className={freeRoute==='docker'?'active':''} aria-pressed={freeRoute==='docker'} onClick={()=>{setFreeRoute('docker'); setRouteChosen(true);}}><Cpu size={20}/>{SEL[locale].docker}{os==='windows' && <em className="wf-rec">{ux.rec}</em>}</button>
+        <button className={routeChosen&&freeRoute==='desktop'?'active':''} aria-pressed={routeChosen&&freeRoute==='desktop'} onClick={()=>{setFreeRoute('desktop'); setRouteChosen(true);}}><Monitor size={20}/>{SEL[locale].desktop}{os!=='windows' && <em className="wf-rec">{ux.rec}</em>}</button>
+        <button className={routeChosen&&freeRoute==='docker'?'active':''} aria-pressed={routeChosen&&freeRoute==='docker'} onClick={()=>{setFreeRoute('docker'); setRouteChosen(true);}}><Cpu size={20}/>{SEL[locale].docker}{os==='windows' && <em className="wf-rec">{ux.rec}</em>}</button>
       </div><p className="wf-route-desc">{os==='windows' ? ux.winHint : ux.deskHint}</p></div>}
       <div className="wf-selector"><span>{redQ}. {x.redRoute}</span><div role="group" aria-label={x.redRoute}>
-        <button className={redRoute==='native'?'active':''} aria-pressed={redRoute==='native'} onClick={()=>setRedRoute('native')}>{x.native}</button>
-        <button className={redRoute==='docker'?'active':''} aria-pressed={redRoute==='docker'} onClick={()=>setRedRoute('docker')}>{x.dockerAll}</button>
+        <button className={redChosen&&redRoute==='native'?'active':''} aria-pressed={redChosen&&redRoute==='native'} onClick={()=>{setRedRoute('native'); setRedChosen(true);}}>{x.native} <em className="wf-rec">{ux.rec}</em></button>
+        <button className={redChosen&&redRoute==='docker'?'active':''} aria-pressed={redChosen&&redRoute==='docker'} onClick={()=>{setRedRoute('docker'); setRedChosen(true);}}>{x.dockerAll}</button>
       </div><p className="wf-route-desc">{BX[locale].redHelp}</p></div>
       <div className="wf-start"><strong>{ux.start}</strong><ol>{ux.rules.map((r: string) => <li key={r}>{r}</li>)}</ol></div>
       <div className="wf-start"><strong>{B[locale].before}</strong><ul>{B[locale].beforeList.map((r: string) => <li key={r}>{r}</li>)}</ul></div>
       <details className="wf-glossary"><summary>{B[locale].glossary}</summary><dl>{B[locale].terms.map(([k, v]: [string, string]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
-      <div className="wf-selected"><Check size={18}/><span className="wf-sel-part">{t.selected}: <strong>{osDisplay}</strong></span><span className="wf-sel-part">+ <strong>{aiName}</strong></span><span className="wf-sel-part">+ <strong>{redRoute === 'docker' ? x.dockerAll : x.native}</strong></span><span className="wf-progress"><span style={{width: Math.round(100 * stepIdx.filter((i: number) => doneSteps.includes(i)).length / stepIdx.length) + '%'}} /></span><span>{stepIdx.filter((i: number) => doneSteps.includes(i)).length}/{stepIdx.length} {ux.progress}</span><button type="button" className="wf-linkcopy" onClick={async (e) => { const btn = e.currentTarget as HTMLButtonElement; try { await navigator.clipboard.writeText(window.location.href); btn.textContent = B[locale].linkCopied; } catch { btn.textContent = COPYFAIL[locale]; } }}>{B[locale].copyLink}</button></div>
+      <div className="wf-selected"><Check size={18}/><span className="wf-sel-part">{t.selected}: <strong>{osDisplay}</strong></span><span className="wf-sel-part">+ <strong>{aiDisplay}</strong></span><span className="wf-sel-part">+ <strong>{redDisplay}</strong></span><span className="wf-progress"><span style={{width: Math.round(100 * stepIdx.filter((i: number) => doneSteps.includes(i)).length / stepIdx.length) + '%'}} /></span><span>{stepIdx.filter((i: number) => doneSteps.includes(i)).length}/{stepIdx.length} {ux.progress}</span><button type="button" className="wf-linkcopy" onClick={async (e) => { const btn = e.currentTarget as HTMLButtonElement; try { await navigator.clipboard.writeText(window.location.href); btn.textContent = B[locale].linkCopied; } catch { btn.textContent = COPYFAIL[locale]; } }}>{B[locale].copyLink}</button></div>
       <nav className="wf-stepnav" aria-label={ux.nav}>{stepIdx.map((i: number, n: number) => <a key={i} href={'#wf-step-' + (n+1)} className={doneSteps.includes(i) ? 'is-done' : ''}>{n+1}. {heads[i]}</a>)}</nav>
       <figure className="wf-shot"><img className="wf-diagram" src="/workflow-steps/loop.svg" alt={`${t.guide}: ${TASKS_LABEL[locale]} → AI → DeepSeek → RedteamAgents`} width={800} height={500} loading="lazy" /><figcaption>{TASKS_LABEL[locale]} → AI → DeepSeek → RedteamAgents</figcaption></figure>
-      {stepIdx.map((i: number, n: number) => { const stepImg = '/workflow-guide/' + ([`prepare-${os}`, `install-${ai}`, redRoute === 'docker' ? 'redteamagents-docker' : `redteamagents-native-${ai}`, 'deepseek-loop', freeRoute === 'docker' ? 'freellmapi-docker' : `freellmapi-desktop-${os}`, 'providers', `connect-${ai}-${freeRoute}`, 'upload', 'accounts', `signin-${ai}`][i]) + '.svg'; return <section className={'wf-step' + (doneSteps.includes(i) ? ' is-done' : '')} id={'wf-step-' + (n+1)} key={heads[i]}><div className="section-kicker">{String(n+1).padStart(2,'0')} / {String(stepIdx.length).padStart(2,'0')} / {osDisplay} / {aiName}</div><h3>{heads[i]}</h3><figure className="wf-shot"><img className="wf-step-img" src={stepImg} alt={heads[i] + ' — ' + SHOTCAP[locale]} width={1200} height={750} loading="lazy" decoding="async" /><figcaption>{SHOTCAP[locale]}</figcaption></figure><p>{bodies[i]}</p>{i === 4 && free && freeRoute === 'desktop' && <div className="wf-desk-actions">{os === 'windows' && <a className="wf-desk-button" href="https://apps.microsoft.com/detail/9PBN6G8K2B7F" target="_blank" rel="noreferrer">{DESKBTN[locale].store} ↗</a>}<a className="wf-desk-button" href="https://github.com/tashfeenahmed/freellmapi/releases/latest" target="_blank" rel="noreferrer">{DESKBTN[locale].download} ↗</a><a className="wf-desk-button" href="http://127.0.0.1:31415" target="_blank" rel="noreferrer">{DESKBTN[locale].dashboard} ↗</a><p className="wf-desk-file">{DESKBTN[locale].fileIs} <code>{(os === 'windows' ? 'FreeLLMAPI-Setup-<version>.exe' : os === 'macos' ? (chip === 'arm64' ? 'FreeLLMAPI-<version>-macos-arm64.dmg' : 'FreeLLMAPI-<version>-macos-x64.dmg') : distro === 'debian' ? 'freellmapi-desktop_<version>_amd64.deb' : distro === 'fedora' ? 'freellmapi-desktop-<version>.x86_64.rpm' : 'FreeLLMAPI-<version>.AppImage')}</code></p><p className="wf-desk-file">{DESKBTN[locale].versionNote}</p><p className="wf-desk-success">✓ {DESKBTN[locale].success.replace('{place}', os === 'windows' ? DESKBTN[locale].tray : os === 'macos' ? DESKBTN[locale].menubar : DESKBTN[locale].appmenu)}</p></div>}<Code text={codes[i]} t={t} term={termLabel} ux={ux} b={B[locale]} bx={BX[locale]} os={os} fail={COPYFAIL[locale]} seq={SEQSTOP[locale]} /><div className="wf-check"><p><strong>✓ {B[locale].see}:</strong> {B[locale].checks[i][0]}</p><p><strong>{B[locale].fix}:</strong> {B[locale].checks[i][1]}</p></div>{troubleFor(tsCtx, i).length > 0 && <div className="wf-trouble"><strong className="wf-trouble-head">{TS_UI[locale].didnt}</strong>{troubleFor(tsCtx, i).map((it) => <details key={it.id} className="wf-trouble wf-trouble-one"><summary>{it.text[locale][0]}</summary><TroubleFix text={it.text[locale][1]} locale={locale} t={t} term={termLabel} ux={ux} fail={COPYFAIL[locale]} /></details>)}</div>}<button type="button" className="wf-done" aria-pressed={doneSteps.includes(i)} onClick={() => setDoneSteps(doneSteps.includes(i) ? doneSteps.filter((v: number) => v !== i) : [...doneSteps, i])}><Check size={18}/>{doneSteps.includes(i) ? ux.done : ux.mark}</button></section>; })}
+      {stepIdx.map((i: number, n: number) => { const stepImg = '/workflow-guide/' + ([`prepare-${os}`, `install-${ai}`, redRoute === 'docker' ? 'redteamagents-docker' : `redteamagents-native-${ai}`, 'deepseek-loop', freeRoute === 'docker' ? 'freellmapi-docker' : `freellmapi-desktop-${os}`, 'providers', `connect-${ai}-${freeRoute}`, 'upload', 'accounts', `signin-${ai}`][i]) + '.svg'; return <section className={'wf-step' + (doneSteps.includes(i) ? ' is-done' : '')} id={'wf-step-' + (n+1)} key={heads[i]}><div className="section-kicker">{String(n+1).padStart(2,'0')} / {String(stepIdx.length).padStart(2,'0')} / {osDisplay} / {aiDisplay}</div><h3>{heads[i]}</h3><figure className="wf-shot"><img className="wf-step-img" src={stepImg} alt={heads[i] + ' — ' + SHOTCAP[locale]} width={1200} height={750} loading="lazy" decoding="async" /><figcaption>{SHOTCAP[locale]}</figcaption></figure><p>{bodies[i]}</p>{i === 4 && free && freeRoute === 'desktop' && <div className="wf-desk-actions">{os === 'windows' && <a className="wf-desk-button" href="https://apps.microsoft.com/detail/9PBN6G8K2B7F" target="_blank" rel="noreferrer">{DESKBTN[locale].store} ↗</a>}<a className="wf-desk-button" href="https://github.com/tashfeenahmed/freellmapi/releases/latest" target="_blank" rel="noreferrer">{DESKBTN[locale].download} ↗</a><a className="wf-desk-button" href="http://127.0.0.1:31415" target="_blank" rel="noreferrer">{DESKBTN[locale].dashboard} ↗</a><p className="wf-desk-file">{DESKBTN[locale].fileIs} <code>{(os === 'windows' ? 'FreeLLMAPI-Setup-<version>.exe' : os === 'macos' ? (chip === 'arm64' ? 'FreeLLMAPI-<version>-macos-arm64.dmg' : 'FreeLLMAPI-<version>-macos-x64.dmg') : distro === 'debian' ? 'freellmapi-desktop_<version>_amd64.deb' : distro === 'fedora' ? 'freellmapi-desktop-<version>.x86_64.rpm' : 'FreeLLMAPI-<version>.AppImage')}</code></p><p className="wf-desk-file">{DESKBTN[locale].versionNote}</p><p className="wf-desk-success">✓ {DESKBTN[locale].success.replace('{place}', os === 'windows' ? DESKBTN[locale].tray : os === 'macos' ? DESKBTN[locale].menubar : DESKBTN[locale].appmenu)}</p></div>}<Code text={codes[i]} t={t} term={termLabel} ux={ux} b={B[locale]} bx={BX[locale]} os={os} fail={COPYFAIL[locale]} seq={SEQSTOP[locale]} /><div className="wf-check"><p><strong>✓ {B[locale].see}:</strong> {B[locale].checks[i][0]}</p><p><strong>{B[locale].fix}:</strong> {B[locale].checks[i][1]}</p></div>{troubleFor(tsCtx, i).length > 0 && <div className="wf-trouble"><strong className="wf-trouble-head">{TS_UI[locale].didnt}</strong>{troubleFor(tsCtx, i).map((it) => <details key={it.id} className="wf-trouble wf-trouble-one"><summary>{it.text[locale][0]}</summary><TroubleFix text={it.text[locale][1]} locale={locale} t={t} term={termLabel} ux={ux} fail={COPYFAIL[locale]} /></details>)}</div>}<button type="button" className="wf-done" aria-pressed={doneSteps.includes(i)} onClick={() => setDoneSteps(doneSteps.includes(i) ? doneSteps.filter((v: number) => v !== i) : [...doneSteps, i])}><Check size={18}/>{doneSteps.includes(i) ? ux.done : ux.mark}</button></section>; })}
       <section className="wf-step wf-trouble-final" id="wf-troubleshooting"><h3>{TS_UI[locale].title}</h3><p>{TS_UI[locale].lead}</p><p>{TS_EXTRA[locale].same}</p>
         <h4>{TS_UI[locale].golden}</h4><p>{TS_EXTRA[locale].goldenNote}</p><ol className="wf-trouble-golden">{TS_GOLDEN[locale].map((g) => <li key={g}>{g}</li>)}</ol>
         <h4>{TS_UI[locale].ladder}</h4>{free && <p className="wf-note wf-ladder-key">{TS_EXTRA[locale].ladderKey}</p>}<Code text={free ? troubleLadder(freePort) : troubleLadder(freePort).split('\n').slice(0, 6).join('\n')} t={t} term={termLabel} ux={ux} b={B[locale]} bx={BX[locale]} os={os} fail={COPYFAIL[locale]} seq={SEQSTOP[locale]} /><p>{TS_UI[locale].ladderNote}</p>
