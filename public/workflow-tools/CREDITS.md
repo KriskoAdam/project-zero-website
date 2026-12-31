@@ -9,19 +9,19 @@ thumbnail grid in all 7 locales (`thumbnailCredit` in
 `components/WorkflowGuide.tsx`).
 
 All thumbnails are stored locally (no hotlinking), resized/cropped only
-(800x500, 16:10, WebP screenshot embedded in an SVG wrapper for deployment) — logos are not recoloured, redrawn or distorted.
+(800x500, 16:10) — logos are not recoloured, redrawn or distorted.
 Date captured/downloaded: 2026-12-31.
 
 | File | Tool | Source | Owner / author | Basis |
 |---|---|---|---|---|
-| `deepseek.svg` | DeepSeek | DeepSeek chat UI screenshot (third-party blog image, BytePlus) | DeepSeek | Identification only; DeepSeek terms bar trademark/logo use implying partnership or endorsement — none is implied. Prefer a self-captured UI screenshot when available. |
-| `redteam-agents.svg` | RedteamAgents | Official RedteamAgent repo GUI screenshot `docs/screenshot-20260429-045700.png` (github.com/NeoTheCapt/RedteamAgent) | NeoTheCapt | Repo has no declared open-source licence; shown for identification only. Prefer a self-captured terminal session or author permission for long-term use. |
-| `opencode.svg` | OpenCode | OpenCode terminal session screenshot (repo landing screenshot) | Anomaly / OpenCode | Official press kit (opencode.ai/press) explicitly allows stills/logos to write about OpenCode, unchanged, no endorsement implied. MIT code. |
-| `claude.svg` | Claude Code | Claude Code terminal screenshot (third-party, vibecodinghub) | Anthropic | Identification only; Anthropic trademark guidelines require marks unaltered and no implied endorsement. Prefer a self-captured terminal screenshot when available. |
-| `codex.svg` | Codex | Official OpenAI Codex open-graph screenshot (developers.openai.com/codex) | OpenAI | Identification only; OpenAI brand guidelines require acknowledgement that Codex belongs to OpenAI (page credit line) and no implied endorsement. |
-| `freellmapi.svg` | FreeLLMAPI | FreeLLMAPI Models dashboard screenshot from the project repo assets | Tashfeen Ahmed | MIT License — reuse allowed with copyright and licence notice retained (this file + page credit line). No API keys visible. |
-| `tasks.svg` | Project Zero Tasks | Project Zero's own site image | Project Zero | Own material, no third-party credit. |
-| `discord.svg` | Discord | Discord desktop app screenshot (Snapcraft store media) | Discord | Directional identification use per discord.com/branding: unedited, labelled, no implied sponsorship, digital only. No private channels, DMs or member data shown. |
+| `deepseek.webp` | DeepSeek | DeepSeek chat UI screenshot (third-party blog image, BytePlus) | DeepSeek | Identification only; DeepSeek terms bar trademark/logo use implying partnership or endorsement — none is implied. Prefer a self-captured UI screenshot when available. |
+| `redteam-agents.webp` | RedteamAgents | Official RedteamAgent repo GUI screenshot `docs/screenshot-20260429-045700.png` (github.com/NeoTheCapt/RedteamAgent) | NeoTheCapt | Repo has no declared open-source licence; shown for identification only. Prefer a self-captured terminal session or author permission for long-term use. |
+| `opencode.webp` | OpenCode | OpenCode terminal session screenshot (repo landing screenshot) | Anomaly / OpenCode | Official press kit (opencode.ai/press) explicitly allows stills/logos to write about OpenCode, unchanged, no endorsement implied. MIT code. |
+| `claude.webp` | Claude Code | Claude Code terminal screenshot (third-party, vibecodinghub) | Anthropic | Identification only; Anthropic trademark guidelines require marks unaltered and no implied endorsement. Prefer a self-captured terminal screenshot when available. |
+| `codex.webp` | Codex | Official OpenAI Codex open-graph screenshot (developers.openai.com/codex) | OpenAI | Identification only; OpenAI brand guidelines require acknowledgement that Codex belongs to OpenAI (page credit line) and no implied endorsement. |
+| `freellmapi.webp` | FreeLLMAPI | FreeLLMAPI Models dashboard screenshot from the project repo assets | Tashfeen Ahmed | MIT License — reuse allowed with copyright and licence notice retained (this file + page credit line). No API keys visible. |
+| `tasks.webp` | Project Zero Tasks | Project Zero's own site image | Project Zero | Own material, no third-party credit. |
+| `discord.webp` | Discord | Discord desktop app screenshot (Snapcraft store media) | Discord | Directional identification use per discord.com/branding: unedited, labelled, no implied sponsorship, digital only. No private channels, DMs or member data shown. |
 
 Notes:
 
