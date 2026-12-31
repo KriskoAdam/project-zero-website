@@ -1803,3 +1803,83 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
   .workflow-page .wf-guide,
   .workflow-page [id]{scroll-margin-top:288px}
 }
+
+/* ===== Workflow desktop layout: use the whole PC screen =====
+   The generic article shell (.section padding + .article-wrap 1020px +
+   .article-body 800px) squeezed the guide into a ~720px centre column
+   with huge empty sides on a 1920px monitor. On desktop the workflow
+   page is a wide professional workspace instead: selectors side by
+   side, step text beside its screenshot, tools four across. Mobile
+   (<=640px) rules above are untouched. */
+@media(min-width:641px) and (max-width:900px){
+  main>.section.workflow-page{max-width:none;padding:56px 32px 88px}
+  .workflow-page .article-body{max-width:none}
+}
+@media(min-width:901px){
+  main>.section.workflow-page{
+    max-width:1720px;width:calc(100% - 56px);margin:0 auto;
+    padding:64px clamp(36px,3.5vw,64px) 110px;
+    border-inline:1px solid var(--line);
+    background:
+      radial-gradient(1100px 520px at 92% 0%,rgba(56,200,240,.08),transparent 60%),
+      radial-gradient(900px 520px at 0% 12%,rgba(139,92,246,.07),transparent 60%);
+  }
+  .workflow-page .article-title{max-width:1150px;font-size:clamp(52px,4.6vw,78px)}
+  .workflow-page .section-lead{max-width:920px;font-size:18px;line-height:1.8}
+  .workflow-page .article-body{max-width:none;margin-top:52px}
+  .workflow-page .wf-top-start{max-width:none}
+  /* Guided setup: questions in two columns, everything else full width */
+  .workflow-page .wf-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+  .workflow-page .wf-guide>*{min-width:0}
+  .workflow-page .wf-guide>.section-kicker,
+  .workflow-page .wf-guide>h2,
+  .workflow-page .wf-guide>p,
+  .workflow-page .wf-guide>noscript,
+  .workflow-page .wf-guide>.wf-glossary,
+  .workflow-page .wf-guide>.wf-selected,
+  .workflow-page .wf-guide>.wf-stepnav,
+  .workflow-page .wf-guide>.wf-shot,
+  .workflow-page .wf-guide>.wf-step{grid-column:1/-1}
+  .workflow-page .wf-guide>h2{margin-bottom:0}
+  .workflow-page .wf-guide>.wf-selector{margin:0;height:100%}
+  .workflow-page .wf-selector>div{display:flex}
+  .workflow-page .wf-selector button{flex:1 1 0;justify-content:center;text-align:center}
+  .workflow-page .wf-guide>.wf-start{margin:0;height:100%}
+  .workflow-page .wf-glossary{margin:0}
+  .workflow-page .wf-glossary dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 44px}
+  .workflow-page .wf-selected{margin:0}
+  .workflow-page .wf-stepnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0}
+  .workflow-page .wf-stepnav a{justify-content:center;text-align:center;min-height:52px}
+  .workflow-page .wf-diagram{width:min(1150px,100%)!important}
+  /* Steps: explanation beside a large screenshot, commands full width */
+  .workflow-page .wf-step[id^="wf-step-"]{
+    display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+    column-gap:40px;margin:0;padding:34px 38px;
+    grid-template-areas:"kicker shot" "title shot" "body shot" "desk shot" "code code" "check check" "trouble trouble" "done done";
+  }
+  .workflow-page .wf-step[id^="wf-step-"]>.section-kicker{grid-area:kicker;justify-self:start}
+  .workflow-page .wf-step[id^="wf-step-"]>h3{grid-area:title;font-size:30px;margin:14px 0 10px}
+  .workflow-page .wf-step[id^="wf-step-"]>p{grid-area:body;font-size:16.5px;line-height:1.8;max-width:68ch}
+  .workflow-page .wf-step[id^="wf-step-"]>.wf-desk-actions{grid-area:desk;align-content:start}
+  .workflow-page .wf-step[id^="wf-step-"]>.wf-shot{grid-area:shot;margin:0;align-self:start}
+  .workflow-page .wf-step[id^="wf-step-"] .wf-step-img{width:100%;margin:0}
+  .workflow-page .wf-step[id^="wf-step-"]>.wf-do{grid-area:code}
+  .workflow-page .wf-step[id^="wf-step-"]>.wf-check{grid-area:check}
+  .workflow-page .wf-step[id^="wf-step-"]>.wf-trouble{grid-area:trouble}
+  .workflow-page .wf-step[id^="wf-step-"]>.wf-done{grid-area:done;justify-self:start}
+  .workflow-page .wf-step.wf-trouble-final,
+  .workflow-page .wf-step.wf-details{margin:0;padding:34px 38px}
+  .workflow-page .wf-trouble-golden{columns:2;column-gap:48px}
+  .workflow-page .wf-details ul{columns:2;column-gap:48px}
+  /* Tools: four large Windows-style thumbnails across the full width */
+  .workflow-page .wf-tools{gap:16px}
+  .workflow-page .wf-tool strong{font-size:15.5px}
+  .workflow-page .wf-tool span{font-size:13.5px}
+  .workflow-page .wf-credits{max-width:none;font-size:13px}
+  .workflow-page .article-section>p{max-width:92ch;font-size:16px;line-height:1.85}
+  .workflow-page .wf-prompt pre{font-size:15px}
+  .workflow-page .wf-copy{max-width:560px}
+}
+@media(min-width:901px) and (max-width:1240px){
+  .workflow-page .wf-step[id^="wf-step-"]{grid-template-columns:minmax(0,1fr) minmax(0,.82fr);column-gap:28px;padding:28px}
+}
