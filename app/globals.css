@@ -169,14 +169,14 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   height: 76px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   padding: 0 max(calc((100vw - 1240px) / 2), 5vw);
-  background: rgba(5, 7, 13, 0.62);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  background: #05070d;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-bottom: 1px solid transparent;
   transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 .site-header.is-scrolled {
-  background: rgba(5, 7, 13, 0.88);
+  background: #05070d;
   border-bottom-color: var(--line);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
 }
@@ -219,9 +219,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   min-width: 230px; padding: 8px;
   display: flex; flex-direction: column; gap: 2px;
   border-radius: 16px; border: 1px solid var(--line-strong);
-  background: rgba(9, 13, 23, 0.97);
+  background: #090d17;
   box-shadow: var(--shadow);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
 }
@@ -908,9 +908,9 @@ body.motion-ready [data-reveal-item].is-visible { opacity: 1; transform: transla
     display: none; position: absolute; left: 12px; right: 12px; top: calc(100% + 10px);
     flex-direction: column; align-items: stretch; gap: 0;
     padding: 14px 18px 20px; border-radius: 20px;
-    background: rgba(9, 13, 23, 0.97); border: 1px solid var(--line-strong);
+    background: #090d17; border: 1px solid var(--line-strong);
     box-shadow: var(--shadow);
-    backdrop-filter: blur(20px);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
     max-height: calc(100svh - 100px); overflow-y: auto;
   }
   .nav-links.nav-open { display: flex; animation: pz-rise 0.35s ease both; }
@@ -1498,7 +1498,7 @@ main, footer { position: relative; z-index: 1; }
 .wf-selector>div{display:flex;flex-wrap:wrap;gap:10px}
 .wf-selector button{display:flex;align-items:center;gap:9px;min-height:54px;padding:12px 20px;border-radius:999px;border:1px solid rgba(148,163,184,.4);background:rgba(15,23,42,.7);color:#e2e8f0;font-weight:800;cursor:pointer}
 .wf-selector button.active{background:#0e7490;border-color:#67e8f9;color:white;box-shadow:0 8px 28px rgba(8,145,178,.4)}
-.wf-selected{display:flex;gap:10px;align-items:center;padding:16px;border-radius:14px;background:rgba(8,145,178,.16);border:1px solid rgba(103,232,249,.45);margin:20px 0}
+.wf-selected{display:flex;gap:10px;align-items:center;padding:16px;border-radius:14px;background:#082f49;border:1px solid rgba(103,232,249,.45);margin:20px 0}
 .wf-diagram{width:min(520px,100%);height:auto;border-radius:18px;margin:10px 0 24px}
 .wf-step{margin:34px 0;padding:24px;border:1px solid rgba(148,163,184,.22);border-radius:20px;background:rgba(15,23,42,.35)}
 .wf-step h3{font-size:22px;margin:8px 0}
@@ -1523,7 +1523,7 @@ main, footer { position: relative; z-index: 1; }
 .wf-selector button.active{background:linear-gradient(120deg,#0e7490,#155e9c);border-color:#67e8f9;box-shadow:0 10px 30px rgba(8,145,178,.45),inset 0 0 0 1px rgba(255,255,255,.18)}
 .wf-selector button.active::after{content:"✓";position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#04150c;font-size:14px;font-weight:900;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 /* Sticky chosen-path summary so beginners never lose context */
-.wf-selected{position:sticky;top:84px;z-index:20;flex-wrap:wrap;backdrop-filter:blur(14px);background:rgba(8,47,73,.82);font-size:16px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.wf-selected{position:sticky;top:84px;z-index:20;flex-wrap:wrap;backdrop-filter:none;-webkit-backdrop-filter:none;background:#082f49;font-size:16px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 /* Steps: timeline rail + numbered feel, one clear card per action */
 .wf-step{position:relative;border-left:3px solid transparent;background:linear-gradient(165deg,rgba(20,32,54,.6),rgba(9,14,26,.45)) padding-box,linear-gradient(180deg,var(--cyan),var(--violet),var(--red)) border-box;border-radius:20px}
 .wf-step .section-kicker{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(56,200,240,.14);border:1px solid rgba(103,232,249,.4);color:#a5f3fc;font-weight:800;letter-spacing:.08em}
@@ -1764,8 +1764,8 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
 /* Selector wrapping fixes (live mobile visual check): words must never
    break mid-word, the recommended badge sits under the label, the check
    badge never covers text, and the copied state keeps a calm rectangle. */
-.site-header{background:rgba(5,7,13,.93)}
-.site-header.is-scrolled{background:rgba(5,7,13,.97)}
+.site-header{background:#05070d;backdrop-filter:none;-webkit-backdrop-filter:none}
+.site-header.is-scrolled{background:#05070d;backdrop-filter:none;-webkit-backdrop-filter:none}
 .wf-selector button{overflow-wrap:normal;word-break:normal;hyphens:none}
 .wf-rec{flex:0 0 auto;white-space:nowrap}
 .wf-selected .wf-sel-part{white-space:nowrap}
@@ -1790,7 +1790,7 @@ body.motion-ready main > .section.workflow-page [data-reveal-item]{opacity:1;tra
 
 /* Sticky summary must never hide step headings: opaque panel + anchor
    offset covering header (~76px) and the wrapped summary (~130px). */
-.wf-selected{background:rgba(8,47,73,.97)}
+.wf-selected{background:#082f49;backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(min-width:641px){
   .workflow-page .wf-step,
   .workflow-page .wf-guide,
