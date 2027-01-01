@@ -51,8 +51,8 @@ test('task mutations are locked and remove checks claims and submissions', async
 test('task store saves the active list as-is, with backup and archive', async () => {
   const store = await read('../lib/tasks-store.ts');
   assert.ok(!store.includes('PHASE5_TASK_IDS'));
-  assert.match(store, /pz:tasks-data:v32:backup/);
-  assert.match(store, /pz:tasks-data:v32:staging/);
+  assert.match(store, /pz:tasks-data:v33:backup/);
+  assert.match(store, /pz:tasks-data:v33:staging/);
   assert.match(store, /archived/);
 });
 

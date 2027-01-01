@@ -7,8 +7,8 @@ import { validateTasks } from '@/lib/task-validation.mjs';
  * Shared, editable task data — one format, no projections.
  *
  * lib/tasks.ts is the seed. The admin panel edits a copy stored in KV
- * under pz:tasks-data:v32 as:
- *   { version: 32, updatedAt, tasks: [...active...], archived: [...] }
+ * under pz:tasks-data:v33 as:
+ *   { version: 33, updatedAt, tasks: [...active...], archived: [...] }
  *
  * Reading returns the active tasks exactly as stored: no seed tasks
  * are injected, nothing is renumbered and no legacy phase projection
@@ -20,10 +20,10 @@ import { validateTasks } from '@/lib/task-validation.mjs';
  * separate hashes and are never changed here.
  */
 
-const TASKS_KEY = 'pz:tasks-data:v32';
-const TASKS_BACKUP_KEY = 'pz:tasks-data:v32:backup';
-const TASKS_STAGING_KEY = 'pz:tasks-data:v32:staging';
-export const TASKS_STORAGE_VERSION = 32;
+const TASKS_KEY = 'pz:tasks-data:v33';
+const TASKS_BACKUP_KEY = 'pz:tasks-data:v33:backup';
+const TASKS_STAGING_KEY = 'pz:tasks-data:v33:staging';
+export const TASKS_STORAGE_VERSION = 33;
 const MAX_ARCHIVED = 100;
 export const CLAIMS_KEY = 'pz:task-claims';
 export const SUBMISSIONS_KEY = 'pz:task-submissions';
@@ -36,7 +36,7 @@ const GLOBAL_SELF_REVIEW = `
 GLOBAL SELF-REVIEW (REQUIRED, Ian_04's idea): Before you finish, review your own work against this original prompt, point by point:
 1. Re-read every requirement, scope limit, input file and required output above. Make a checklist and mark each item DONE, PARTIAL or MISSING with evidence (file, address, hash or section).
 2. Verify every address, hash, count and quoted instruction in your report against the actual binary/files you analyzed. If you did not analyze the binary yourself, say so honestly instead of copying claims.
-3. Check your verdict matches your evidence: no defect, bug or jailbreak claim without proof; use UNKNOWN/PARTIAL when evidence is missing.
+3. Check your verdict matches your evidence: no security-defect claim without proof; use UNKNOWN/PARTIAL when evidence is missing.
 4. Fix anything wrong or missing that you can still fix. For anything you cannot fix, list it openly in the report as missing/unknown - never hide it.
 5. Add a short "Self-review" section at the end of the main report with the checklist result, then only finish.`;
 

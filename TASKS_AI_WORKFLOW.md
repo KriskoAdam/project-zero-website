@@ -1,17 +1,17 @@
 # Tasks: fast AI workflow
 
 ## Source of truth
-- Live board: Upstash KV key `pz:tasks-data:v32`, record
-  `{ version: 32, updatedAt, tasks: [...active...], archived: [...] }`.
+- Live board: Upstash KV key `pz:tasks-data:v33`, record
+  `{ version: 33, updatedAt, tasks: [...active...], archived: [...] }`.
   The active list is shown exactly as stored — no seed injection,
   no renumbering, no phase projection.
 - Seed (fallback + reset target): `lib/tasks.ts` (`researchTasks`,
   English only, Phase 12 dynamic Tasks 1-6 plus Report Uploads, each covering five areas.
-- Mirror for AI reading: `data/tasks.json` (version 32). A test keeps
+- Mirror for AI reading: `data/tasks.json` (version 33). A test keeps
   it identical to the seed; update both together.
 - Admin: `/admin` on the Cloudflare Worker.
 - Every save first copies the previous record to
-  `pz:tasks-data:v32:backup`, writes via `pz:tasks-data:v32:staging`,
+  `pz:tasks-data:v33:backup`, writes via `pz:tasks-data:v33:staging`,
   and reads back before/after replacing the live record. Removed
   tasks move to `archived` in the same record and never reappear.
 

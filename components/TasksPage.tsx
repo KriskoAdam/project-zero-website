@@ -29,7 +29,7 @@ export function TasksPage({
         publisher: { '@type': 'Organization', name: 'PROJECT ZERO', url: `${siteOrigin}/${locale}` },
         about: [
           'Nintendo Switch Mariko',
-          'software-only jailbreak research',
+          'authorized defensive security research',
           'Horizon OS',
           'console security architecture',
         ],
@@ -90,7 +90,7 @@ export function TasksPage({
             <div className="tasks-conclusions" aria-hidden="true">
               <span className="conclusion confirmed">CONFIRMED</span>
               <span className="conclusion refuted">REFUTED</span>
-              <span className="conclusion unknown">UNKNOWN</span>
+              <span className="conclusion unknown">UNRESOLVED</span>
             </div>
           </section>
           <aside className="tasks-note">
