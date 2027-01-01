@@ -133,13 +133,13 @@ test('seed tasks and data/tasks.json mirror agree', async () => {
   const seedTasks = [...seed.matchAll(/task\((\d+),"([^"]+)","([^"]+)","[a-z]+","#[0-9a-fA-F]{6}",\[[^\]]*\],"([^"]+)"/g)]
     .map((m) => ({ number: Number(m[1]), id: m[2], title: m[3], output: m[4] }));
   // Board: exactly six Phase 11 tasks, each covering five areas.
-  assert.equal(seedTasks.length, 6, 'seed must contain exactly 6 Phase 11 tasks');
-  assert.deepEqual(seedTasks.map((t) => t.number), [1, 2, 3, 4, 5, 6]);
+  assert.equal(seedTasks.length, 7, 'seed must contain 6 Phase 11 tasks plus Report Uploads');
+  assert.deepEqual(seedTasks.map((t) => t.number), [1, 2, 3, 4, 5, 6, 7]);
   assert.equal(seedTasks.filter((t) => t.id.startsWith('phase11-')).length, 6);
-  assert.equal(mirror.version, 30);
+  assert.equal(mirror.version, 31);
   assert.equal(mirror.phase, 11);
-  assert.equal(new Set(seedTasks.map((t) => t.id)).size, 6);
-  assert.equal(new Set(seedTasks.map((t) => t.output)).size, 6);
+  assert.equal(new Set(seedTasks.map((t) => t.id)).size, 7);
+  assert.equal(new Set(seedTasks.map((t) => t.output)).size, 7);
   assert.deepEqual(
     mirror.tasks.map(({ number, id, title, output }) => ({ number, id, title, output })),
     seedTasks,
@@ -182,10 +182,10 @@ test('task store has no projection or seed-injection hacks left', async () => {
   assert.ok(!store.includes('PHASE5_TASK_IDS'), 'legacy phase projection must be gone');
   assert.ok(!store.includes('activateChatGpt10'), 'seed injection must be gone');
   assert.ok(!store.includes('renumberTasks'), 'renumbering on read must be gone');
-  assert.match(store, /pz:tasks-data:v30:backup/);
-  assert.match(store, /pz:tasks-data:v30:staging/);
+  assert.match(store, /pz:tasks-data:v31:backup/);
+  assert.match(store, /pz:tasks-data:v31:staging/);
   assert.match(store, /archived/);
-  assert.match(store, /TASKS_STORAGE_VERSION = 30/);
+  assert.match(store, /TASKS_STORAGE_VERSION = 31/);
 });
 
 test('admin panel creates complete tasks and validates before saving', async () => {

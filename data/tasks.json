@@ -1,5 +1,5 @@
 {
-  "version": 30,
+  "version": 31,
   "phase": 11,
   "language": "en",
   "tasks": [
@@ -38,6 +38,12 @@
       "id": "phase11-6-provenance-certificate-media-redo",
       "title": "Firmware Provenance, Certificate Policy and Local-Media Boundaries (Redo)",
       "output": "PHASE11_06_PROVENANCE_CERTIFICATE_MEDIA_REDO.md"
+    },
+    {
+      "number": 7,
+      "id": "report-uploads",
+      "title": "Report Uploads",
+      "output": "REPORT_UPLOADS.md"
     }
   ]
 }
