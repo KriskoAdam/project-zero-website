@@ -1,49 +1,43 @@
 {
-  "version": 31,
-  "phase": 11,
+  "version": 32,
+  "phase": 12,
   "language": "en",
   "tasks": [
     {
       "number": 1,
-      "id": "phase11-1-fsp-srv-foreign-pid-nvservices-gmmu-boundary",
-      "title": "FSP-SRV Foreign-PID Usability and NVServices Trust Boundary",
-      "output": "PHASE11_01_FSP_SRV_FOREIGN_PID_NVSVCS_GMMU_BOUNDARY.md"
+      "id": "phase12-task-1",
+      "title": "WC-01 Unicorn Harness: Allocation Failure",
+      "output": "PHASE12_01_WC01_UNICORN_ALLOC_FAILURE.md"
     },
     {
       "number": 2,
-      "id": "phase11-2-webkit-alloc-failure-reachability-applet",
-      "title": "WebKit Allocation-Failure Reachability and Applet Input Boundaries",
-      "output": "PHASE11_02_WEBKIT_ALLOC_FAILURE_REACHABILITY_APPLET.md"
+      "id": "phase12-task-2",
+      "title": "Cert Callback 0x19424d0 and Verify Mode",
+      "output": "PHASE12_02_CERT_CALLBACK_MODE.md"
     },
     {
       "number": 3,
-      "id": "phase11-3-peripheral-wireless-reachability-closure",
-      "title": "Peripheral and Wireless Reachability Closure",
-      "output": "PHASE11_03_PERIPHERAL_WIRELESS_REACHABILITY_CLOSURE.md"
+      "id": "phase12-task-3",
+      "title": "oss_wkc 8 Unnamed +0xa0 Candidates",
+      "output": "PHASE12_03_OSS_A0_CANDIDATES.md"
     },
     {
       "number": 4,
-      "id": "phase11-4-network-alloc-proxy-tls-crl-closure",
-      "title": "Network Parser Allocations, Proxy Reuse and TLS/CRL Invocation",
-      "output": "PHASE11_04_NETWORK_ALLOC_PROXY_TLS_CRL_CLOSURE.md"
+      "id": "phase12-task-4",
+      "title": "peer_wkc Scan and Notifier Identity",
+      "output": "PHASE12_04_PEER_WKC_NOTIFIER.md"
     },
     {
       "number": 5,
-      "id": "phase11-5-descriptor-caller-identity-csrng-closure",
-      "title": "Descriptor Trust, Caller Identity and CSRNG Writer Bounds",
-      "output": "PHASE11_05_DESCRIPTOR_CALLER_IDENTITY_CSRNG_CLOSURE.md"
+      "id": "phase12-task-5",
+      "title": "systemWeb / openWeb SVC Handler Audit",
+      "output": "PHASE12_05_SVC_HANDLER_AUDIT.md"
     },
     {
       "number": 6,
-      "id": "phase11-6-provenance-certificate-media-redo",
-      "title": "Firmware Provenance, Certificate Policy and Local-Media Boundaries (Redo)",
-      "output": "PHASE11_06_PROVENANCE_CERTIFICATE_MEDIA_REDO.md"
-    },
-    {
-      "number": 7,
-      "id": "report-uploads",
-      "title": "Report Uploads",
-      "output": "REPORT_UPLOADS.md"
+      "id": "phase12-task-6",
+      "title": "bsdsocket IPC Command Parsing",
+      "output": "PHASE12_06_BSDSOCKET_IPC_PARSING.md"
     }
   ]
 }

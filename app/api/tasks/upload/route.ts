@@ -286,10 +286,21 @@ async function commitFiles(
 }
 
 
+
+/** Submission base folder: Phase 12 dynamic reports are separated. */
+function reportBaseFor(task: { id: string; phase?: number }): string {
+  return task.phase === 12 ? `reports/dynamic-phase12/${task.id}` : `reports/${task.id}`;
+}
+function reportParentFor(task: { phase?: number }): string {
+  return task.phase === 12 ? 'reports/dynamic-phase12' : 'reports';
+}
+
 /** Latest submission folder for a task (reports/<id> or _vN), or null. */
-async function latestSubmissionFolder(taskId: string): Promise<string | null> {
+async function latestSubmissionFolder(task: { id: string; phase?: number }): Promise<string | null> {
+  const taskId = task.id;
+  const parent = reportParentFor(task);
   const { status, data } = await githubJson<{ name: string; type: string }[]>(
-    `/repos/${GITHUB_REPO}/contents/reports?ref=${encodeURIComponent(GITHUB_BRANCH)}`,
+    `/repos/${GITHUB_REPO}/contents/${parent}?ref=${encodeURIComponent(GITHUB_BRANCH)}`,
   );
   if (status !== 200 || !Array.isArray(data)) throw new Error(`GitHub ${status}`);
   let best: string | null = null;
@@ -299,7 +310,7 @@ async function latestSubmissionFolder(taskId: string): Promise<string | null> {
     const match = entry.name.match(new RegExp(`^${taskId}(?:_v(\\d+))?$`));
     if (!match) continue;
     const version = match[1] ? Number(match[1]) : 1;
-    if (version > bestVersion) { bestVersion = version; best = `reports/${entry.name}`; }
+    if (version > bestVersion) { bestVersion = version; best = `${parent}/${entry.name}`; }
   }
   return best;
 }
@@ -478,12 +489,12 @@ export async function POST(request: Request) {
 
   try {
     // Pick a free submission folder: reports/<task-id>, _v2, _v3, ...
-    let folder = `reports/${task.id}`;
+    let folder = reportBaseFor(task);
     for (let version = 2; await pathExists(folder); version += 1) {
       if (version > 50) {
         return NextResponse.json({ error: 'too_many_versions' }, { status: 409 });
       }
-      folder = `reports/${task.id}_v${version}`;
+      folder = `${reportBaseFor(task)}_v${version}`;
     }
 
     const files: UploadFile[] = prepared.map((f) => ({
@@ -558,12 +569,12 @@ export async function DELETE(request: Request) {
       if (submission.by.toLowerCase() !== name.toLowerCase()) {
         return NextResponse.json({ error: 'not_owner' }, { status: 403 });
       }
-      if (!new RegExp(`^reports/${task.id}(_v\\d+)?$`).test(submission.path)) {
+      if (!new RegExp(`^${reportBaseFor(task)}(_v\\d+)?$`).test(submission.path) && !new RegExp(`^reports/${task.id}(_v\\d+)?$`).test(submission.path)) {
         return NextResponse.json({ error: 'bad_path' }, { status: 400 });
       }
       folder = submission.path;
     } else {
-      folder = await latestSubmissionFolder(task.id);
+      folder = await latestSubmissionFolder(task);
       if (!folder) {
         return NextResponse.json({ error: 'no_submission' }, { status: 404 });
       }
