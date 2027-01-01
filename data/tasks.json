@@ -38,6 +38,12 @@
       "id": "phase12-task-6",
       "title": "bsdsocket IPC Command Parsing",
       "output": "PHASE12_06_BSDSOCKET_IPC_PARSING.md"
+    },
+    {
+      "number": 7,
+      "id": "report-uploads",
+      "title": "Report Uploads",
+      "output": "REPORT_UPLOADS.md"
     }
   ]
 }
