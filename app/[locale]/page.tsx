@@ -357,6 +357,72 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <p>{c.coreRole}</p>
                 <p className="profile-detail">{c.independentSecurityResearcher}</p>
               </article>
+              <article className="profile-card" id="alfredo36101">
+                <span className="profile-monogram" aria-hidden="true">A</span>
+                <h3>𝓐𝓵𝓯𝓻𝓮𝓭𝓸 &lt;/3</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@alfredo36101</p>
+              </article>
+              <article className="profile-card" id="arumarine">
+                <span className="profile-monogram" aria-hidden="true">A</span>
+                <h3>arumarine</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@arumarine_.</p>
+              </article>
+              <article className="profile-card" id="cibersecurit">
+                <span className="profile-monogram" aria-hidden="true">C</span>
+                <h3>cibersecurity</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@cibersecurit</p>
+              </article>
+              <article className="profile-card" id="ps1c0-t1c0">
+                <span className="profile-monogram" aria-hidden="true">D</span>
+                <h3>Dxni (Buho's Version) 夜</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@ps1c0_t1c0</p>
+              </article>
+              <article className="profile-card" id="ian-bs">
+                <span className="profile-monogram" aria-hidden="true">I</span>
+                <h3>Ian_04</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@ian_bs</p>
+              </article>
+              <article className="profile-card" id="jixovin">
+                <span className="profile-monogram" aria-hidden="true">J</span>
+                <h3>Johnny</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@jixovin</p>
+              </article>
+              <article className="profile-card" id="muse">
+                <span className="profile-monogram" aria-hidden="true">M</span>
+                <h3>Muse</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@Muse · AI assistant</p>
+              </article>
+              <article className="profile-card" id="rubent6108">
+                <span className="profile-monogram" aria-hidden="true">R</span>
+                <h3>Ruben T</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@rubent6108</p>
+              </article>
+              <article className="profile-card" id="silvia-sil-waldi">
+                <span className="profile-monogram" aria-hidden="true">S</span>
+                <h3>Silvia Sil Waldi</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@silvia_silvy_sil</p>
+              </article>
+              <article className="profile-card" id="simpled">
+                <span className="profile-monogram" aria-hidden="true">S</span>
+                <h3>simpled</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@.simpled</p>
+              </article>
+              <article className="profile-card" id="zarko-vii">
+                <span className="profile-monogram" aria-hidden="true">Z</span>
+                <h3>Zarko_VII</h3>
+                <p>{c.coreRole}</p>
+                <p className="profile-detail">@zarko_vii</p>
+              </article>
             </div>
             <div className="people-copy">
               <p>{c.founderBio}</p>
